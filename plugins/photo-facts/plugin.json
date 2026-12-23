@@ -1,0 +1,123 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "glint": "1.0",
+  "name": "Photo Facts",
+  "version": "1.0.0",
+  "description": "Shows when, where and how photos were taken, takes that out, sets wrong clocks right, and names and sorts photos by date",
+  "author": "Glint",
+  "license": "MIT",
+  "categories": ["pictures", "order"],
+  "main": "main.ts",
+  "commands": [
+    {
+      "label": "Photo facts…",
+      "call": "facts",
+      "kinds": "files",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ],
+      "icon": "info"
+    },
+    {
+      "label": "Take out facts…",
+      "call": "takeOut",
+      "kinds": "files",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ],
+      "icon": "eraser"
+    },
+    {
+      "label": "Set the clock right…",
+      "call": "clock",
+      "kinds": "files",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ],
+      "icon": "clock"
+    },
+    {
+      "label": "Name by date…",
+      "call": "names",
+      "scope": "both",
+      "kinds": "any",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw", "xmp", "aae"
+      ],
+      "icon": "calendar-clock"
+    },
+    {
+      "label": "Sort into folders…",
+      "call": "folders",
+      "scope": "both",
+      "kinds": "any",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw", "xmp", "aae"
+      ],
+      "icon": "folder-tree"
+    }
+  ],
+  "columns": [
+    {
+      "label": "Taken",
+      "call": "taken",
+      "kind": "date",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ]
+    },
+    {
+      "label": "Camera",
+      "call": "camera",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ]
+    },
+    {
+      "label": "Lens",
+      "call": "lens",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ]
+    },
+    {
+      "label": "Exposure",
+      "call": "exposure",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ]
+    },
+    {
+      "label": "Pixels",
+      "call": "pixels",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ]
+    },
+    {
+      "label": "Place",
+      "call": "place",
+      "types": [
+        "jpg", "jpeg", "png", "webp", "heic", "heif", "hif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef",
+        "nrw", "arw", "srf", "sr2", "orf", "rw2", "pef", "raf", "srw"
+      ]
+    }
+  ],
+  "may": [
+    { "read": "shown", "why": "To fill its columns for the photos in an open folder" },
+    { "read": "chosen", "why": "To read what the photos you choose say" },
+    { "write": "beside", "why": "To save copies without facts next to the photos" },
+    { "write": "chosen", "why": "To change the photos themselves, if you say so" },
+    { "plan": true, "why": "To rename photos and sort them into folders, once you agree" }
+  ]
+}
