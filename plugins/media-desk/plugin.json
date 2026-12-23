@@ -1,0 +1,72 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "glint": "1.0",
+  "name": "Media Desk",
+  "version": "1.0.0",
+  "description": "Cuts, shrinks, converts and joins videos and sound, and shows what is in them",
+  "author": "Glint",
+  "license": "MIT",
+  "categories": ["media"],
+  "main": "main.ts",
+  "commands": [
+    {
+      "label": "Cut…",
+      "call": "cut",
+      "types": [
+        "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "mts", "m2ts", "3gp", "vob",
+        "mp3", "m4a", "m4b", "aac", "flac", "wav", "ogg", "opus", "wma", "aif", "aiff"
+      ],
+      "icon": "scissors"
+    },
+    {
+      "label": "Make smaller…",
+      "call": "shrink",
+      "types": [
+        "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "mts", "m2ts", "3gp", "vob"
+      ],
+      "icon": "minimize-2"
+    },
+    {
+      "label": "Convert…",
+      "call": "convert",
+      "types": [
+        "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "mts", "m2ts", "3gp", "vob", "gif",
+        "mp3", "m4a", "m4b", "aac", "flac", "wav", "ogg", "opus", "wma", "aif", "aiff"
+      ],
+      "icon": "refresh-cw"
+    },
+    {
+      "label": "Sound…",
+      "call": "sound",
+      "types": [
+        "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "mts", "m2ts", "3gp", "vob",
+        "mp3", "m4a", "m4b", "aac", "flac", "wav", "ogg", "opus", "wma", "aif", "aiff"
+      ],
+      "icon": "audio-lines"
+    },
+    {
+      "label": "Join…",
+      "call": "join",
+      "atLeast": 2,
+      "types": [
+        "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "mts", "m2ts", "3gp", "vob",
+        "mp3", "m4a", "m4b", "aac", "flac", "wav", "ogg", "opus", "wma", "aif", "aiff"
+      ],
+      "icon": "combine"
+    },
+    {
+      "label": "What is in it…",
+      "call": "about",
+      "types": [
+        "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "flv", "mpg", "mpeg", "mts", "m2ts", "3gp", "vob",
+        "mp3", "m4a", "m4b", "aac", "flac", "wav", "ogg", "opus", "wma", "aif", "aiff"
+      ],
+      "icon": "info"
+    }
+  ],
+  "may": [
+    { "run": ["ffmpeg", "ffprobe"], "why": "To read videos and sound, and to make new ones" },
+    { "read": "chosen", "why": "To read the files you choose" },
+    { "write": "beside", "why": "To put the new files beside them" }
+  ]
+}
