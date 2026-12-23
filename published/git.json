@@ -1,0 +1,112 @@
+{
+  "since": "2026-12-23T23:47:16.245Z",
+  "owner": 85060487,
+  "releases": [
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Git",
+        "version": "1.0.0",
+        "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "developer"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Commit…",
+            "call": "commit",
+            "within": [
+              ".git"
+            ],
+            "scope": "both",
+            "icon": "git-commit-horizontal"
+          },
+          {
+            "label": "History…",
+            "call": "history",
+            "within": [
+              ".git"
+            ],
+            "scope": "both",
+            "icon": "history"
+          },
+          {
+            "label": "What changed…",
+            "call": "changes",
+            "within": [
+              ".git"
+            ],
+            "kinds": "files",
+            "icon": "file-diff"
+          },
+          {
+            "label": "Who wrote this…",
+            "call": "blame",
+            "within": [
+              ".git"
+            ],
+            "kinds": "files",
+            "atMost": 1,
+            "icon": "user-pen"
+          },
+          {
+            "label": "Put changes away…",
+            "call": "stash",
+            "within": [
+              ".git"
+            ],
+            "scope": "both",
+            "icon": "archive"
+          },
+          {
+            "label": "Branches…",
+            "call": "branches",
+            "within": [
+              ".git"
+            ],
+            "scope": "folders",
+            "icon": "git-branch"
+          }
+        ],
+        "columns": [
+          {
+            "label": "Last commit",
+            "call": "lastCommit",
+            "kind": "date"
+          },
+          {
+            "label": "Changed by",
+            "call": "changedBy"
+          }
+        ],
+        "marks": [
+          {
+            "call": "marks"
+          }
+        ],
+        "may": [
+          {
+            "run": [
+              "git"
+            ],
+            "why": "To ask Git about your files, and to have it do what you choose"
+          },
+          {
+            "read": "chosen",
+            "why": "To show pictures as they were and as they are"
+          },
+          {
+            "write": "beside",
+            "why": "To save a file as it was in an earlier commit"
+          }
+        ]
+      },
+      "date": "2026-12-23T23:47:16.245Z",
+      "size": 49148,
+      "sha256": "a7e9a6794f47f886359587f3e7a6873c543275b8b82d4f3323db5b8539c8232a"
+    }
+  ]
+}

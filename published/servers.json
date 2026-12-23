@@ -1,0 +1,63 @@
+{
+  "since": "2026-12-23T23:47:16.245Z",
+  "owner": 85060487,
+  "releases": [
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Servers & Buckets",
+        "version": "1.0.0",
+        "description": "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "places"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Send to a server…",
+            "call": "send",
+            "icon": "cloud-upload"
+          }
+        ],
+        "places": [
+          {
+            "label": "Servers",
+            "call": "servers",
+            "icon": "server"
+          }
+        ],
+        "may": [
+          {
+            "reach": "added",
+            "why": "To open the servers that you add"
+          },
+          {
+            "run": [
+              "ssh"
+            ],
+            "why": "To sign in to SFTP servers with your keys, as Windows does it"
+          },
+          {
+            "read": "chosen",
+            "why": "To send the files and folders you choose"
+          },
+          {
+            "write": "picked",
+            "why": "To put what you download in a folder you pick"
+          },
+          {
+            "read": [
+              "%USERPROFILE%/.ssh/config"
+            ],
+            "why": "To suggest the servers from your SSH settings"
+          }
+        ]
+      },
+      "date": "2026-12-23T23:47:16.245Z",
+      "size": 64917,
+      "sha256": "e10a2dae49cff69acf00ee9cbc18d54ca9dd3f849c9b3195f1e590141ad0aca4"
+    }
+  ]
+}
