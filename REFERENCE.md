@@ -144,7 +144,7 @@ return ui.page(
 | Values | `ui.facts`, `ui.table`, `ui.tiles`, `ui.bars` |
 | Pictures | `ui.picture`, and `ui.compare` for two in one place |
 | Fields | `ui.input`, `ui.secret`, `ui.number`, `ui.slider`, `ui.choice`, `ui.switch` |
-| The rest | `ui.button`, `ui.progress`, and `ui.columns` for things side by side |
+| The rest | `ui.button`, `ui.progress`, and `ui.columns` for up to three things side by side |
 
 - **Return a function when the page changes.** Glint calls it again after each function of the page, so your code only keeps its own
   variables: `return () => [`Pressed ${count} times`, ui.button("Again", () => void (count += 1))]`.
@@ -307,6 +307,7 @@ calculate, and show what a file is called.
 | Memory | About 380 MB for what the code holds, and 1 GB with files and pictures as bytes |
 | Read a file at once | 256 MB. `stream()` and `lines()` have no end |
 | On a page | 200 blocks, 5,000 rows, 2,000 tiles, 100 columns |
+| A picture | 200 steps and 200 million pixels, and `pixels()` for 16 million |
 | A plan | 10,000 steps |
 | `store` | 1,000 values and 10 MB |
 | Programs at the same time | 8. The next waits for one of them |
