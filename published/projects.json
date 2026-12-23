@@ -1,0 +1,66 @@
+{
+  "since": "2026-12-23T23:43:43.394Z",
+  "owner": 85060487,
+  "releases": [
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Projects",
+        "version": "1.0.0",
+        "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "developer",
+          "places"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Free up space…",
+            "call": "freeUp",
+            "kinds": "folders",
+            "scope": "both",
+            "icon": "recycle"
+          }
+        ],
+        "search": [
+          {
+            "label": "Projects",
+            "call": "search"
+          }
+        ],
+        "places": [
+          {
+            "label": "Projects",
+            "call": "projects",
+            "icon": "folder-kanban"
+          }
+        ],
+        "may": [
+          {
+            "read": "picked",
+            "why": "To find the projects in the folders that you pick"
+          },
+          {
+            "read": "chosen",
+            "why": "To find what can be made again in a folder that you choose"
+          },
+          {
+            "plan": true,
+            "why": "To suggest what goes to the Recycle Bin"
+          },
+          {
+            "run": [
+              "git"
+            ],
+            "why": "To ask Git what isn't committed or pushed, and which folders it keeps"
+          }
+        ]
+      },
+      "date": "2026-12-23T23:43:43.394Z",
+      "size": 23869,
+      "sha256": "9b7c7bdaca5cd5861ed4d948ec0f1030ba70a457b98fe5e35b0a2f9fe656f2ed"
+    }
+  ]
+}
