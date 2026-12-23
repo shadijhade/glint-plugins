@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["esnext", "webworker", "webworker.iterable", "webworker.asynciterable"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "glint": ["./sdk/glint.d.ts"],
+      "glint/test": ["./sdk/test.d.ts"]
+    }
+  },
+  "include": ["plugins/**/*.ts", "sdk/begin/**/*.ts", "sdk/check/node.d.ts"]
+}

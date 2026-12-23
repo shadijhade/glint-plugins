@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{name}}, a plugin for Glint</title>
+    <meta name="description" content="{{description}}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{name}}, a plugin for Glint">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:url" content="https://shadijhade.github.io/glint-plugins/{{id}}/">
+    <meta property="og:image" content="{{card}}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://shadijhade.github.io/glint-plugins/{{id}}/">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../site.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#plugin">Skip to the plugin</a>
+    <header>
+      <a class="brand" href="../"><img src="../icon.svg" alt="" width="28" height="28">Glint plugins</a>
+      <nav>
+        <a href="../#make">Make one</a>
+        <a href="https://shadijhade.github.io/glint-themes/">Themes</a>
+        <a href="https://github.com/shadijhade/glint">Get Glint</a>
+      </nav>
+    </header>
+    <main>
+      <a class="back" href="../"><span aria-hidden="true">← </span>All plugins</a>
+      <article id="plugin" class="page" tabindex="-1">
+        <div class="shots">{{shots}}
+        </div>
+        <div class="label">
+          <div class="named">
+            <img src="{{icon}}" alt="" width="72" height="72">
+            <div>
+              <h1>{{name}}</h1>
+              <p class="quiet">{{by}}</p>
+            </div>
+          </div>
+          <p class="about">{{description}}</p>
+          {{installs}}
+          <ol class="steps">
+            <li>In Glint, press <kbd>Ctrl</kbd> <kbd>K</kbd>, type “plugin marketplace” and press <kbd>Enter</kbd>.</li>
+            <li>Press <b>{{name}}</b>, then <b>Install</b>. What it adds is there at once.</li>
+          </ol>
+          <p class="buttons">
+            <a class="button" href="{{source}}">Its source code</a>
+            <a class="button" href="{{report}}">Report it</a>
+          </p>
+          <p class="tags">{{kinds}}</p>
+        </div>
+        <div class="text">
+          {{readme}}
+        </div>
+        <div class="told">
+          <section>
+            <h2>What it adds</h2>
+            {{adds}}
+          </section>
+          <section>
+            <h2>What it may do</h2>
+            <ul class="rights">{{rights}}</ul>
+            <p>{{trust}}</p>
+          </section>{{news}}
+          <section>
+            <h2>About it</h2>
+            <dl class="lines">{{facts}}</dl>
+          </section>
+        </div>
+      </article>{{others}}
+    </main>
+    <footer>
+      <p>Installs are counted by GitHub, for each file. Nobody is tracked, on this page or in Glint.</p>
+      <p><a href="https://github.com/shadijhade/glint-plugins#readme">How all of this works</a></p>
+    </footer>
+  </body>
+</html>

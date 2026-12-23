@@ -1,0 +1,29 @@
+name: Something is wrong with a plugin
+description: It doesn't work, or it does what it shouldn't.
+title: "[plugin] "
+labels: [plugin]
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin
+      description: The name of its folder in `plugins`.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what came instead. Leave out names of files that are nobody's business.
+    validations:
+      required: true
+  - type: checkboxes
+    id: harm
+    attributes:
+      label: Is it harmful?
+      options:
+        - label: It does something behind the back of whoever uses it. It should be taken out of the marketplace.

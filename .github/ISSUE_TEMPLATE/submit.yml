@@ -1,0 +1,29 @@
+name: Send in a plugin
+description: A new plugin, or a new version of yours. Glint opens this form when you press "Send it in…".
+title: A plugin
+labels: [submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can see what you send**, and the name of your account. Within a few minutes a check looks at the plugin and answers here. Then somebody reads its code, which can take some days.
+  - type: upload
+    id: file
+    attributes:
+      label: The file
+      description: Press here, then `Ctrl+V` and `Enter` in the window that opens. Glint has put the path of your plugin's file on the clipboard. You can also drag the file here.
+    validations:
+      required: true
+      accept: ".zip"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything to say about it?
+      description: Such as what it is good for, or what is worth a look first. You can leave this empty.
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: It is yours to send
+      options:
+        - label: I made it, or its license lets me send it here.
+          required: true

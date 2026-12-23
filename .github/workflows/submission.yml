@@ -1,0 +1,76 @@
+name: Submission
+
+# A plugin that somebody has sent in with the form. One machine looks at it and runs its code, and can change nothing here.
+# Another one never runs it: once nothing is wrong, it makes a pull request of the plugin, and it answers whoever sent it.
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+# What was sent last is what counts.
+concurrency:
+  group: submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: Look at it
+    if: github.event.issue.state == 'open' && contains(github.event.issue.body, '### The file')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      id: ${{ steps.look.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version-file: .dvmrc
+      - id: look
+        name: Look at it
+        run: deno run -A tools/plugins.js look --out out/looked/steps.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: looked
+          path: out/looked/steps.json
+          if-no-files-found: error
+          retention-days: 7
+
+  propose:
+    name: Propose it
+    needs: look
+    # Also when the other machine came to nothing: whoever sent the plugin hears of that.
+    if: ${{ !cancelled() && needs.look.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    # The same plugin in two forms, one after the other.
+    concurrency:
+      group: propose-${{ needs.look.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: out/data
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version-file: .dvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: looked
+          path: out/looked
+      - name: Propose it, and answer
+        run: deno run -A tools/plugins.js propose --data out/data --looked out/looked/steps.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KEEPER_ID: ${{ github.repository_owner_id }}

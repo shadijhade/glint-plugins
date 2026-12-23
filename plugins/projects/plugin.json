@@ -1,0 +1,22 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "glint": "1.0",
+  "name": "Projects",
+  "version": "1.0.0",
+  "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
+  "author": "Glint",
+  "license": "MIT",
+  "categories": ["developer", "places"],
+  "main": "main.ts",
+  "commands": [
+    { "label": "Free up space…", "call": "freeUp", "kinds": "folders", "scope": "both", "icon": "recycle" }
+  ],
+  "search": [{ "label": "Projects", "call": "search" }],
+  "places": [{ "label": "Projects", "call": "projects", "icon": "folder-kanban" }],
+  "may": [
+    { "read": "picked", "why": "To find the projects in the folders that you pick" },
+    { "read": "chosen", "why": "To find what can be made again in a folder that you choose" },
+    { "plan": true, "why": "To suggest what goes to the Recycle Bin" },
+    { "run": ["git"], "why": "To ask Git what isn't committed or pushed, and which folders it keeps" }
+  ]
+}

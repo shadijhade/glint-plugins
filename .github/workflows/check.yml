@@ -1,0 +1,59 @@
+name: Check
+
+# Looks at the plugin in a pull request, with the tools as they are without it: a pull request can't change what it is
+# looked at with. A stranger's code runs here, so nothing can be changed from here and no secret is in reach.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    name: The plugin
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get the pull request as it would be merged
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: merged
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Get what is out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: data
+          persist-credentials: false
+      - name: Get the tools as they are without it
+        run: git -C merged worktree add --detach ../before HEAD^1
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version-file: before/.dvmrc
+      - name: Look at it
+        run: deno run -A before/tools/plugins.js pull merged --data data
+        env:
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          KEEPER_ID: ${{ github.repository_owner_id }}
+
+  tools:
+    name: The tools
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        # Plugins are looked at on the one, and brought out on the other.
+        system: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version-file: .dvmrc
+      - run: deno task test

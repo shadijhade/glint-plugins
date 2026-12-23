@@ -1,0 +1,12 @@
+{
+  "tasks": {
+    "take": "deno run -A tools/plugins.js take",
+    "try": "deno run -A tools/plugins.js try",
+    "check": "deno run -A tools/plugins.js check",
+    "serve": "deno run -A tools/plugins.js serve",
+    "sdk": "deno run -A tools/plugins.js sdk",
+    "test": "deno test -A tools/test/"
+  },
+  "nodeModulesDir": "none",
+  "lock": false
+}

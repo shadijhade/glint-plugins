@@ -1,0 +1,11 @@
+name: An idea for a plugin
+description: Something that Glint could do with a plugin. Whoever makes plugins finds ideas here.
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do
+      description: What would you right-click, and what would you like to see or get?
+    validations:
+      required: true

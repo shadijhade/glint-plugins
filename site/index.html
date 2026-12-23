@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Plugins for Glint</title>
+    <meta name="description" content="Plugins for Glint, the file explorer for Windows: Git, SQL over data files, PDFs, 3D models, mail, duplicates, servers. Install one, or make your own.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="no-referrer">
+    <!-- This page asks for nothing but its own files. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+    <!-- What is shown of a link to it. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Plugins for Glint">
+    <meta property="og:description" content="More for Glint, the file explorer for Windows. Install one, or make your own and share it.">
+    <meta property="og:url" content="https://shadijhade.github.io/glint-plugins/">
+    <meta property="og:image" content="https://shadijhade.github.io/glint-plugins/card.jpg">
+    <meta property="og:image:alt" content="Plugins at work in Glint's window">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://shadijhade.github.io/glint-plugins/">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script src="site.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#plugins">Skip to the plugins</a>
+    <header>
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28">Glint plugins</a>
+      <nav>
+        <a href="#make">Make one</a>
+        <a href="https://shadijhade.github.io/glint-themes/">Themes</a>
+        <a href="https://github.com/shadijhade/glint">Get Glint</a>
+      </nav>
+    </header>
+    <main>
+      <div class="picks">
+        <div>
+          <h1>Plugins for Glint</h1>
+          <p class="quiet">{{count}}. Each one says what it may do before you install it.</p>
+        </div>
+        <div class="search" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 21l-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/></svg>
+          <input id="words" type="search" placeholder="Search" aria-label="Search the plugins" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="choices" role="group" aria-label="Kinds" hidden>
+          {{kinds}}
+        </div>
+        <div class="choices" role="group" aria-label="Order" hidden>
+          <button type="button" data-order="popular">Popular</button>
+          <button type="button" data-order="newest">Newest</button>
+          <button type="button" data-order="name">Name</button>
+        </div>
+      </div>
+      <ol id="plugins" class="wall" tabindex="-1">{{plugins}}
+        <li id="none" hidden>
+          <p>No plugin here is like that yet.</p>
+          <p class="quiet">Try another word, or <a href="#make">make the first one</a>.</p>
+        </li>
+      </ol>
+      <section id="make" class="make">
+        <div>
+          <h2>Make your own</h2>
+          <p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> in Glint and choose <b>Make a plugin</b>. Glint writes a small one that works, with nothing to install and nothing to build.</p>
+          <p>Open its code in your editor, or give it to your coding assistant. Each time you save, Glint has the change, and says what is wrong with the file and the line.</p>
+          <p><b>Send it in</b> then opens a form at GitHub. A check answers within minutes, somebody reads the code, and it is on this page and in everybody’s Glint, under your name.</p>
+          <p class="buttons">
+            <a class="button main" href="https://github.com/shadijhade/glint-plugins/blob/master/GUIDE.md">The guide</a>
+            <a class="button" href="https://github.com/shadijhade/glint-plugins/blob/master/RECIPES.md">Recipes</a>
+            <a class="button" href="https://github.com/shadijhade/glint-plugins/blob/master/REFERENCE.md">All it can do</a>
+          </p>
+        </div>
+        <figure>
+          <pre><code><i>import</i> { plugin, ui } <i>from</i> <b>"glint"</b>;
+
+<i>export default</i> plugin({
+    commands: {
+        <i>async</i> count({ items }) {
+            <i>const</i> rows = [];
+            <i>for</i> (<i>const</i> item <i>of</i> items) {
+                <i>const</i> text = <i>await</i> item.text();
+                rows.push([item, text.match(<b>/\S+/g</b>)?.length ?? <b>0</b>]);
+            }
+            <i>return</i> ui.table([<b>"Name"</b>, <b>"Words"</b>], rows);
+        },
+    },
+});</code></pre>
+          <figcaption class="quiet">All the code of a plugin that counts the words of the files you choose.</figcaption>
+        </figure>
+      </section>
+    </main>
+    <footer>
+      <p>Installs are counted by GitHub, for each file. Nobody is tracked, on this page or in Glint.</p>
+      <p><a href="https://github.com/shadijhade/glint-plugins#readme">How all of this works</a></p>
+    </footer>
+    <p id="said" class="away" role="status"></p>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+name: Publish
+
+# Brings out what was merged: a release for each new version of a plugin, and the marketplace's list with it.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+# One after the other: each goes on from what the one before has written into the branch `data`.
+concurrency:
+  group: publish
+
+jobs:
+  check:
+    name: Look at what is new
+    if: ${{ github.ref == 'refs/heads/master' && !github.event.repository.fork }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: out/data
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version-file: .dvmrc
+      - run: deno run -A tools/plugins.js check --data out/data
+
+  # On a machine that has run no plugin.
+  release:
+    name: Bring it out
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: out/data
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version-file: .dvmrc
+      - name: Make the packages
+        run: deno run -A tools/plugins.js publish --data out/data --out out/new
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KEEPER_ID: ${{ github.repository_owner_id }}
+      - name: Make the releases
+        if: hashFiles('out/new/releases/**') != ''
+        run: |
+          for folder in out/new/releases/*; do
+            tag=$(basename "$folder")
+            if gh release view "$tag" > /dev/null 2>&1; then
+              # A run before this one came as far as this.
+              gh release download "$tag" --pattern "$tag.zip" --output - | cmp - "$folder/$tag.zip"
+            else
+              gh release create "$tag" "$folder/$tag.zip" "$folder/update.zip" --target "$GITHUB_SHA" \
+                --title "$(cat "$folder/title.txt")" --notes-file "$folder/notes.md" --latest=false
+            fi
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Write down what is out
+        if: hashFiles('out/new/published/**') != ''
+        working-directory: out/data
+        run: |
+          mkdir -p published
+          cp ../new/published/*.json published/
+          git add published
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "$(ls ../new/releases | paste -sd ' ')"
+          git pull --rebase
+          git push
+
+  site:
+    name: The list
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml
