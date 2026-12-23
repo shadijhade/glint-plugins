@@ -1,0 +1,27 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "glint": "1.0",
+  "name": "Twins",
+  "version": "1.0.0",
+  "description": "Finds files that are there twice and pictures that look alike, and compares two folders",
+  "author": "Glint",
+  "license": "MIT",
+  "categories": ["order", "pictures"],
+  "main": "main.ts",
+  "commands": [
+    { "label": "Find twins…", "call": "twins", "scope": "both", "kinds": "folders", "icon": "copy" },
+    {
+      "label": "Find pictures that look alike…",
+      "call": "alike",
+      "scope": "both",
+      "kinds": "folders",
+      "icon": "images"
+    },
+    { "label": "Compare two folders…", "call": "compare", "kinds": "folders", "atMost": 2, "icon": "folder-sync" }
+  ],
+  "may": [
+    { "read": "chosen", "why": "To compare the files in the folders you choose" },
+    { "read": "picked", "why": "To compare a folder with another one that you pick" },
+    { "plan": true, "why": "To move copies to the Recycle Bin, and to copy what a folder doesn't have" }
+  ]
+}
