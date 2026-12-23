@@ -1,0 +1,68 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "glint": "1.0",
+  "name": "Picture Workshop",
+  "version": "1.0.0",
+  "description": "Resizes, converts, shrinks and marks pictures, one or hundreds at once, and makes icons and contact sheets",
+  "author": "Glint",
+  "license": "MIT",
+  "categories": ["pictures"],
+  "main": "main.ts",
+  "commands": [
+    {
+      "label": "Resize and convert…",
+      "call": "resize",
+      "kinds": "files",
+      "types": [
+        "png", "jpg", "jpeg", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "dng", "cr2", "cr3",
+        "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "iiq", "srw"
+      ],
+      "icon": "image"
+    },
+    {
+      "label": "Make smaller…",
+      "call": "shrink",
+      "kinds": "files",
+      "types": [
+        "png", "jpg", "jpeg", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "dng", "cr2", "cr3",
+        "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "iiq", "srw"
+      ],
+      "icon": "shrink"
+    },
+    {
+      "label": "Make icons…",
+      "call": "icons",
+      "kinds": "files",
+      "types": [
+        "png", "jpg", "jpeg", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "dng", "cr2", "cr3",
+        "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "iiq", "srw"
+      ],
+      "icon": "app-window"
+    },
+    {
+      "label": "Contact sheet…",
+      "call": "sheet",
+      "kinds": "files",
+      "types": [
+        "png", "jpg", "jpeg", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "dng", "cr2", "cr3",
+        "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "iiq", "srw"
+      ],
+      "icon": "layout-grid"
+    },
+    {
+      "label": "Mark…",
+      "call": "mark",
+      "kinds": "files",
+      "types": [
+        "png", "jpg", "jpeg", "bmp", "gif", "tif", "tiff", "webp", "heic", "heif", "avif", "dng", "cr2", "cr3",
+        "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "iiq", "srw"
+      ],
+      "icon": "stamp"
+    }
+  ],
+  "may": [
+    { "read": "chosen", "why": "To read the pictures you choose" },
+    { "write": "beside", "why": "To put the new pictures next to them" },
+    { "read": "picked", "why": "To find your logo in the folder that you pick for it" }
+  ]
+}
