@@ -6,6 +6,168 @@
       "manifest": {
         "glint": "1.0",
         "name": "Theme Studio",
+        "version": "1.2.0",
+        "description": "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "looks"
+        ],
+        "main": "main.ts",
+        "places": [
+          {
+            "label": "Theme Studio",
+            "call": "studio",
+            "icon": "palette",
+            "beside": true
+          }
+        ],
+        "commands": [
+          {
+            "label": "Make a theme of its colors…",
+            "call": "picture",
+            "types": [
+              "png",
+              "jpg",
+              "jpeg",
+              "webp",
+              "bmp",
+              "gif",
+              "heic",
+              "avif",
+              "tif",
+              "tiff",
+              "svg"
+            ],
+            "atMost": 1,
+            "icon": "palette",
+            "beside": true
+          }
+        ],
+        "may": [
+          {
+            "looks": true,
+            "why": "To show each change at once in the window itself, and to save the themes you make"
+          },
+          {
+            "read": "chosen",
+            "why": "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it"
+          },
+          {
+            "read": "picked",
+            "why": "To open the pictures and the themes that you pick"
+          },
+          {
+            "write": "picked",
+            "why": "To put a poster, or the colors for another program, in the folder that you say"
+          },
+          {
+            "agents": true,
+            "why": "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch"
+          }
+        ],
+        "words": {
+          "de": {
+            "Theme Studio": "Design-Studio",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "Erstellt Designs für Glint: aus einem Wort, einem Bild oder vom Farbkreis, mit Szenen, die es selbst zeichnet, oder durch Ihren eigenen Agenten, während Sie zusehen",
+            "Make a theme of its colors…": "Design aus den Bildfarben erstellen…",
+            "To show each change at once in the window itself, and to save the themes you make": "Um jede Änderung sofort im Fenster selbst zu zeigen und die Designs zu speichern, die Sie erstellen",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "Um die Farben eines Bildes oder den Inhalt einer Designdatei zu übernehmen, die Sie auswählen oder im Studio ablegen",
+            "To open the pictures and the themes that you pick": "Um die Bilder und Designs zu öffnen, die Sie auswählen",
+            "To put a poster, or the colors for another program, in the folder that you say": "Um ein Plakat oder die Farben für ein anderes Programm in dem Ordner abzulegen, den Sie angeben",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "Um Ihren eigenen Agenten, zum Beispiel Claude Code, mit den Werkzeugen des Studios ein Design erstellen zu lassen, während Sie zusehen"
+          },
+          "es": {
+            "Theme Studio": "Estudio de temas",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "Crea temas para Glint: a partir de una palabra, una imagen o una rueda de colores, con escenas que él mismo dibuja, o con tu propio agente mientras miras",
+            "Make a theme of its colors…": "Crear un tema con sus colores…",
+            "To show each change at once in the window itself, and to save the themes you make": "Para mostrar cada cambio al instante en la propia ventana y guardar los temas que crees",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "Para tomar los colores de una imagen, o el contenido del archivo de un tema, que elijas o sueltes en el estudio",
+            "To open the pictures and the themes that you pick": "Para abrir las imágenes y los temas que elijas",
+            "To put a poster, or the colors for another program, in the folder that you say": "Para poner un cartel, o los colores para otro programa, en la carpeta que indiques",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "Para que tu propio agente, como Claude Code, cree un tema con las herramientas del estudio mientras miras"
+          },
+          "pt-BR": {
+            "Theme Studio": "Estúdio de temas",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "Cria temas para o Glint: a partir de uma palavra, uma imagem ou uma roda de cores, com cenários que ele mesmo desenha, ou com seu próprio agente enquanto você assiste",
+            "Make a theme of its colors…": "Criar um tema com as cores da imagem…",
+            "To show each change at once in the window itself, and to save the themes you make": "Para mostrar cada mudança na hora, na própria janela, e salvar os temas que você criar",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "Para usar as cores de uma imagem, ou o conteúdo do arquivo de um tema, que você escolher ou soltar no estúdio",
+            "To open the pictures and the themes that you pick": "Para abrir as imagens e os temas que você escolher",
+            "To put a poster, or the colors for another program, in the folder that you say": "Para colocar um cartaz, ou as cores para outro programa, na pasta que você indicar",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "Para que seu próprio agente, como o Claude Code, crie um tema com as ferramentas do estúdio enquanto você assiste"
+          },
+          "pl": {
+            "Theme Studio": "Studio motywów",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "Tworzy motywy dla Glint: ze słowa, obrazu lub koła barw, ze scenami, które sam rysuje, albo rękami Twojego agenta na Twoich oczach",
+            "Make a theme of its colors…": "Zrób motyw z jego kolorów…",
+            "To show each change at once in the window itself, and to save the themes you make": "Aby od razu pokazywać każdą zmianę w samym oknie i zapisywać motywy, które tworzysz",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "Aby pobrać kolory z obrazu lub zawartość pliku motywu, który wybierzesz albo upuścisz",
+            "To open the pictures and the themes that you pick": "Aby otwierać obrazy i motywy, które wybierzesz",
+            "To put a poster, or the colors for another program, in the folder that you say": "Aby zapisać plakat lub kolory dla innego programu w folderze, który wskażesz",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "Aby Twój własny agent, na przykład Claude Code, mógł na Twoich oczach zrobić motyw narzędziami studia"
+          },
+          "ru": {
+            "Theme Studio": "Студия тем",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "Создаёт темы для Glint: из слова, изображения или цветового круга, со сценами, которые рисует сам, или силами вашего агента у вас на глазах",
+            "Make a theme of its colors…": "Создать тему из его цветов…",
+            "To show each change at once in the window itself, and to save the themes you make": "Чтобы сразу показывать каждое изменение в самом окне и сохранять созданные вами темы",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "Чтобы взять цвета изображения или содержимое файла темы, которые вы выберете или перетащите сюда",
+            "To open the pictures and the themes that you pick": "Чтобы открывать выбранные вами изображения и темы",
+            "To put a poster, or the colors for another program, in the folder that you say": "Чтобы сохранить плакат или цвета для другой программы в указанной вами папке",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "Чтобы ваш собственный агент, например Claude Code, мог у вас на глазах сделать тему инструментами студии"
+          },
+          "tr": {
+            "Theme Studio": "Tema Stüdyosu",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "Glint için temalar yapar: bir sözcükten, bir resimden ya da renk çemberinden, kendi çizdiği sahnelerle ya da siz izlerken kendi ajanınızla",
+            "Make a theme of its colors…": "Renklerinden tema yap…",
+            "To show each change at once in the window itself, and to save the themes you make": "Her değişikliği anında pencerenin kendisinde göstermek ve yaptığınız temaları kaydetmek için",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "Seçtiğiniz ya da buraya bıraktığınız bir resmin renklerini veya tema dosyasının içeriğini almak için",
+            "To open the pictures and the themes that you pick": "Seçtiğiniz resimleri ve temaları açmak için",
+            "To put a poster, or the colors for another program, in the folder that you say": "Bir afişi ya da başka bir program için renkleri belirttiğiniz klasöre koymak için",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "Claude Code gibi kendi ajanınızın, siz izlerken stüdyonun araçlarıyla bir tema yapmasını sağlamak için"
+          },
+          "ar": {
+            "Theme Studio": "استوديو السمات",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "ينشئ سمات لـ Glint: من كلمة أو صورة أو عجلة ألوان، بمشاهد يرسمها، أو بيد وكيلك الخاص وأنت تشاهد",
+            "Make a theme of its colors…": "إنشاء سمة من ألوانه…",
+            "To show each change at once in the window itself, and to save the themes you make": "لعرض كل تغيير فورًا في النافذة نفسها، ولحفظ السمات التي تنشئها",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "لأخذ ألوان الصور ومحتوى ملفات السمات التي تختارها أو تُفلتها عليه",
+            "To open the pictures and the themes that you pick": "لفتح الصور والسمات التي تختارها",
+            "To put a poster, or the colors for another program, in the folder that you say": "لوضع ملصق إعلاني، أو الألوان المُعدّة لبرنامج آخر، في المجلد الذي تحدده",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "ليصنع وكيلك الخاص، مثل Claude Code، سمة بأدوات الاستوديو وأنت تشاهد"
+          },
+          "he": {
+            "Theme Studio": "סטודיו לערכות נושא",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "יוצר ערכות נושא ל-Glint: ממילה, מתמונה או מגלגל צבעים, עם נופים שהוא מצייר, או בידי הסוכן שלך לנגד עיניך",
+            "Make a theme of its colors…": "צור ערכת נושא מהצבעים שלו…",
+            "To show each change at once in the window itself, and to save the themes you make": "כדי להציג כל שינוי מיד בחלון עצמו, וכדי לשמור את ערכות הנושא שתיצור",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "כדי לקחת את הצבעים של תמונה או את התוכן של קובץ ערכת נושא, שתבחר או תשחרר עליו",
+            "To open the pictures and the themes that you pick": "כדי לפתוח את התמונות ואת ערכות הנושא שתבחר",
+            "To put a poster, or the colors for another program, in the folder that you say": "כדי לשים כרזה, או את הצבעים עבור תוכנית אחרת, בתיקייה שתציין",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "כדי לאפשר לסוכן שלך, כמו Claude Code, ליצור ערכת נושא בכלים של הסטודיו לנגד עיניך"
+          },
+          "zh-CN": {
+            "Theme Studio": "主题工作室",
+            "Makes themes for Glint: from a word, a picture or a wheel of colors, with scenes that it draws, or by your own agent while you watch": "为 Glint 制作主题：从一个词、一张图片或色轮开始，配上它绘制的场景，也可以让你自己的智能体来做，而你在一旁观看",
+            "Make a theme of its colors…": "用它的颜色制作主题…",
+            "To show each change at once in the window itself, and to save the themes you make": "用于在窗口中即时显示每项更改，并保存你制作的主题",
+            "To take the colors of a picture, or what is in a theme's file, that you choose or drop on it": "用于提取你选择或拖入的图片的颜色，或读取主题文件的内容",
+            "To open the pictures and the themes that you pick": "用于打开你选择的图片和主题",
+            "To put a poster, or the colors for another program, in the folder that you say": "用于将海报或其他程序的配色保存到你指定的文件夹",
+            "To let your own agent, such as Claude Code, make a theme with the studio's tools while you watch": "让你自己的智能体（例如 Claude Code）用工作室的工具制作主题，而你可以在一旁观看"
+          }
+        }
+      },
+      "date": "2026-12-24T20:23:46.745Z",
+      "news": "Your agent makes a theme while you watch: say what you want to Claude Code, Gemini CLI, opencode or another one,. see it come together step by step, and take back what you don't like. You can show it pictures for that. Thirteen effects under Alive, with something that lives on the window: an aquarium, clouds, fireflies, butterflies,. the northern lights, a little train and others. Stickers can float, drift, glow or pass by, lie in the sidebar, and go out over the header. The window's parts can…",
+      "size": 740861,
+      "sha256": "f21de8818211c25c5852ec1fe765a0d5423bb7ac0c6790561a3894c5a2dcb6a9"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Theme Studio",
         "version": "1.1.0",
         "description": "Makes themes for Glint: colors from a wheel, a picture or a word, scenes and patterns that it draws, and themes that you breed",
         "author": "Glint",
