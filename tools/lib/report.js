@@ -21,6 +21,8 @@ const MEANINGS = [
     [/^reach:nearby$/, () => "Reach other devices in the person's network"],
     [/^reach:(.+)$/, (host) => `Reach ${code(host)} on the internet`],
     [/^run:(.+)$/, (program) => `**Start ${code(program)}, which can do all that the person can**`],
+    [/^looks$/, () => "Change how Glint looks, and save themes"],
+    [/^agents$/, () => "Offer tools to the person's own agent, such as Claude Code, and ask it for something"],
 ];
 
 /** What each step of the check is called, as in Glint. `sending` is what is only looked at here. */

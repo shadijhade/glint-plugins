@@ -307,6 +307,39 @@ return ui.color("Accent", "#db2777", { change: wear });
 - `looks.read(text)` also reads the colors of a theme for VS Code, Windows Terminal or base16.
 - A place with `"beside": true` is the right one for its page: the person sees each change as they make it.
 
+### The person's own agent
+
+With `"agents": true`, a page can have tools for an agent that the person has on their PC: Claude Code, Gemini CLI, opencode, or
+another that speaks MCP. The agent has these tools and none of its own, so it does what the page lets it do, and reaches no files:
+
+```ts
+await agents.offer({
+    about: "A page with one color, the accent of Glint. The person sees each change at once.",
+    tools: [
+        {
+            name: "set_accent",
+            about: "Gives Glint another accent, and says which one it was before",
+            takes: { type: "object", properties: { color: { type: "string" } }, required: ["color"] },
+            async does({ color }) {
+                const { theme, isDark } = await looks.now();
+                const { accent } = await looks.colors(theme, isDark);
+                const side = isDark ? "dark" : "light";
+                await looks.wear({ ...theme, style: { ...theme.style, [side]: { ...theme.style?.[side], accent: color } } });
+                return `It was ${accent}`;
+            },
+        },
+    ],
+});
+const { text } = await agents.ask("claude", "An accent as warm as candlelight");
+```
+
+- `agents.found()` says which agents there are on this PC. `agents.ask` starts one, which costs the person money or a part of what they
+  have paid for. So it works only in the function of a button or another block that they pressed.
+- An agent can do as much as its tools can. Give it one that looks as well: a tool can answer with pictures.
+- What a tool throws is told to the agent, which then tries it in another way. Say in the error what would be right.
+- `offer` gives back what the person enters in an agent that Glint can't start: a program, and the words after it.
+- In a test, `startGlint({ agents: … })` plays the agent.
+
 ### Languages
 
 `words` in `plugin.json` has the texts of that file in other languages. In the code, `words({ de: { … } })` makes a function that says
@@ -332,6 +365,7 @@ calculate, and show what a file is called.
 | `"write": "picked"` | To write into the folders that the person picks |
 | `"plan": true` | To suggest what to move, copy, rename or recycle |
 | `"looks": true` | To change how Glint looks, and to save themes |
+| `"agents": true` | To offer tools to the person's own agent, such as Claude Code, and to ask it for something |
 | `"reach": ["api.github.com"]` | To reach these hosts |
 | `"reach": "added"` | To reach the servers that the person adds |
 | `"reach": "nearby"` | To find and to reach the devices in the person's network |

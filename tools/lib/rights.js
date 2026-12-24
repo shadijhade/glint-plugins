@@ -57,6 +57,7 @@ const MEANINGS = [
     [/^reach:(.+)$/, (host) => markup`Exchange data with <code>${host}</code>`],
     [/^run:(.+)$/, (program) => markup`Start <code>${program}</code>`],
     [/^looks$/, () => "Change how Glint looks, and save themes"],
+    [/^agents$/, () => "Let your own agent, such as Claude Code, work on its pages, and read what it answers"],
 ];
 
 function meaningOf(grant) {
