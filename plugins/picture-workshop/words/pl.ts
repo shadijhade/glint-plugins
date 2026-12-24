@@ -161,10 +161,11 @@ export const pl = {
     },
     "Make smaller": "Zmniejsz",
     Below: "Poniżej",
+    KB: "KB",
     How: "Jak",
     Close: "Zamknij",
     "Is below that already": "Już jest poniżej",
-    "{pixels}, quality {quality} %": "{pixels}, jakość {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}, jakość {quality}%",
     "{how}, only the first of {n} pictures": "{how}, tylko pierwszy z obrazów ({n})",
     "It can't be that small": "Nie może być tak mały",
 };

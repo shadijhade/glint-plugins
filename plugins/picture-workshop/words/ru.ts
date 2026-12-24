@@ -160,10 +160,11 @@ export const ru = {
     },
     "Make smaller": "Уменьшить размер",
     Below: "Меньше",
+    KB: "КБ",
     How: "Как",
     Close: "Закрыть",
     "Is below that already": "Уже меньше",
-    "{pixels}, quality {quality} %": "{pixels}, качество {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}, качество {quality}%",
     "{how}, only the first of {n} pictures": "{how}, только первое изображение из {n}",
     "It can't be that small": "Таким маленьким оно быть не может",
 };

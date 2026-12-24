@@ -123,10 +123,11 @@ export const es = {
     "Make {n} pictures smaller": { one: "Reducir el tamaño de {n} imagen", other: "Reducir el tamaño de {n} imágenes" },
     "Make smaller": "Reducir tamaño",
     Below: "Por debajo de",
+    KB: "KB",
     How: "Cómo",
     Close: "Cerrar",
     "Is below that already": "Ya está por debajo",
-    "{pixels}, quality {quality} %": "{pixels}, calidad {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}, calidad {quality} %",
     "{how}, only the first of {n} pictures": "{how}, solo la primera de {n} imágenes",
     "It can't be that small": "No puede ser tan pequeña",
 };

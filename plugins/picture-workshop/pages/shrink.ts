@@ -53,7 +53,7 @@ function view(state: State, call: Call) {
     const isOff = left.length === 0 || faultIn(names) !== undefined;
     return ui.page(
         say("Make smaller"),
-        ui.number(say("Below"), below, { min: 5, max: 100_000, unit: "KB", change }),
+        ui.number(say("Below"), below, { min: 5, max: 100_000, unit: say("KB"), change }),
         namesField(names, (names) => void (state.names = names)),
         saved(state),
         ui.table(
@@ -101,7 +101,7 @@ function how(state: State, item: Item): string | undefined {
     if (!smaller) return isLarge(state, item) ? state.outcome.failures.get(item) : say("Is below that already");
     const { size, quality, pages } = smaller;
     const pixels = `${size.width} × ${size.height}`;
-    const text = quality ? say("{pixels}, quality {quality} %", { pixels, quality }) : pixels;
+    const text = quality ? say("{pixels}, quality {quality}%", { pixels, quality }) : pixels;
     if (pages < 2 || !canHaveSeveral(item.type)) return text;
     return say("{how}, only the first of {n} pictures", { how: text, n: pages });
 }

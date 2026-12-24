@@ -54,7 +54,7 @@ test("only pictures above the size become smaller, as a JPEG unless one can see 
     // All pixels in a test are half see-through.
     assert.equal(drawn(glint, "D:\\Logo small.png").as, "png");
     assert.ok(!glint.paths.includes("D:\\Small small.jpg"));
-    assert.equal(page.rows[0][3], "800 × 600, quality 95 %");
+    assert.equal(page.rows[0][3], "800 × 600, quality 95%");
     assert.deepEqual(page.buttons, ["Close"]);
 });
 

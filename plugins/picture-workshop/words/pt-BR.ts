@@ -122,10 +122,11 @@ export const ptBR = {
     "Make {n} pictures smaller": { one: "Reduzir o tamanho de {n} imagem", other: "Reduzir o tamanho de {n} imagens" },
     "Make smaller": "Reduzir tamanho",
     Below: "Abaixo de",
+    KB: "KB",
     How: "Como",
     Close: "Fechar",
     "Is below that already": "Já está abaixo disso",
-    "{pixels}, quality {quality} %": "{pixels}, qualidade {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}, qualidade {quality}%",
     "{how}, only the first of {n} pictures": "{how}, só a primeira de {n} imagens",
     "It can't be that small": "Não pode ser tão pequena",
 };

@@ -131,10 +131,11 @@ export const he = {
     "Make {n} pictures smaller": { one: "הקטן תמונה אחת", two: "הקטן {n} תמונות", other: "הקטן {n} תמונות" },
     "Make smaller": "הקטן",
     Below: "מתחת ל-",
+    KB: "KB",
     How: "איך",
     Close: "סגור",
     "Is below that already": "כבר מתחת לזה",
-    "{pixels}, quality {quality} %": "{pixels}, איכות {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}, איכות {quality}%",
     "{how}, only the first of {n} pictures": "{how}, רק הראשונה מתוך {n} תמונות",
     "It can't be that small": "היא לא יכולה להיות כל כך קטנה",
 };

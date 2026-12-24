@@ -122,10 +122,11 @@ export const tr = {
     "Make {n} pictures smaller": { one: "{n} resmi küçült", other: "{n} resmi küçült" },
     "Make smaller": "Küçült",
     Below: "Şundan küçük",
+    KB: "KB",
     How: "Nasıl",
     Close: "Kapat",
     "Is below that already": "Zaten daha küçük",
-    "{pixels}, quality {quality} %": "{pixels}, kalite %{quality}",
+    "{pixels}, quality {quality}%": "{pixels}, kalite%{quality}",
     "{how}, only the first of {n} pictures": "{how}, {n} resimden yalnızca ilki",
     "It can't be that small": "Bu kadar küçük olamaz",
 };

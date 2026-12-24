@@ -1,3 +1,7 @@
+## 1.2.1
+
+- Percentages are written as in the rest of Glint, and in Russian sizes are too
+
 ## 1.2.0
 
 - Its pages are in all of Glint's languages too

@@ -169,10 +169,11 @@ export const ar = {
     },
     "Make smaller": "تصغير الحجم",
     Below: "أقل من",
+    KB: "KB",
     How: "الطريقة",
     Close: "إغلاق",
     "Is below that already": "أقل من ذلك بالفعل",
-    "{pixels}, quality {quality} %": "{pixels}، الجودة {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}، الجودة {quality}%",
     "{how}, only the first of {n} pictures": "{how}، الصورة الأولى فقط من أصل {n}",
     "It can't be that small": "لا يمكن أن تكون بهذا الصغر",
 };

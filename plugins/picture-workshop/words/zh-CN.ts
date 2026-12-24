@@ -115,10 +115,11 @@ export const zhCN = {
     "Make {n} pictures smaller": "减小 {n} 张图片的体积",
     "Make smaller": "减小体积",
     Below: "小于",
+    KB: "KB",
     How: "方式",
     Close: "关闭",
     "Is below that already": "已低于该值",
-    "{pixels}, quality {quality} %": "{pixels}，质量 {quality} %",
+    "{pixels}, quality {quality}%": "{pixels}，质量 {quality}%",
     "{how}, only the first of {n} pictures": "{how}，仅 {n} 张图片中的第一张",
     "It can't be that small": "不能这么小",
 };
