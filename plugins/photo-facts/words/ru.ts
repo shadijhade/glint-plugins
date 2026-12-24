@@ -203,7 +203,7 @@ export const ru = {
     ISO: "ISO",
     "Focal length": "Фокусное расстояние",
     "Exposure correction": "Экспокоррекция",
-    Program: "Программа",
+    Program: "Режим съёмки",
     Metering: "Замер",
     Flash: "Вспышка",
     Light: "Освещение",

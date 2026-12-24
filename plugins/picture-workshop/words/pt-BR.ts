@@ -83,7 +83,7 @@ export const ptBR = {
     Middle: "Meio",
     "Bottom or right": "Embaixo ou à direita",
     "Write it as 5:4": "Escreva como 5:4",
-    Shape: "Formato",
+    Shape: "Proporção",
     "Width to height": "Largura por altura",
     "To get there": "Para chegar lá",
     "What stays": "O que fica",

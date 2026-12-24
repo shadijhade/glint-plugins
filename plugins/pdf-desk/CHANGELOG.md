@@ -1,3 +1,7 @@
+## 1.1.1
+
+- In Brazilian Portuguese, the buttons below the pages fit in one line
+
 ## 1.1.0
 
 - Its pages are in all of Glint's languages too

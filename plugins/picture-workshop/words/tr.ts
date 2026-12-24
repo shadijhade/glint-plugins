@@ -83,7 +83,7 @@ export const tr = {
     Middle: "Orta",
     "Bottom or right": "Alt veya sağ",
     "Write it as 5:4": "Şöyle yazın: 5:4",
-    Shape: "Biçim",
+    Shape: "En-boy oranı",
     "Width to height": "En boy oranı",
     "To get there": "Bunun için",
     "What stays": "Ne kalsın",

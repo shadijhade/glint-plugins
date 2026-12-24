@@ -28,7 +28,7 @@ export const tr = {
     "The first {n} rows are counted.": { one: "İlk satır sayıldı.", other: "İlk {n} satır sayıldı." },
     "These are the first {n} of {all} columns": "Bunlar {all} sütunun ilk {n} tanesi",
     "{n} files are made": { one: "Dosya oluşturuldu", other: "{n} dosya oluşturuldu" },
-    "Convert to": "Dönüştürülecek biçim",
+    "Convert to": "Yeni biçim",
     Convert: "Dönüştür",
     File: "Dosya",
     Rows: "Satırlar",

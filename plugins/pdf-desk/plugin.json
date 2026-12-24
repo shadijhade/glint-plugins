@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "PDF Desk",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author",
   "author": "Glint",
   "license": "MIT",

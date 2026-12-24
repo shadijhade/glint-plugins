@@ -1,3 +1,7 @@
+## 1.1.1
+
+- In Turkish, the label of the new format fits in one line
+
 ## 1.1.0
 
 - Its pages are in all of Glint's languages too

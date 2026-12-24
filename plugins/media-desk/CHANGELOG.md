@@ -1,3 +1,8 @@
+## 1.2.2
+
+- "Convert…" says "Copied" only of files that it makes something of, not of those it leaves alone
+- In Turkish, a song's genre and a stream's kind no longer have the same name
+
 ## 1.2.1
 
 - In Russian, the size to stay below has its unit in Russian letters, as all sizes do

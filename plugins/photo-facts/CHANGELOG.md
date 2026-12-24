@@ -1,3 +1,7 @@
+## 1.1.1
+
+- In Russian, the exposure program and the software no longer have the same name
+
 ## 1.1.0
 
 - Its pages are in all of Glint's languages too

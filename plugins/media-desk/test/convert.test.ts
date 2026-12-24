@@ -156,6 +156,7 @@ test("a file that can't be converted is left alone, and says why", async () => {
         page.rows.map((row) => row.at(-1)),
         ["It is one already", "There is no picture in it", null],
     );
+    assert.deepEqual(fatesOn(page), [[], [], ["Copied", "Copied"]]);
     await page.press("Convert");
     assert.deepEqual(
         glint.paths.filter((path) => !(path in files)),

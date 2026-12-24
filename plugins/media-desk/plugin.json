@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Media Desk",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Cuts, shrinks, converts and joins videos and sound, and shows what is in them",
   "author": "Glint",
   "license": "MIT",

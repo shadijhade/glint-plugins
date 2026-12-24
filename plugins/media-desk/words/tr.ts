@@ -209,7 +209,7 @@ export const tr = {
     Copyright: "Telif hakkı",
     Album: "Albüm",
     "Number on the album": "Albümdeki numarası",
-    Genre: "Tür",
+    Genre: "Müzik türü",
     Comment: "Yorum",
     Description: "Açıklama",
     Date: "Tarih",

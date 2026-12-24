@@ -111,12 +111,14 @@ function gifFields({ clips, settings }: State): Content {
 /** What becomes of each file. */
 function fatesTable({ clips, settings }: State): Content {
     const { target } = settings;
+    const fate = (kind: Stream["kind"]) => (clip: Clip) =>
+        hindranceOf(clip, target) ? null : fateOf(clip, kind, target);
     const columns = [
         { title: say("File"), value: ({ file }: Clip) => file },
         { title: say("Length"), value: ({ seconds }: Clip) => ({ duration: seconds }) },
-        { title: say("Picture"), value: (clip: Clip) => fateOf(clip, "video", target) },
-        { title: say("Sound"), value: (clip: Clip) => fateOf(clip, "audio", target) },
-        { title: say("Subtitles"), value: (clip: Clip) => fateOf(clip, "subtitle", target) },
+        { title: say("Picture"), value: fate("video") },
+        { title: say("Sound"), value: fate("audio") },
+        { title: say("Subtitles"), value: fate("subtitle") },
         { title: say("Left alone"), value: (clip: Clip) => hindranceOf(clip, target) },
     ];
     return shortTable(columns, clips);

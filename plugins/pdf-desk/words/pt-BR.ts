@@ -35,7 +35,7 @@ export const ptBR = {
     "Turn right": "Girar para a direita",
     "Take out": "Remover",
     "Take back": "Desfazer",
-    "Save only the ticked pages": "Salvar só as páginas marcadas",
+    "Save only the ticked pages": "Salvar só as marcadas",
     Save: "Salvar",
     "{name} (arranged)": "{name} (organizado)",
     "{name} (pages {list})": { one: "{name} (página {list})", other: "{name} (páginas {list})" },
