@@ -2,7 +2,7 @@
 
 import type { Chapter, Clip, Stream } from "../ffmpeg/clip.ts";
 import { streamArgs, type Container } from "../ffmpeg/containers.ts";
-import type { Command } from "../ffmpeg/run.ts";
+import type { Command, Options } from "../ffmpeg/run.ts";
 import { soundOptions, takenAlong } from "../ffmpeg/sounds.ts";
 
 /** A part of a clip, in seconds. */
@@ -10,6 +10,8 @@ export interface Piece {
     clip: Clip;
     from: number;
     to: number;
+    /** When its first picture is to be seen, if ffmpeg has to begin to read before that. */
+    at?: number;
 }
 
 /** A cover and fonts come from a second input, which is the whole file. Those of a part would move all else. */
@@ -18,12 +20,20 @@ export const extrasFromSecond = ({ kind }: Stream) => (kind === "cover" || kind 
 /** Leaves out subtitles that began before a piece does. In some files they would move all else. */
 export const NONE_FROM_BEFORE = { copypriorss: 0 };
 
-/** Leaves out what is older than what came before it. A piece begins with some sound that is older than its picture. */
-const IN_ORDER = { bsf: "noise=drop='if(n*lt(dts,ld(0)),1,0*st(0,dts))'" };
+/**
+ * Leaves out what is older than what came before it, and what the first piece has from before it begins. Many files say
+ * only every few seconds where a place in them is, and ffmpeg takes all from there on.
+ */
+function inOrder({ from, at = from }: Piece): Options {
+    // What a file has before its own beginning belongs to it: a sound begins softly without that.
+    const isEarly = from > 0 ? `lt((dts+d)*tb,${(at - from).toFixed(6)})+` : "";
+    return { bsf: `noise=drop='if(${isEarly}ld(1)*lt(dts,ld(0)),1,0*st(0,dts)*st(1,1))'` };
+}
 
 /** Copies pieces into one file. All of their clips have to be made in the same way, as the first one is. */
 export function copied(pieces: readonly Piece[], to: Container): Command {
-    const [{ clip }] = pieces;
+    const [first] = pieces;
+    const { clip } = first;
     const list = ["-f", "concat", "-safe", "0", "-protocol_whitelist", "file,pipe,fd", "-i", "pipe:0"];
     // The list has neither tags nor a cover nor chapters. The first two come from the file itself.
     const inputs = [...list, "-i", clip.file.path, ...chapterArgs(chaptersOf(pieces), 2)];
@@ -31,9 +41,9 @@ export function copied(pieces: readonly Piece[], to: Container): Command {
         sound: (sound) => {
             // A FLAC says at its beginning how long it is, and what the sum of all is. Both would be wrong for a piece.
             if (sound.codec === "flac") return soundOptions("flac", sound, "high");
-            return { ...takenAlong(sound, clip.file.type), ...IN_ORDER };
+            return { ...takenAlong(sound, clip.file.type), ...inOrder(first) };
         },
-        subtitles: { ...NONE_FROM_BEFORE, ...IN_ORDER },
+        subtitles: { ...NONE_FROM_BEFORE, ...inOrder(first) },
         from: extrasFromSecond,
     });
     // The list counts from 0 already. ffmpeg would count from the cover, which stands before a piece.

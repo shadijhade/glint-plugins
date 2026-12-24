@@ -1,7 +1,7 @@
 // "Join…": videos or sounds one after another in one file, without loss when they are made in the same way.
 
 import { format, ui, type Call, type Content, type Item, type Page, type View } from "glint";
-import type { Clip } from "../ffmpeg/clip.ts";
+import { ratioOf, type Clip } from "../ffmpeg/clip.ts";
 import { codecFor, containerOf, typeAnew } from "../ffmpeg/containers.ts";
 import { withEncoder } from "../ffmpeg/encoders.ts";
 import type { Tell } from "../ffmpeg/run.ts";
@@ -44,6 +44,7 @@ function view(state: State, call: Call): Page {
             picture: ({ file, video, seconds }) => file.picture(video && { at: Math.min(1, seconds / 2) }).fit(320),
             title: ({ file }) => file.name,
             detail: ({ seconds }) => format.duration(seconds),
+            ratio: ratioOf(clips[0]),
             order: (clips) => void (state.clips = clips),
         }),
         ui.text(say("Together they are {time} long", { time: format.duration(lengthOf(pieces)) })),

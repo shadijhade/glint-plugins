@@ -42,25 +42,39 @@ export interface Job {
 
 /** What came of several jobs so far. */
 export interface Outcome {
+    /** What they were done of, and with which settings. */
+    order: string;
     count: number;
-    made: { of: Item; file: Item }[];
+    /** The new files, each with the number of its job. */
+    made: { number: number; of: Item; file: Item }[];
     failures: Failures;
 }
 
-export const nothingYet = (): Outcome => ({ count: 0, made: [], failures: new Map() });
+export const nothingYet = (): Outcome => ({ order: "", count: 0, made: [], failures: new Map() });
 
-/** Does all `jobs`. The `outcome` says what came of them, also when the person stops it halfway. */
+/**
+ * Does all `jobs`. The `outcome` says what came of them, also when the person stops it halfway. After that, only those
+ * are done that are left, unless the `settings` have changed.
+ */
 export async function doEach(
     jobs: readonly Job[],
     outcome: Outcome,
     { progress }: Pick<Call, "progress">,
+    settings?: unknown,
 ): Promise<void> {
-    outcome.count = jobs.length;
-    outcome.made = [];
-    outcome.failures.clear();
+    const order = JSON.stringify([settings, jobs.map(({ of }) => of.path)]);
+    if (outcome.order !== order || outcome.made.length === jobs.length) {
+        Object.assign(outcome, { ...nothingYet(), order, count: jobs.length });
+    }
+    const isMade = new Set(outcome.made.map(({ number }) => number));
     const all = jobs.reduce((sum, { seconds }) => sum + seconds, 0);
     let before = 0;
-    for (const { of, seconds, work } of jobs) {
+    for (const [number, { of, seconds, work }] of jobs.entries()) {
+        if (isMade.has(number)) {
+            before += seconds;
+            continue;
+        }
+        outcome.failures.delete(of);
         const tell: Tell = (done, speed) => {
             const left = (all - before - done) / speed;
             const text = speed > 0 ? say("{name}, {time} left", { name: of, time: format.duration(left) }) : of.name;
@@ -69,7 +83,7 @@ export async function doEach(
         await tell(0, 0);
         try {
             const file = await work(tell);
-            outcome.made.push({ of, file });
+            outcome.made.push({ number, of, file });
             await checkLength(file, seconds);
         } catch (error) {
             outcome.failures.set(of, reasonOf(error));

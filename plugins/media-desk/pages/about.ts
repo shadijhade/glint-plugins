@@ -163,6 +163,7 @@ function saveButton({ outcome }: State, clips: readonly Clip[], call: Call): Con
         await doEach(jobs, outcome, call);
         closeWhenDone(outcome, call);
     };
-    const label = say("Save {n} copies without tags", { n: Math.max(told.length, 1) });
+    const left = told.filter(({ file }) => !outcome.made.some(({ of }) => of === file));
+    const label = say("Save {n} copies without tags", { n: Math.max(left.length, 1) });
     return ui.button(label, save, { main: true, off: told.length === 0 });
 }

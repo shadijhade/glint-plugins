@@ -199,7 +199,9 @@ test("a sound that has few bits already isn't encoded once more, and a second on
     const quiet = { ...SOUND, bit_rate: "40000" };
     const { glint, asked } = await openDesk({ files: { "C:\\a.mp4": large(3, {}, [PICTURE, quiet, SOUND]) } });
     const page = await glint.run(SHRINK, "C:\\a.mp4");
+    assert.deepEqual(page.texts, []);
     await page.fill("megabytes", 1);
+    assert.deepEqual(page.texts, ["Below a size, only the picture and the first sound come along"]);
     await page.press("Make smaller");
     assert.deepEqual(streamsIn(asked[0]), ["0:0 libx264", "0:1 copy"]);
     assert.deepEqual(valuesOf(asked[0].args, "-movflags"), ["+faststart"]);

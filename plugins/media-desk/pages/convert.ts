@@ -143,7 +143,7 @@ async function convertAll({ clips, settings, outcome }: State, call: Call): Prom
             seconds: lengthOf(clip, settings.target),
             work: (tell: Tell) => convertOne(clip, settings, tell),
         }));
-    await doEach(jobs, outcome, call);
+    await doEach(jobs, outcome, call, settings);
     closeWhenDone(outcome, call);
 }
 

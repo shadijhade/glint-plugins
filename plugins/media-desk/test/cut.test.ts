@@ -36,6 +36,8 @@ test("a video from a camcorder has no index and a clock of its own, and is cut i
     await page.press("Cut");
     // ffmpeg finds places only roughly there, so it begins a little before. The list has the moments of the file's clock.
     assert.deepEqual(listIn(asked[0].input).slice(1), ["inpoint 9.300000", "outpoint 21.400000"]);
+    // The sound from before the first picture is left out, or it would be too late for the picture.
+    assert.match(valueOf(asked[0].args, "-bsf:a:0"), /if\(lt\(\(dts\+d\)\*tb,0\.100000\)\+/);
 });
 
 test("the key frames of an AVI are found, though it only says when a picture is to be read", async () => {
@@ -72,7 +74,8 @@ test("a cut without loss leaves out what is from before it, and takes tags, cove
         ...["-f", "concat", "-safe", "0", "-protocol_whitelist", "file,pipe,fd", "-i", "pipe:0"],
         ...["-i", "C:\\a.m4b"],
         ...["-f", "ffmetadata", "-i", `data:text/plain,${text}`, "-map_chapters", "2"],
-        ...["-map", "0:0", "-c:a:0", "copy", "-bsf:a:0", "noise=drop='if(n*lt(dts,ld(0)),1,0*st(0,dts))'"],
+        ...["-map", "0:0", "-c:a:0", "copy", "-bsf:a:0"],
+        "noise=drop='if(lt((dts+d)*tb,0.000000)+ld(1)*lt(dts,ld(0)),1,0*st(0,dts)*st(1,1))'",
         ...["-map", "1:1", "-c:v:0", "copy", "-disposition:v:0", "attached_pic"],
         ...["-movflags", "+faststart", "-map_metadata", "1:g"],
         ...["-copyts", "-avoid_negative_ts", "make_zero"],

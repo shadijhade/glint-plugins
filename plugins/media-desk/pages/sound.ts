@@ -207,9 +207,11 @@ function loudnessField(settings: Settings): Content {
 }
 
 async function work(state: State, call: Call): Promise<void> {
-    await store.set(KEY, state.settings);
-    await doEach(jobsFor(state), state.outcome, call);
-    closeWhenDone(state.outcome, call);
+    const { deed, settings, ticked, song, later, outcome } = state;
+    await store.set(KEY, settings);
+    const which = ticked.map(({ sound }) => sound.index);
+    await doEach(jobsFor(state), outcome, call, { deed, ...settings, which, song: song?.file.path, later });
+    closeWhenDone(outcome, call);
 }
 
 /** What the main button does. It is nothing as long as something is missing for that. */

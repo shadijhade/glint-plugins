@@ -266,6 +266,33 @@ test("when the person stops it, what is done stays, and of the rest there is not
     assert.equal(asked.length, 2);
 });
 
+test("after a stop, only what is left is done, unless something else is to be made then", async () => {
+    const files = { "C:\\a.mkv": minute, "C:\\b.mkv": minute, "C:\\c.mkv": minute };
+    let isSlow = true;
+    const makes = ({ args }: Asked) => (isSlow && pathsIn(args)[0] === "C:\\b.mkv" ? new Promise<never>(() => {}) : {});
+    const { glint, asked } = await openDesk({ files, makes });
+    const page = await glint.run(CONVERT, ...Object.keys(files));
+    const stopAtSecond = async () => {
+        const { length } = asked;
+        isSlow = true;
+        void page.press("Convert");
+        await until(() => asked.length === length + 2);
+        page.stop();
+        await until(() => page.texts.includes("1 of 3 files are made"));
+        isSlow = false;
+    };
+    await stopAtSecond();
+    await page.fill("target", "mov");
+    await stopAtSecond();
+    await page.press("Convert");
+    assert.deepEqual(
+        asked.slice(-4).map(({ args }) => pathsIn(args)[0]),
+        ["C:\\a.mkv", "C:\\b.mkv", "C:\\b.mkv", "C:\\c.mkv"],
+    );
+    assert.deepEqual(glint.paths.slice(3), ["C:\\a.mp4", "C:\\a.mov", "C:\\b.mov", "C:\\c.mov"]);
+    assert.deepEqual(page.notices, ["3 files are made"]);
+});
+
 test("the settings that were used last are there again", async () => {
     const { glint } = await openDesk({ files: { "C:\\a.mp4": minute }, encoders: ["libvpx-vp9"] });
     const page = await glint.run(CONVERT, "C:\\a.mp4");

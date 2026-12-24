@@ -20,6 +20,7 @@ Right-click a video or a sound and choose:
 
 Good to know:
 
+- A file below a size has only the picture and the first sound of the video.
 - Subtitles don't come along when several parts or files are encoded into one.
 - Where parts meet without loss, a picture or two can be there twice.
 - The cover of an MKV doesn't come along.

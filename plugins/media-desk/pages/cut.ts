@@ -1,7 +1,7 @@
 // "Cut…": parts of a video or of a sound, in one file or each in its own, without loss or exactly where they are set.
 
 import { format, ui, type Call, type Column, type Content, type Item, type Page, type Picture, type View } from "glint";
-import type { Clip } from "../ffmpeg/clip.ts";
+import { ratioOf, type Clip } from "../ffmpeg/clip.ts";
 import { codecFor, containerOf, typeAnew } from "../ffmpeg/containers.ts";
 import { withEncoder } from "../ffmpeg/encoders.ts";
 import { findsKeys, keyFrom, keyUntil, type Key } from "../ffmpeg/keys.ts";
@@ -83,6 +83,7 @@ function overview(state: State): Content {
         ui.tiles(moments, {
             picture: (at) => clip.file.picture({ at }).fit(320),
             title: timeText,
+            ratio: ratioOf(clip),
             pick: "one",
             picked: moments.filter((at) => at === moment),
             change: ([at]) => void (state.moment = at),
@@ -198,9 +199,8 @@ function kept({ clip, parts, keeps }: State): Part[] {
 /** What is kept, as ffmpeg has to cut it. */
 function piecesOf(state: State): Piece[] {
     const { clip, how, begins } = state;
-    const isCopied = how === "copied";
     return kept(state)
-        .map(({ from, to }, number) => ({ clip, from: isCopied ? begins[number].from : from, to }))
+        .map((part, number) => ({ clip, ...part, ...(how === "copied" && begins[number]) }))
         .filter(({ from, to }) => from < to);
 }
 
@@ -249,14 +249,14 @@ function removePart(state: State): void {
 }
 
 async function cutAll(state: State, call: Call): Promise<void> {
-    const { clip, keeps, how, outcome } = state;
+    const { clip, parts, keeps, how, outcome } = state;
     const make = how === "anew" && clip.video ? writeAnew : writeCopied;
     const jobs = filesOf(state).map((pieces, number) => {
         const part = say("{name} part {number}").replace("{number}", `${number + 1}`);
         const name = keeps === "each" ? part : say("{name} cut");
         return { of: clip.file, seconds: lengthOf(pieces), work: (tell: Tell) => make(clip, pieces, name, tell) };
     });
-    await doEach(jobs, outcome, call);
+    await doEach(jobs, outcome, call, { parts, keeps, how });
     closeWhenDone(outcome, call);
 }
 

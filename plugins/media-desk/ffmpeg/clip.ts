@@ -74,6 +74,9 @@ export interface Chapter {
     title?: string;
 }
 
+/** How wide a tile with a picture of it is for its height. Upright ones would make the rows too high. */
+export const ratioOf = ({ video }: Clip): number | undefined => video && Math.max(1, video.width / video.height);
+
 /** What ffprobe writes, as far as it is read here. */
 interface Told {
     format: { format_name: string; duration?: string; start_time?: string; tags?: Record<string, string> };

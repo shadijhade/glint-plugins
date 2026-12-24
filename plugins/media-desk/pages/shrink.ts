@@ -71,6 +71,8 @@ function view(state: State, call: Call): Page {
                 hint: say("Much faster. Without it, a picture looks a little better at the same size"),
                 change: (usesCard) => set(state, { usesCard }),
             }),
+        rows.some(({ clip, share }) => share && losesMore(clip)) &&
+            ui.note(say("Below a size, only the picture and the first sound come along"), "warn"),
         table(state, rows),
         comparison(state),
         shownFailures(failures),
@@ -179,6 +181,11 @@ function table({ estimates, outcome }: State, rows: readonly Row[]): Content {
     return shortTable(columns, rows);
 }
 
+/** Whether a video has more in it than what a file below a size gets. */
+function losesMore({ sounds, streams }: VideoClip): boolean {
+    return sounds.length > 1 || streams.some(({ kind }) => kind === "subtitle");
+}
+
 function looksChip({ looks }: Share): Value {
     if (looks === "good") return { chip: say("Good"), tone: "good" };
     return looks === "soft" ? { chip: say("Softer"), tone: "info" } : { chip: say("Poor"), tone: "warn" };
@@ -216,7 +223,7 @@ async function shrinkAll(state: State, call: Call): Promise<void> {
             seconds: clip.seconds,
             work: (tell: Tell) => (share ? shrinkBelow(clip, share, settings, tell) : shrinkTo(clip, settings, tell)),
         }));
-    await doEach(jobs, outcome, call);
+    await doEach(jobs, outcome, call, settings);
 }
 
 /** Makes a video that stays below a size. Nothing but its picture and its first sound are in it. */
