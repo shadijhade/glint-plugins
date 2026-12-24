@@ -4,7 +4,7 @@ import { format, ui, type Call, type Content, type Item, type View } from "glint
 import { make, seen, type Made } from "../making/make.ts";
 import type { Recipe, Size } from "../making/recipe.ts";
 import { say } from "../words.ts";
-import { closeWhenAllAreMade, makeEach, nothingYet, reasonOf, shownOutcome, type Outcome } from "./batch.ts";
+import { closeWhenAllAreMade, leftOf, makeEach, nothingYet, reasonOf, shownOutcome, type Outcome } from "./batch.ts";
 import { keepRecipes, readRecipes, type Recipes } from "./kept.ts";
 import { faultIn, named, namesField } from "./names.ts";
 import { firstOnly, formatFields, lookFields, pictureField, shapeFields, sizeFields } from "./settings.ts";
@@ -41,6 +41,13 @@ export async function resize(call: Call): Promise<View> {
     return page;
 }
 
+/** Has another recipe from now on, by which nothing is made yet. */
+function follow(state: State, recipe: Recipe, inUse = ""): void {
+    state.recipe = recipe;
+    state.inUse = inUse;
+    state.outcome = nothingYet();
+}
+
 /** Follows the recipe for the picture that is looked at. */
 async function look(state: State): Promise<void> {
     // When the person changes something before this is there, another one takes its place, and nobody sees it any more.
@@ -56,11 +63,10 @@ async function look(state: State): Promise<void> {
 function view(state: State, call: Call) {
     const { items, recipe, outcome } = state;
     const set = (change: Partial<Recipe>) => {
-        state.recipe = { ...state.recipe, ...change };
-        state.inUse = "";
+        follow(state, { ...state.recipe, ...change });
         return look(state);
     };
-    const rename = (names: string) => void (state.recipe = { ...state.recipe, names });
+    const rename = (names: string) => follow(state, { ...state.recipe, names }, state.inUse);
     const types = items.map(({ type }) => type);
     return ui.page(
         say("Resize and convert {n} pictures", { n: items.length }),
@@ -112,8 +118,7 @@ function keptField(state: State): Content {
     const names = Object.keys(recipes.named);
     if (names.length === 0) return undefined;
     const use = (name: string) => {
-        state.recipe = recipes.named[name] ?? state.recipe;
-        state.inUse = name;
+        follow(state, recipes.named[name] ?? state.recipe, name);
         return look(state);
     };
     const forget = () => {
@@ -129,8 +134,8 @@ function keptField(state: State): Content {
 }
 
 function mainButtons(state: State, call: Call): Content {
-    const { items, recipe } = state;
-    const label = say("Make {n} pictures", { n: items.length });
+    const { items, recipe, outcome } = state;
+    const label = say("Make {n} pictures", { n: leftOf(items, outcome).length });
     const isOff = faultIn(recipe.names) !== undefined;
     return [
         ui.button(label, () => makeAll(state, call), { main: true, off: isOff }),
@@ -152,7 +157,7 @@ function keepingFields(state: State, newName: string): Content {
             change: (name) => void (state.newName = name),
         }),
         ui.button(say("Keep"), keep, { main: true, off: newName.trim() === "" }),
-        ui.button(say("Back"), () => void (state.newName = undefined)),
+        ui.button(say("Back"), () => void (state.newName = undefined), { icon: "arrow-left", keys: "Escape" }),
     ];
 }
 

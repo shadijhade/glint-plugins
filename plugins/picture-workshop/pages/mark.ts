@@ -5,7 +5,7 @@ import { formatFor } from "../making/formats.ts";
 import { cornersOn, sizeOn, type Placing } from "../making/placing.ts";
 import { logoStamp, wordStamp, type Stamp } from "../making/stamps.ts";
 import { say } from "../words.ts";
-import { closeWhenAllAreMade, makeEach, nothingYet, reasonOf, shownOutcome, type Outcome } from "./batch.ts";
+import { closeWhenAllAreMade, leftOf, makeEach, nothingYet, reasonOf, shownOutcome, type Outcome } from "./batch.ts";
 import { faultIn, named, namesField } from "./names.ts";
 import { MOST_CHOICES, firstOnly, pictureField } from "./settings.ts";
 
@@ -124,13 +124,13 @@ function view(state: State, call: Call) {
         shownOutcome(outcome),
         ui.columns(
             [
-                pictureField(items, looked, (item) => change(state, { looked: item })),
+                pictureField(items, looked, (item) => lookAt(state, item)),
                 lookedAt(state),
-                namesField(settings.names, (names) => void (state.settings = { ...state.settings, names })),
+                namesField(settings.names, (names) => follow(state, { names })),
             ],
             [logoFields(state), placingFields(state)],
         ),
-        ui.button(say("Mark {n} pictures", { n: items.length }), () => markAll(state, call), {
+        ui.button(say("Mark {n} pictures", { n: leftOf(items, outcome).length }), () => markAll(state, call), {
             main: true,
             off: isOff,
         }),
@@ -147,10 +147,15 @@ function toMark({ items, logo }: State): Item[] {
     return items.filter(({ path }) => path !== logo?.path);
 }
 
-/** Changes the state, and makes the picture on the page anew. */
-function change(state: State, to: Partial<State>): Promise<void> {
-    Object.assign(state, to);
+function lookAt(state: State, item: Item): Promise<void> {
+    state.looked = item;
     return look(state);
+}
+
+/** Has other settings from now on, with which nothing is made yet. */
+function follow(state: State, settings: Partial<Settings>): void {
+    state.settings = { ...state.settings, ...settings };
+    state.outcome = nothingYet();
 }
 
 function logoFields(state: State): Content {
@@ -161,8 +166,9 @@ function logoFields(state: State): Content {
     ];
     const use = (logo: Item | undefined) => {
         state.logo = logo;
+        state.outcome = nothingYet();
         const [other = state.looked] = toMark(state);
-        return change(state, { looked: state.looked.path === logo?.path ? other : state.looked });
+        return lookAt(state, state.looked.path === logo?.path ? other : state.looked);
     };
     const pick = async () => {
         const folder = await folders.pick(say("The folder with your logo"));
@@ -179,7 +185,10 @@ function logoFields(state: State): Content {
             }),
         !logo &&
             ui.input(say("Words"), settings.words, {
-                change: (words) => change(state, { settings: { ...state.settings, words } }),
+                change: (words) => {
+                    follow(state, { words });
+                    return look(state);
+                },
             }),
         ui.button(say("Pick a folder with your logo…"), pick, { icon: "folder-open" }),
     ];
@@ -187,7 +196,10 @@ function logoFields(state: State): Content {
 
 function placingFields(state: State): Content {
     const { where, part, distance, solid } = state.settings;
-    const set = (placing: Partial<Placing>) => change(state, { settings: { ...state.settings, ...placing } });
+    const set = (placing: Partial<Placing>) => {
+        follow(state, placing);
+        return look(state);
+    };
     const places = [
         { value: "top left", label: say("Top left") },
         { value: "top right", label: say("Top right") },

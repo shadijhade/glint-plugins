@@ -6,7 +6,7 @@ import { clear, plain } from "../making/plain.ts";
 import { scaled, type Size } from "../making/recipe.ts";
 import { FAVICON_SIDES, HTML, WEB_ICONS, webManifest, type WebIcon } from "../making/website.ts";
 import { say } from "../words.ts";
-import { colorField, pictureField } from "./settings.ts";
+import { pictureField } from "./settings.ts";
 
 /** All sizes in which Windows shows an icon, at each scale of the screen. */
 const WINDOWS_SIDES = [16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256];
@@ -78,7 +78,8 @@ function view(state: State, call: Call) {
             hint: say("A folder “{name} icons” with what browsers and phones look for", { name: item.stem }),
             change: (isOn) => void (state.isForWebsite = isOn),
         }),
-        isForWebsite && colorField(say("Color behind them on phones"), color, (color) => void (state.color = color)),
+        isForWebsite &&
+            ui.color(say("Color behind them on phones"), color, { change: (color) => void (state.color = color) }),
         ui.button(say("Make the icons"), () => makeIcons(state, call), {
             main: true,
             off: !isForWindows && !isForWebsite,

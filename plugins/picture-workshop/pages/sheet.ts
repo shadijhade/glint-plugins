@@ -8,7 +8,6 @@ import { inkOn, plain } from "../making/plain.ts";
 import { scaled, type Size } from "../making/recipe.ts";
 import { say } from "../words.ts";
 import { fewAtOnce, reasonOf, shownFailures } from "./batch.ts";
-import { colorField } from "./settings.ts";
 
 const KEY = "sheet";
 
@@ -139,7 +138,7 @@ function fieldsOf(settings: SheetSettings, set: (change: Partial<SheetSettings>)
         ui.slider(say("Columns"), columns, { min: 1, max: most(rows), change: (columns) => set({ columns }) }),
         ui.slider(say("Rows"), rows, { min: 1, max: most(columns), change: (rows) => set({ rows }) }),
         ui.slider(say("Room between them"), space, { max: 5, step: 0.5, unit: "%", change: (space) => set({ space }) }),
-        colorField(say("Ground"), ground, (ground) => set({ ground })),
+        ui.color(say("Ground"), ground, { change: (ground) => set({ ground }) }),
         ui.switch(say("Names below the pictures"), hasNames, { change: (hasNames) => set({ hasNames }) }),
         ui.input(say("Heading"), heading, { change: (heading) => set({ heading }) }),
         ui.choice(say("Format"), format, formats, { change: (format) => set({ format }) }),

@@ -82,15 +82,9 @@ export function shapeFields(recipe: Recipe, set: Set): Content {
         shape !== "same" && [
             ui.choice(say("To get there"), by, ways, { change: (by) => set({ by }) }),
             by === "cut" && ui.choice(say("What stays"), keep, parts, { change: (keep) => set({ keep }) }),
-            by === "ground" && colorField(say("Color of the ground"), ground, (ground) => set({ ground })),
+            by === "ground" && ui.color(say("Color of the ground"), ground, { change: (ground) => set({ ground }) }),
         ],
     ];
-}
-
-/** A field for a color such as "#1d4ed8". `change` only gets what is one. */
-export function colorField(label: string, color: string, change: (color: string) => unknown): Content {
-    const hint = say("As #ffffff for white, or #000000 for black");
-    return ui.input(label, color, { hint, change: (typed) => /^#[\da-f]{6}$/i.test(typed) && change(typed) });
 }
 
 export function lookFields(recipe: Recipe, set: Set): Content {

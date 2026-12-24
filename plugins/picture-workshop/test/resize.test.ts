@@ -168,6 +168,34 @@ test("when it is stopped, the page says how many pictures there are by then", as
     assert.deepEqual(page.texts, ["2 of 9 pictures are made"]);
 });
 
+test("after a stop only those are made that are left, and each has the number it would have had", async () => {
+    const paths = Array.from({ length: 9 }, (_, number) => `D:\\Photos\\${"abcdefghi"[number]}.jpg`);
+    const glint = await workshop({ files: Object.fromEntries(paths.map((path) => [path, PHOTOS[CAT]])) });
+    const page = await glint.run("Resize and convert…", ...paths);
+    await page.fill("names", "Trip {number}");
+    page.stop(({ done }) => done === 5);
+    await page.press("Make 9 pictures");
+    await page.press("Make 4 pictures");
+    const made = glint.paths.filter((path) => path.includes("Trip"));
+    assert.deepEqual(
+        made.toSorted(),
+        paths.map((_, at) => `D:\\Photos\\Trip ${at + 1}.jpg`),
+    );
+    assert.ok(!page.isOpen);
+});
+
+test("with other settings all are made anew after a stop", async () => {
+    const paths = Array.from({ length: 9 }, (_, number) => `D:\\Photos\\${number}.jpg`);
+    const glint = await workshop({ files: Object.fromEntries(paths.map((path) => [path, PHOTOS[CAT]])) });
+    const page = await glint.run("Resize and convert…", ...paths);
+    page.stop(({ done }) => done === 2);
+    await page.press("Make 9 pictures");
+    await page.fill("Format", "png");
+    assert.deepEqual([page.texts, page.buttons.includes("Make 9 pictures")], [[], true]);
+    await page.press("Make 9 pictures");
+    assert.equal(glint.paths.filter((path) => path.endsWith(" small.png")).length, 9);
+});
+
 test("the last settings are there the next time, and those with a name whenever they are wanted", async () => {
     const { glint, page } = await resizingCat();
     await page.fill("Size", "percent");

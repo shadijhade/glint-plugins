@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Picture Workshop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Resizes, converts, shrinks and marks pictures, one or hundreds at once, and makes icons and contact sheets",
   "author": "Glint",
   "license": "MIT",

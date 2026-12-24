@@ -108,7 +108,7 @@ function how(state: State, item: Item): string | undefined {
 
 async function shrinkAll(state: State, call: Call): Promise<void> {
     const { below, names, results, outcome } = state;
-    const items = stillLarge(state);
+    const items = state.items.filter((item) => isLarge(state, item));
     await store.set(KEY, below);
     await makeEach(call, items, outcome, async (item, number) => {
         const { type, bytes, size, quality, pages } = await shrunk(item, below * KILOBYTE);

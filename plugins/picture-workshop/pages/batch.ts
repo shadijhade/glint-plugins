@@ -8,31 +8,39 @@ const AT_ONCE = 4;
 
 /** What came of many pictures so far. */
 export interface Outcome {
+    /** How many there are to be. It is 0 until the first is begun. */
     of: number;
-    made: number;
+    made: Set<Item>;
     /** What is wrong with those of which nothing came. */
     failures: Map<Item, string>;
 }
 
-export const nothingYet = (): Outcome => ({ of: 0, made: 0, failures: new Map() });
+export const nothingYet = (): Outcome => ({ of: 0, made: new Set(), failures: new Map() });
 
-/** Calls `make` for each of the `items`. The `outcome` says what came of them, also when the person stops it halfway. */
+/** Those of the `items` that aren't made yet, such as after the person stopped it. */
+export const leftOf = (items: readonly Item[], { made }: Outcome): Item[] => items.filter((item) => !made.has(item));
+
+/**
+ * Calls `make` for each of the `items` that isn't made yet, with its place among all of them. The `outcome` says what
+ * came of them, also when the person stops it halfway.
+ */
 export async function makeEach(
     { progress }: Pick<Call, "progress">,
     items: readonly Item[],
     outcome: Outcome,
     make: (item: Item, number: number) => Promise<unknown>,
 ): Promise<void> {
+    const { made, failures } = outcome;
     outcome.of = items.length;
-    outcome.made = 0;
-    outcome.failures.clear();
+    failures.clear();
     await fewAtOnce(items, async (item, number) => {
-        await progress(outcome.made + outcome.failures.size, items.length, item.name);
+        if (made.has(item)) return;
+        await progress(made.size + failures.size, items.length, item.name);
         try {
             await make(item, number);
-            outcome.made += 1;
+            made.add(item);
         } catch (error) {
-            outcome.failures.set(item, reasonOf(error));
+            failures.set(item, reasonOf(error));
         }
     });
 }
@@ -67,7 +75,10 @@ export function reasonOf(error: unknown): string {
 export function shownOutcome({ of, made, failures }: Outcome): Content {
     if (of === 0) return undefined;
     return [
-        ui.note(say("{made} of {n} pictures are made", { made, n: of }), failures.size > 0 ? "warn" : "info"),
+        ui.note(
+            say("{made} of {n} pictures are made", { made: made.size, n: of }),
+            failures.size > 0 ? "warn" : "info",
+        ),
         shownFailures(failures),
     ];
 }
@@ -80,6 +91,6 @@ export function shownFailures(failures: ReadonlyMap<Item, string>): Content {
 /** Closes the page of a `call` when all pictures are made. */
 export function closeWhenAllAreMade({ made, failures }: Outcome, call: Call): void {
     if (failures.size > 0) return;
-    call.notify(say("{n} pictures are made", { n: made }));
+    call.notify(say("{n} pictures are made", { n: made.size }));
     call.close();
 }
