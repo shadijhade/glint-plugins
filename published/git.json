@@ -6,6 +6,254 @@
       "manifest": {
         "glint": "1.0",
         "name": "Git",
+        "version": "1.3.0",
+        "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "developer"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Commit…",
+            "call": "commit",
+            "within": [
+              ".git"
+            ],
+            "scope": "both",
+            "icon": "git-commit-horizontal"
+          },
+          {
+            "label": "History…",
+            "call": "history",
+            "within": [
+              ".git"
+            ],
+            "scope": "both",
+            "icon": "history"
+          },
+          {
+            "label": "What changed…",
+            "call": "changes",
+            "within": [
+              ".git"
+            ],
+            "kinds": "files",
+            "icon": "file-diff"
+          },
+          {
+            "label": "Who wrote this…",
+            "call": "blame",
+            "within": [
+              ".git"
+            ],
+            "kinds": "files",
+            "atMost": 1,
+            "icon": "user-pen"
+          },
+          {
+            "label": "Put changes away…",
+            "call": "stash",
+            "within": [
+              ".git"
+            ],
+            "scope": "both",
+            "icon": "archive"
+          },
+          {
+            "label": "Branches…",
+            "call": "branches",
+            "within": [
+              ".git"
+            ],
+            "scope": "folders",
+            "icon": "git-branch"
+          }
+        ],
+        "columns": [
+          {
+            "label": "Last commit",
+            "call": "lastCommit",
+            "kind": "date"
+          },
+          {
+            "label": "Changed by",
+            "call": "changedBy"
+          }
+        ],
+        "marks": [
+          {
+            "call": "marks"
+          }
+        ],
+        "may": [
+          {
+            "run": [
+              "git"
+            ],
+            "why": "To ask Git about your files, and to have it do what you choose"
+          },
+          {
+            "read": "chosen",
+            "why": "To show pictures as they were and as they are"
+          },
+          {
+            "write": "beside",
+            "why": "To save a file as it was in an earlier commit"
+          },
+          {
+            "agents": true,
+            "why": "To have your own agent suggest what to write about a commit. It sees what goes into that"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "يعرض ما تغيّر في المستودع ويودعه، ويبيّن من غيّر ملفًا ومتى",
+            "Commit…": "إيداع…",
+            "History…": "السجل…",
+            "What changed…": "ما الذي تغيّر…",
+            "Who wrote this…": "من كتب هذا…",
+            "Put changes away…": "وضع التغييرات جانبًا…",
+            "Branches…": "الفروع…",
+            "Last commit": "آخر إيداع",
+            "Changed by": "غيّره",
+            "To ask Git about your files, and to have it do what you choose": "لسؤال Git عن ملفاتك، ولجعله ينفّذ ما تختاره",
+            "To show pictures as they were and as they are": "لعرض الصور كما كانت وكما هي الآن",
+            "To save a file as it was in an earlier commit": "لحفظ ملف كما كان في إيداع سابق",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "ليقترح وكيلك ما يُكتب عن الإيداع. ويرى الوكيل ما يدخل فيه"
+          },
+          "de": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "Zeigt, was sich in einem Repository geändert hat, committet es und findet heraus, wer eine Datei wann geändert hat",
+            "Commit…": "Committen…",
+            "History…": "Verlauf…",
+            "What changed…": "Was sich geändert hat…",
+            "Who wrote this…": "Wer das geschrieben hat…",
+            "Put changes away…": "Änderungen beiseitelegen…",
+            "Branches…": "Branches…",
+            "Last commit": "Letzter Commit",
+            "Changed by": "Geändert von",
+            "To ask Git about your files, and to have it do what you choose": "Um Git nach Ihren Dateien zu fragen und es tun zu lassen, was Sie auswählen",
+            "To show pictures as they were and as they are": "Um Bilder so zu zeigen, wie sie waren und wie sie sind",
+            "To save a file as it was in an earlier commit": "Um eine Datei so zu speichern, wie sie in einem früheren Commit war",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "Um Ihren eigenen Agenten einen Commit beschreiben zu lassen. Er sieht, was hineinkommt"
+          },
+          "es": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "Muestra qué ha cambiado en un repositorio, crea commits y averigua quién cambió un archivo y cuándo",
+            "Commit…": "Hacer commit…",
+            "History…": "Historial…",
+            "What changed…": "Qué ha cambiado…",
+            "Who wrote this…": "Quién escribió esto…",
+            "Put changes away…": "Guardar los cambios aparte…",
+            "Branches…": "Ramas…",
+            "Last commit": "Último commit",
+            "Changed by": "Cambiado por",
+            "To ask Git about your files, and to have it do what you choose": "Para preguntar a Git por tus archivos y que haga lo que elijas",
+            "To show pictures as they were and as they are": "Para mostrar las imágenes como eran y como son",
+            "To save a file as it was in an earlier commit": "Para guardar un archivo como era en un commit anterior",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "Para que tu propio agente proponga qué escribir sobre un commit. Ve lo que va en él"
+          },
+          "he": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "מציג מה השתנה במאגר, מבצע קומיט ומגלה מי שינה קובץ ומתי",
+            "Commit…": "קומיט…",
+            "History…": "היסטוריה…",
+            "What changed…": "מה השתנה…",
+            "Who wrote this…": "מי כתב את זה…",
+            "Put changes away…": "הנח שינויים בצד…",
+            "Branches…": "ענפים…",
+            "Last commit": "קומיט אחרון",
+            "Changed by": "שונה על ידי",
+            "To ask Git about your files, and to have it do what you choose": "כדי לשאול את Git על הקבצים שלך, וכדי שיבצע את מה שתבחר",
+            "To show pictures as they were and as they are": "כדי להציג תמונות כפי שהיו וכפי שהן",
+            "To save a file as it was in an earlier commit": "כדי לשמור קובץ כפי שהיה בקומיט קודם",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "כדי שהסוכן שלך יציע מה לכתוב על קומיט. הוא רואה מה נכנס אליו"
+          },
+          "pl": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "Pokazuje, co zmieniło się w repozytorium, tworzy commity i sprawdza, kto i kiedy zmienił plik",
+            "Commit…": "Zatwierdź zmiany…",
+            "History…": "Historia…",
+            "What changed…": "Co się zmieniło…",
+            "Who wrote this…": "Kto to napisał…",
+            "Put changes away…": "Odłóż zmiany na bok…",
+            "Branches…": "Gałęzie…",
+            "Last commit": "Ostatni commit",
+            "Changed by": "Zmienione przez",
+            "To ask Git about your files, and to have it do what you choose": "Aby pytać Git o Twoje pliki i zlecać mu to, co wybierzesz",
+            "To show pictures as they were and as they are": "Aby pokazywać obrazy takie, jakie były, i takie, jakie są",
+            "To save a file as it was in an earlier commit": "Aby zapisać plik w wersji z wcześniejszego commitu",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "Aby Twój agent proponował, co napisać o commicie. Widzi to, co do niego trafia"
+          },
+          "pt-BR": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "Mostra o que mudou em um repositório, faz commits e descobre quem alterou um arquivo e quando",
+            "Commit…": "Fazer commit…",
+            "History…": "Histórico…",
+            "What changed…": "O que mudou…",
+            "Who wrote this…": "Quem escreveu isto…",
+            "Put changes away…": "Guardar as alterações para depois…",
+            "Branches…": "Ramificações…",
+            "Last commit": "Último commit",
+            "Changed by": "Alterado por",
+            "To ask Git about your files, and to have it do what you choose": "Para consultar o Git sobre seus arquivos e pedir que ele faça o que você escolher",
+            "To show pictures as they were and as they are": "Para mostrar as imagens como eram e como são",
+            "To save a file as it was in an earlier commit": "Para salvar um arquivo como ele era em um commit anterior",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "Para que seu próprio agente sugira o que escrever sobre um commit. Ele vê o que vai nele"
+          },
+          "ru": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "Показывает, что изменилось в репозитории, создаёт коммиты и находит, кто и когда менял файл",
+            "Commit…": "Создать коммит…",
+            "History…": "История…",
+            "What changed…": "Что изменилось…",
+            "Who wrote this…": "Кто это написал…",
+            "Put changes away…": "Отложить изменения…",
+            "Branches…": "Ветки…",
+            "Last commit": "Последний коммит",
+            "Changed by": "Кто изменил",
+            "To ask Git about your files, and to have it do what you choose": "Чтобы узнавать у Git о ваших файлах и поручать ему то, что вы выберете",
+            "To show pictures as they were and as they are": "Чтобы показывать изображения такими, какими они были и какими стали",
+            "To save a file as it was in an earlier commit": "Чтобы сохранить файл таким, каким он был в более раннем коммите",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "Чтобы ваш агент предлагал, что написать о коммите. Он видит то, что в него войдёт"
+          },
+          "tr": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "Bir depoda nelerin değiştiğini gösterir, commit oluşturur, bir dosyayı kimin ne zaman değiştirdiğini bulur",
+            "Commit…": "Commit oluştur…",
+            "History…": "Geçmiş…",
+            "What changed…": "Neler değişti…",
+            "Who wrote this…": "Bunu kim yazdı…",
+            "Put changes away…": "Değişiklikleri kenara koy…",
+            "Branches…": "Dallar…",
+            "Last commit": "Son commit",
+            "Changed by": "Değiştiren",
+            "To ask Git about your files, and to have it do what you choose": "Dosyalarınızı Git'e sormak ve seçtiğiniz işleri ona yaptırmak için",
+            "To show pictures as they were and as they are": "Resimleri eski ve şimdiki hâlleriyle göstermek için",
+            "To save a file as it was in an earlier commit": "Bir dosyayı daha önceki bir commit'teki hâliyle kaydetmek için",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "Kendi ajanınızın bir commit için ne yazılacağını önermesi için. Commit'e girenleri görür"
+          },
+          "zh-CN": {
+            "Shows what has changed in a repository, commits it, and finds who changed a file and when": "查看仓库中的更改并提交，还能查出谁在何时改过文件",
+            "Commit…": "提交…",
+            "History…": "历史记录…",
+            "What changed…": "查看更改…",
+            "Who wrote this…": "查看每行作者…",
+            "Put changes away…": "储藏更改…",
+            "Branches…": "分支…",
+            "Last commit": "最近提交",
+            "Changed by": "更改者",
+            "To ask Git about your files, and to have it do what you choose": "用于向 Git 查询你的文件，并让它执行你选择的操作",
+            "To show pictures as they were and as they are": "用于显示图片更改前后的样子",
+            "To save a file as it was in an earlier commit": "用于保存文件在某次较早提交中的版本",
+            "To have your own agent suggest what to write about a commit. It sees what goes into that": "用于让你自己的智能体建议提交说明。它能看到要提交的内容"
+          }
+        }
+      },
+      "date": "2026-12-24T21:47:02.568Z",
+      "news": "Your own agent, such as Claude Code, can suggest what to write about a commit",
+      "size": 108056,
+      "sha256": "d8c69dbaf1e733800468c93eabda9d35dbb24e0684ca814b3e458512752499e7"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Git",
         "version": "1.2.0",
         "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",
         "author": "Glint",
