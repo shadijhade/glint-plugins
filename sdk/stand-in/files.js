@@ -95,6 +95,11 @@ export class Files {
         return [...this.#items.values()].filter(({ bytes }) => bytes).map(({ path }) => path);
     }
 
+    /** The paths of those that the plugin has written as something from a stranger. */
+    downloads() {
+        return [...this.#items.values()].filter(({ isDownloaded }) => isDownloaded).map(({ path }) => path);
+    }
+
     bytesAt(path) {
         const { bytes } = this.#at(path) ?? {};
         if (!bytes) throw new Error(`There is no file at ${path}`);
@@ -108,6 +113,14 @@ export class Files {
         if (missing >= 0) throw new Error(`There is nothing at ${paths[missing]}`);
         this.#given.set(call, { how, items: items.map(placeOf) });
         return items.map(itemOf);
+    }
+
+    /** Gives a call that isn't over the items at `paths` as well. */
+    giveMore(call, paths) {
+        const before = this.#given.get(call);
+        const items = this.give(call, paths);
+        this.#given.get(call).items.push(...before.items);
+        return items;
     }
 
     /** The call is over. After the last one, nothing is the plugin's own any more. */
@@ -233,7 +246,7 @@ export class Files {
         return { answer: { id: String(id), links } };
     }
 
-    create({ path, over, byProgram, modified = MODIFIED }) {
+    create({ path, over, byProgram, modified = MODIFIED, downloaded }) {
         path = plain(path);
         if (PROGRAMS.test(path)) throw new Refused(`${path}: no plugin writes programs or shortcuts`);
         const found = over && this.#at(path);
@@ -247,6 +260,7 @@ export class Files {
             replaces: Boolean(found),
             pieces: [],
             modified,
+            downloaded,
             at: byProgram && this.#put(at, new Uint8Array(), MODIFIED).path,
         });
         return { answer: { file, path: at } };
@@ -262,10 +276,12 @@ export class Files {
     }
 
     finish({ file }) {
-        const { path, replaces, pieces, modified, at } = this.#file(file);
+        const { path, replaces, pieces, modified, downloaded, at } = this.#file(file);
         const bytes = at ? this.bytesAt(at) : new Uint8Array(together(pieces));
         this.drop({ file });
-        return this.#makes(replaces ? path : this.#free(path, BEFORE_TYPE), bytes, modified);
+        const made = this.#makes(replaces ? path : this.#free(path, BEFORE_TYPE), bytes, modified);
+        this.#at(made.answer.path).isDownloaded = downloaded;
+        return made;
     }
 
     drop({ file }) {

@@ -198,6 +198,8 @@ export interface Glint {
     /** The paths of all files there are now, and whether there is a file or a folder at a path. */
     readonly paths: string[];
     has(path: string): boolean;
+    /** The paths of the files that the plugin has written as `downloaded`. */
+    readonly downloads: string[];
     /** The text of the file at `path`. */
     text(path: string): string;
     bytes(path: string): Uint8Array;
@@ -307,6 +309,8 @@ export interface Page {
         line: readonly (readonly [across: number, down: number])[],
         part?: { begins?: boolean; ends?: boolean },
     ): Promise<void>;
+    /** Drops the items at `paths` on the page. The first `ui.dropped` gets them that takes any. */
+    drop(...paths: string[]): Promise<void>;
     /** Waits while a function of the page runs, until this is so: `await page.until(() => page.rows.length > 3)`. */
     until(is: (page: Page) => unknown): Promise<void>;
     /**

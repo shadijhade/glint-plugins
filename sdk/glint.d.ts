@@ -232,8 +232,14 @@ export interface Place {
     /**
      * Writes a file there, and gives what came of it. When the name is taken, that is `small (2).png`. With `over`, it
      * takes the place of the file that is there. `modified` says when it was changed last, for a copy of something.
+     *
+     * Say `downloaded` of what a stranger sent, as the files in a mail. Such a file has Windows' mark for what came from
+     * the internet, and Word and Excel run nothing that is in it.
      */
-    write(data: Data | ByProgram, options?: { over?: boolean; modified?: Date | number }): Promise<Item>;
+    write(
+        data: Data | ByProgram,
+        options?: { over?: boolean; modified?: Date | number; downloaded?: boolean },
+    ): Promise<Item>;
     /** Makes a folder there. When the name is taken, it is another one, as with a file. */
     makeFolder(): Promise<Item>;
 }
@@ -785,6 +791,19 @@ export const ui: {
         open: NoInfer<Of>,
         of: readonly { value: Of; label: string; icon?: string }[],
         change: (value: Of, filled: Filled) => unknown,
+    ): Block;
+    /**
+     * Takes files that are dropped on the page. There is nothing to see of it until some are held over the page: then
+     * the `label` says beside the pointer what becomes of them. With `types` it takes only those whose names end in one
+     * of these, and there can be one block for each kind. The plugin reads them as what was chosen for it, with `"read":
+     * "chosen"`, and for as long.
+     *
+     *     ui.dropped("Make a theme of its colors", ([picture]) => begins(picture), { types: ["jpg", "png"] })
+     */
+    dropped(
+        label: string,
+        press: (items: Item[], filled: Filled) => unknown,
+        options?: { types?: readonly string[] },
     ): Block;
     /**
      * A button. One without a function just closes the page. The buttons at the end of a page stay in sight below it.

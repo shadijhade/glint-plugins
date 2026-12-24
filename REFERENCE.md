@@ -145,7 +145,7 @@ return ui.page(
 | Values | `ui.facts`, `ui.table`, `ui.tiles`, `ui.bars` |
 | Pictures | `ui.picture`, and `ui.compare` for two in one place |
 | Fields | `ui.input`, `ui.secret`, `ui.number`, `ui.slider`, `ui.choice`, `ui.switch`, `ui.color` |
-| The rest | `ui.button`, `ui.progress`, `ui.tabs`, and `ui.columns` for up to three things side by side, but none in another |
+| The rest | `ui.button`, `ui.progress`, `ui.tabs`, `ui.dropped`, and `ui.columns` for up to three things side by side, but none in another |
 
 - **Return a function when the page changes.** Glint calls it again after each function of the page, so your code only keeps its own
   variables: `return () => [`Pressed ${count} times`, ui.button("Again", () => void (count += 1))]`.
@@ -159,6 +159,8 @@ return ui.page(
 - **A table or tiles with `pick: "many"` have a box to tick for each row.** With `pick: "one"`, a press chooses a row, and the last one
   isn't chosen any more. `change` hears of both.
 - **A button with `small` shows only its `icon`.** `keys: "Ctrl+Z"` has these keys press it.
+- **A page can take files that are dropped on it:** `ui.dropped("Add them", (items) => …, { types: ["jpg"] })`. The plugin may read
+  them like chosen ones. Nothing is to be seen of it until somebody holds files over the page.
 - **The page of a command is a dialog.** `close()` closes it, and so does a button with `closes`.
 
 ### What the person reads
@@ -323,7 +325,8 @@ calculate, and show what a file is called.
 - **Ask for as little as you can.** A plugin that starts programs can do whatever the person can, and Glint says so.
 - When a new version asks for more, the person is asked again before they get it.
 - No plugin writes programs, libraries or shortcuts. A script that it writes has Windows' mark for what came from the internet, so
-  that Windows asks before somebody runs it.
+  that Windows asks before somebody runs it. With `write(data, { downloaded: true })` any file has that mark: say so of what a
+  stranger sent, as the files in a mail.
 
 ## How much there is room for
 
@@ -368,7 +371,7 @@ test("the pictures are written next to the old ones", async () => {
 - What the plugin may not do in Glint, it can't do in a test either.
 - Programs, servers and what the person picks or agrees to are made up too: `startGlint({ programs, network, picks, agrees, … })`.
 - `page.stop(({ done }) => done === 3)` stops a function halfway, to see that nothing is left behind.
-- `page.drag(0.5)` and `page.zoom(2)` do what the mouse does with a picture.
+- `page.drag(0.5)` and `page.zoom(2)` do what the mouse does with a picture, and `page.drop("C:\\cat.png")` drops files on the page.
 - A test can also call a function of yours by itself, with `glint.item("C:\\cat.png")`.
 
 [`sdk/test.d.ts`](sdk/test.d.ts) has the rest, and [the recipes](RECIPES.md) have [a test each](tools/test/recipes).
