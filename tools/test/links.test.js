@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const HERE = "https://github.com/shadijhade/glint-plugins/blob/master/";
-const PAGES = ["README.md", "GUIDE.md", "RECIPES.md", "REFERENCE.md", "AGENTS.md"];
+const PAGES = ["README.md", "GUIDE.md", "ADVANCED.md", "RECIPES.md", "REFERENCE.md", "AGENTS.md"];
 const FOR_KEEPERS = [".github/CONTRIBUTING.md", ".github/MAINTAINING.md"];
 
 /** The page at `path` without its boxes of code, where a `#` begins no heading. */

@@ -45,6 +45,11 @@ only read. **Publish** makes the releases on a machine that has run no plugin.
 A pull request that somebody has made by hand goes the same way. For somebody's first one, the check waits until you press **Approve
 and run**. Look at **Files changed** before that.
 
+**A large plugin** isn't read from the first file to the last. Begin with its `DESIGN.md` and with what its maker says in the form. Then
+`plugin.json`: each right, and in the code each place that uses it. Look for `run(`, `fetch(`, `open(`, `secrets`, `servers`, `replace(`
+and `plan(`. Then `main.ts`, the pages, and the tests, which say what it does. Try it with `deno task try`, from a copy of its branch,
+once you have read that much. If it is too much to read, ask for a smaller first version: `ADVANCED.md` says that this can happen.
+
 What to turn down is in [the guide](../GUIDE.md#what-is-turned-down). A plugin that you turn down: close its pull request and its form,
 and say why.
 

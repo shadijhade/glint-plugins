@@ -14,7 +14,7 @@ answers in `Ctrl+K`, and pages of its own. These are the ones in Glint's marketp
 [![Publish](https://github.com/shadijhade/glint-plugins/actions/workflows/publish.yml/badge.svg)](https://github.com/shadijhade/glint-plugins/actions/workflows/publish.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-**[See them all](https://shadijhade.github.io/glint-plugins/)** · [Make one and share it](GUIDE.md) · [Recipes](RECIPES.md) · [Everything a plugin can do](REFERENCE.md) · [Get Glint](https://github.com/shadijhade/glint#install)
+**[See them all](https://shadijhade.github.io/glint-plugins/)** · [Make one and share it](GUIDE.md) · [Build a large one](ADVANCED.md) · [Recipes](RECIPES.md) · [Everything a plugin can do](REFERENCE.md) · [Get Glint](https://github.com/shadijhade/glint#install)
 
 <a href="https://shadijhade.github.io/glint-plugins/"><img src=".github/plugins.webp" alt="Nine of the plugins at work in Glint, in its light and its dark look"></a>
 
@@ -77,6 +77,10 @@ export default plugin({
 marketplace, with your name and the number of its installs.
 
 **[The guide goes through it step by step.](GUIDE.md)**
+
+Something bigger? A plugin can have thousands of lines, pages, servers and file formats of its own.
+**[Build a large plugin](ADVANCED.md)** is for coding agents and advanced makers: how to plan, lay out and test one. The guide
+has [what to say to your agent](GUIDE.md#with-a-coding-agent). For agents, all of it is in [one file](https://shadijhade.github.io/glint-plugins/llms-full.txt).
 
 ## What a plugin may do
 

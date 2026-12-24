@@ -6,16 +6,21 @@ Windows.
 - `plugins/<id>` is a plugin each. `plugin.json` says what it adds to Glint and what its code may do, and `main.ts` is the code.
 - `sdk` is the module `glint` that plugins import, with the check. It is a copy of what is in Glint: change nothing in it.
 - `tools` looks at what is sent in, and makes the releases, the marketplace's list and the page on the web (`site`).
+- `ADVANCED.md` says how a large plugin is planned, laid out, tested and sent in.
 - `revoked.json` has what was taken back because it does harm.
 
 ## To write or change a plugin
 
-Read `sdk/begin/AGENTS.md` first: those rules are for the code of every plugin. In this repository, what it calls `.glint` is `sdk`:
+For anything larger than one command, read `ADVANCED.md` first: it has the whole way, and says what to read next.
+
+Read `sdk/begin/AGENTS.md` too: those rules are for the code of every plugin. In this repository, what it calls `.glint` is `sdk`:
 `sdk/glint.d.ts` has all that the code can do, `sdk/test.d.ts` what tests can do, and `sdk/plugin.schema.json` each key of
 `plugin.json`. `RECIPES.md` has small plugins that work, and `REFERENCE.md` the limits.
 
+- `deno task make <id> --author "Ada"` makes a new one that works, without Glint.
 - Run `deno task check <id>` after each change. It says what is wrong, with the file and the line, and runs the plugin's tests.
 - Change one plugin at a time, and nothing outside of its folder.
+- Send nothing in without the person's word: it is public. Say what nobody has tried in Glint yet.
 - A new version has a higher `version` in `plugin.json`, and a section in `CHANGELOG.md` that says what is new.
 
 ## To change the tools

@@ -4,6 +4,7 @@
 marketplace. In short: **Make a plugin** in Glint, change it, and press **Send it in…**. A pull request that adds one folder in
 `plugins` does the same.
 
+- [Build a large plugin](https://github.com/shadijhade/glint-plugins/blob/master/ADVANCED.md), by hand or with a coding agent
 - [Recipes](https://github.com/shadijhade/glint-plugins/blob/master/RECIPES.md): small plugins that work
 - [Everything a plugin can do](https://github.com/shadijhade/glint-plugins/blob/master/REFERENCE.md)
 - [What is checked](https://github.com/shadijhade/glint-plugins/blob/master/GUIDE.md#what-is-checked), and

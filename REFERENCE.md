@@ -28,6 +28,7 @@ file into your plugin's folder.
 | `pictures/` | Up to six pictures for that page (PNG, JPEG or WebP, 1 MB each), in the order of their names |
 | `CHANGELOG.md` | What is new, from the second version on |
 | `test/` | Its [tests](#tests), if it has some: files that end in `.test.ts` |
+| `DESIGN.md` | For a large one: how it is made, for whoever reads the code |
 | `lib/` | [Packages from npm](#packages-from-npm), if it needs some |
 
 Glint adds some files that are for you alone, and leaves them out when the plugin is sent in: `.glint`, `tsconfig.json`,
@@ -322,7 +323,7 @@ calculate, and show what a file is called.
 | `"read": "picked"` | To read the files and folders that the person picks for the plugin |
 | `"read": ["%APPDATA%/Code/storage.json"]` | To read this place |
 | `"write": "beside"` | To write new files next to the chosen ones, or into a chosen folder |
-| `"write": "chosen"` | To write the chosen files anew |
+| `"write": "chosen"` | To write the chosen files anew. New files next to them need `beside` too |
 | `"write": "picked"` | To write into the folders that the person picks |
 | `"plan": true` | To suggest what to move, copy, rename or recycle |
 | `"looks": true` | To change how Glint looks, and to save themes |
@@ -348,6 +349,7 @@ calculate, and show what a file is called.
 | On a page | 200 blocks, 5,000 rows, 2,000 tiles, 100 columns, 12 tabs |
 | A picture | 200 steps and 200 million pixels, and `pixels()` for 16 million |
 | A plan | 10,000 steps |
+| `open`, `reveal`, `copy` and questions to the person | 10 in one function |
 | `store` | 1,000 values and 10 MB |
 | Programs at the same time | 8. The next waits for one of them |
 

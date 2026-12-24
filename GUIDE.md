@@ -11,7 +11,7 @@ or have your coding assistant write it.
 5. [See how many have it](#5-see-how-many-have-it)
 6. [Bring out a new version, or take it out](#6-bring-out-a-new-version-or-take-it-out)
 
-And also: [recipes](RECIPES.md) · [everything a plugin can do](REFERENCE.md) · [if you'd rather use Git](#if-youd-rather-use-git) ·
+And also: [with a coding agent](#with-a-coding-agent) · [**build a large plugin**](ADVANCED.md) · [recipes](RECIPES.md) · [everything a plugin can do](REFERENCE.md) · [if you'd rather use Git](#if-youd-rather-use-git) ·
 [what is checked](#what-is-checked) · [what is turned down](#what-is-turned-down) ·
 [if something doesn't work](#if-something-doesnt-work)
 
@@ -99,7 +99,8 @@ your code writes with `console.log` is under **Log**.
 - An editor such as Visual Studio Code completes and explains everything while you type, in `plugin.json` too. Nothing has to be set
   up for that.
 - **With a coding assistant**, open the plugin's folder in it and say what you want. The file `AGENTS.md` in there tells it how plugins
-  work and how to check one.
+  work and how to check one. For a plugin with many pages, servers or formats of its own, there is
+  [a page of its own](ADVANCED.md), and [words to begin with](#with-a-coding-agent).
 - [The recipes](RECIPES.md) are small plugins that work, one for each thing that many plugins do. Take the parts you need.
 - [Everything a plugin can do](REFERENCE.md) is on a page of its own.
 
@@ -164,6 +165,27 @@ whoever has it keeps it.
 If something is wrong with your plugin, people press **Report it** on its page in Glint, and that is an issue here. A plugin that does
 harm is taken back: Glint then stops running it wherever it is installed.
 
+## With a coding agent
+
+For a small plugin, give your agent the plugin's folder and say what you want. For a large one, copy this and fill in the first line. It
+needs no Glint, but [Deno](https://deno.com) 2.9.10 or later:
+
+```text
+Build a plugin for Glint, the file explorer for Windows: <what it should do, for whom, with which files>.
+
+Get https://github.com/shadijhade/glint-plugins and read ADVANCED.md, then all of sdk/glint.d.ts. Don't guess at
+anything that isn't in there.
+
+1. Ask me what isn't clear. Then write DESIGN.md: what it is for, where each feature belongs, which rights it needs
+   and why, what it can't do, and in which order you build it. Wait until I agree.
+2. Make it with "deno task make <id>" and build one feature after another, each with its tests. Run
+   "deno task check <id>" after each one, and go on only when nothing is wrong.
+3. At the end, go through "When it is done" in ADVANCED.md. Tell me what I have to try in Glint, step by step, and
+   what you could not try yourself.
+
+Send nothing in before I say so.
+```
+
 ## If you'd rather use Git
 
 You need [Deno](https://deno.com) 2.9.10 or later. Fork this repository and get your copy of it. Then, with the name of your plugin's
@@ -176,6 +198,8 @@ deno task check word-count
 
 `take` copies the plugin over from Glint, and `check` looks at it as the marketplace does. Then open a pull request that changes
 nothing but the plugin's folder. The same check answers there.
+
+Without Glint, `deno task make word-count --author "Ada"` makes a new one here.
 
 To work on the plugin in the repository from then on, take it out of Glint and have Glint run it from here: `deno task try
 word-count`.

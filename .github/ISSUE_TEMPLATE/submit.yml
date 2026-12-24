@@ -19,7 +19,7 @@ body:
     id: notes
     attributes:
       label: Anything to say about it?
-      description: Such as what it is good for, or what is worth a look first. You can leave this empty.
+      description: Such as what it is good for, or what is worth a look first. With a large plugin, say where to begin reading and what nobody has tried in Glint yet. You can leave this empty.
   - type: checkboxes
     id: mine
     attributes:

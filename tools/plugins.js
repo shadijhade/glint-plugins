@@ -1,5 +1,6 @@
 // Everything there is to do with the plugins in this repository. It needs Deno and nothing else.
 //
+//     deno task make word-count       makes a new one, without Glint: --author "Ada" --name "Word Count" --begins command
 //     deno task take word-count       takes a plugin over from Glint, where it was made on this PC
 //     deno task try word-count        has the Glint on this PC run it from here. Again: no longer
 //     deno task check word-count      looks at it as the marketplace does
@@ -17,6 +18,8 @@ import { parseArgs } from "node:util";
 import { check } from "../sdk/check/check.js";
 import { glintsFolder, take, tryOut } from "./lib/glint.js";
 import { GitHub } from "./lib/github.js";
+import { textsFor } from "./lib/llms.js";
+import { make } from "./lib/make.js";
 import { asJson, countsIn, countsOf, idsIn, pagesIn, pluginsIn, publishedIn, revokedIn, siteOf } from "./lib/market.js";
 import { packageFaults } from "./lib/npm.js";
 import { propose, stepsIn } from "./lib/propose.js";
@@ -30,7 +33,14 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { data: { type: "string" }, out: { type: "string" }, looked: { type: "string" } },
+    options: {
+        data: { type: "string" },
+        out: { type: "string" },
+        looked: { type: "string" },
+        begins: { type: "string" },
+        name: { type: "string" },
+        author: { type: "string" },
+    },
 });
 const [command, ...names] = positionals;
 const env = process.env;
@@ -63,6 +73,12 @@ const number = (name) => (env[name] ? Number(env[name]) : undefined);
 const github = () => new GitHub(env.GITHUB_REPOSITORY, env.GITHUB_TOKEN);
 
 const COMMANDS = {
+    make([id]) {
+        make(ROOT, named(id), values);
+        console.log(`plugins/${id} is there, and works. Look at it after each change with: deno task check ${id}`);
+        return true;
+    },
+
     take([id]) {
         take(ROOT, named(id));
         console.log(`plugins/${id} is there, as Glint has it. Look at it with: deno task check ${id}`);
@@ -161,6 +177,7 @@ const COMMANDS = {
             counts: countsIn(values.data),
             glint: number("KEEPER_ID"),
         });
+        for (const [path, bytes] of textsFor(ROOT)) site.set(path, bytes);
         putInto(resolve(values.out), site);
         console.log(`${site.size} files are in ${values.out}`);
         return true;
@@ -187,7 +204,9 @@ const COMMANDS = {
 
 try {
     if (!Object.hasOwn(COMMANDS, command ?? "")) {
-        throw new Error("Say what to do: take, try, check or serve. The first lines of tools/plugins.js say more");
+        throw new Error(
+            "Say what to do: make, take, try, check or serve. The first lines of tools/plugins.js say more",
+        );
     }
     // `serve` goes on until it is ended.
     const isFine = await COMMANDS[command](names);

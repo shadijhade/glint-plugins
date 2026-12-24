@@ -1,5 +1,6 @@
 {
   "tasks": {
+    "make": "deno run -A tools/plugins.js make",
     "take": "deno run -A tools/plugins.js take",
     "try": "deno run -A tools/plugins.js try",
     "check": "deno run -A tools/plugins.js check",

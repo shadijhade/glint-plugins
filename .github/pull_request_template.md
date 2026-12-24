@@ -6,5 +6,7 @@ the check here will say. -->
 
 **Why it needs what `may` in its plugin.json asks for:**
 
+**For a large one: where to begin reading, and what nobody has tried in Glint yet:**
+
 - [ ] I made it, or its license lets me send it here
 - [ ] I tried it in Glint
