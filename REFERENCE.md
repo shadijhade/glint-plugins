@@ -249,6 +249,9 @@ left and the top to 1 at the other side. `draw` hears where the person draws a l
 
 - `fetch` reaches the hosts that `"reach"` names, by HTTPS. No cookies are kept, and there is no CORS.
 - With `"reach": "added"`, the person says which servers: `servers.add("https://files.example.com")` asks them.
+- With `"reach": "nearby"`, `nearby(8123)` finds the devices in the person's network that answer at this port, such as
+  `["192.168.1.7"]`. `fetch` reaches them by these addresses only, not by a name. Such a device has made its own certificate,
+  so `https` hides what is sent, but it doesn't prove whose device it is.
 - `secrets` keeps passwords and keys, locked with the person's sign-in to Windows.
 - `open("https://…")` opens a page in the browser. If `"reach"` doesn't name its host, Glint asks first and shows where it leads.
 
@@ -331,6 +334,7 @@ calculate, and show what a file is called.
 | `"looks": true` | To change how Glint looks, and to save themes |
 | `"reach": ["api.github.com"]` | To reach these hosts |
 | `"reach": "added"` | To reach the servers that the person adds |
+| `"reach": "nearby"` | To find and to reach the devices in the person's network |
 | `"run": ["git"]` | To start these programs |
 
 - **Ask for as little as you can.** A plugin that starts programs can do whatever the person can, and Glint says so.
@@ -381,7 +385,8 @@ test("the pictures are written next to the old ones", async () => {
 ```
 
 - What the plugin may not do in Glint, it can't do in a test either. A command can be run only for items that Glint offers it for.
-- Programs, servers and what the person picks or agrees to are made up too: `startGlint({ programs, network, picks, agrees, … })`.
+- Programs, servers, devices and what the person picks or agrees to are made up too:
+  `startGlint({ programs, network, nearby, picks, agrees, … })`.
 - `page.stop(({ done }) => done === 3)` stops a function halfway, to see that nothing is left behind.
 - `page.drag(0.5)`, `page.pan(0.5)` and `page.zoom(2)` do what the mouse does with a picture, and `page.drop("C:\\cat.png")` drops
   files on the page.

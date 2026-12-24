@@ -13,6 +13,7 @@ Small plugins that work, each for one thing that many plugins do. Take the parts
 - [A page in the sidebar](#a-page-in-the-sidebar)
 - [Another look for Glint](#another-look-for-glint)
 - [Answers from a server in Ctrl+K](#answers-from-a-server-in-ctrlk)
+- [Something for a device in the network](#something-for-a-device-in-the-network)
 - [In the person's language](#in-the-persons-language)
 
 ## One file out of several
@@ -452,6 +453,63 @@ export default plugin({
                 detail: description ?? "",
                 run: ({ open }) => open(html_url),
             }));
+        },
+    },
+});
+```
+
+## Something for a device in the network
+
+`nearby` finds the devices in the person's network that answer at a port, and `fetch` reaches them by their addresses. This one
+sends a sliced model to a 3D printer that runs Klipper.
+
+```json
+{
+  "commands": [{ "label": "Send to a 3D printer…", "call": "send", "types": ["gcode"], "icon": "printer" }],
+  "may": [
+    { "read": "chosen", "why": "To send the files" },
+    { "reach": "nearby", "why": "To find the printers in your network, and to send them the files" }
+  ]
+}
+```
+
+```ts
+import { fetch, nearby, plugin, ui } from "glint";
+
+/** Where Moonraker answers, which such printers have for this. */
+const PORT = 7125;
+
+/** What the printer at `address` is called. Something else that answers there has no name. */
+async function nameOf(address: string): Promise<string | undefined> {
+    try {
+        const answer = await fetch(`http://${address}:${PORT}/printer/info`);
+        return (await answer.json()).result.hostname;
+    } catch {
+        return undefined;
+    }
+}
+
+export default plugin({
+    commands: {
+        async send({ items, notify, close }) {
+            const send = async (address: string, name: string) => {
+                for (const item of items) {
+                    const form = new FormData();
+                    form.append("file", new Blob([await item.bytes()]), item.name);
+                    const upload = `http://${address}:${PORT}/server/files/upload`;
+                    const answer = await fetch(upload, { method: "POST", body: form });
+                    if (!answer.ok) throw new Error(`${name} answers ${answer.status}`);
+                }
+                notify(`${name} has it`);
+                close();
+            };
+            const buttons = [];
+            for (const address of await nearby(PORT)) {
+                const name = await nameOf(address);
+                if (name) buttons.push(ui.button(name, () => send(address, name)));
+            }
+            if (buttons.length === 0) return ui.text("No printer with Klipper answers in your network.");
+            return [ui.text("Which printer gets it?"), ...buttons];
         },
     },
 });

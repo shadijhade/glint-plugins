@@ -514,6 +514,12 @@ version of your plugin: keep a number with it that says how it is laid out, and 
 - Passwords and keys go into `secrets`. They never stand in `store`, in the log, in an address or in an error.
 - Send nothing that the person wouldn't expect, and say in the README what is sent where.
 
+**Devices that `nearby` finds:**
+
+- Anything can answer at that port. Ask each one what it is, offer only those that say what yours says, and by the name they have.
+- Addresses change. To find a device again, keep its name or its serial number, not its address.
+- Nobody vouches for a device. Send nothing private to one that the person didn't choose.
+
 ## 8. Test it
 
 A large plugin needs tests. They are how you know that a change broke nothing, and how a reviewer sees what it does. Each file that
@@ -532,6 +538,7 @@ ends in `.test.ts` directly in `test/` is run; what they share is beside them un
    | the person says no | `agrees: () => false` |
    | a program fails | `programs: { git: () => ({ errors: "fatal: …", code: 128 }) }` |
    | a server fails or is strange | `network: () => new Response("busy", { status: 503 })` |
+   | there are two printers, or none | `nearby: ["192.168.1.7", "192.168.1.8"]` |
    | only what is needed is read | `glint.reads` |
    | it is right in another language | `language: "de"`, `region: "de-DE"`, `decimal: ","` |
 
