@@ -339,6 +339,7 @@ const { text } = await agents.ask("claude", "An accent as warm as candlelight");
 - What a tool throws is told to the agent, which then tries it in another way. Say in the error what would be right.
 - `offer` gives back what the person enters in an agent that Glint can't start: a program, and the words after it.
 - In a test, `startGlint({ agents: … })` plays the agent.
+- [Names from the person's own agent](RECIPES.md#names-from-the-persons-own-agent) is a whole plugin with this.
 
 ### Languages
 

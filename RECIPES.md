@@ -6,6 +6,7 @@ Small plugins that work, each for one thing that many plugins do. Take the parts
 
 - Commands: [one file out of several](#one-file-out-of-several) · [smaller pictures](#smaller-pictures) ·
   [pages of a PDF as pictures](#pages-of-a-pdf-as-pictures) · [other names](#other-names) ·
+  [names from the person's own agent](#names-from-the-persons-own-agent) ·
   [a program does the work](#a-program-does-the-work)
 - [A preview for a type of file](#a-preview-for-a-type-of-file)
 - [A column out of what is in the files](#a-column-out-of-what-is-in-the-files)
@@ -177,6 +178,91 @@ export default plugin({
             // The person reads this.
             if (steps.length === 0) throw new Error("All of these names are in small letters already");
             await plan("Names in small letters", steps);
+        },
+    },
+});
+```
+
+## Names from the person's own agent
+
+Many people have an agent on their PC, such as Claude Code. With `agents`, the page has tools for it, and it does with them what they
+ask for. Here it looks at the pictures and says what each could be called. The person sees all of that before a file gets its name.
+
+```json
+{
+  "commands": [
+    { "label": "Names by your agent…", "call": "names", "types": ["jpg", "jpeg", "png", "webp", "heic"], "icon": "sparkles" }
+  ],
+  "may": [
+    { "read": "chosen", "why": "To show the pictures to your agent" },
+    { "agents": true, "why": "To have your agent look at them, when you press the button" },
+    { "plan": true, "why": "To rename them" }
+  ]
+}
+```
+
+```ts
+import { agents, plan, plugin, ui, type Item } from "glint";
+
+export default plugin({
+    commands: {
+        async names({ items, close }) {
+            const names = new Map<Item, string>();
+            const number = { type: "integer", minimum: 1, maximum: items.length };
+
+            await agents.offer({
+                about: `${items.length} pictures, by their numbers from 1 on. Look at each, and name it by what is in it.`,
+                tools: [
+                    {
+                        name: "look",
+                        about: "Shows you a picture, and says what it is called now.",
+                        takes: { type: "object", properties: { number }, required: ["number"] },
+                        reads: true,
+                        async does({ number }) {
+                            const item = items[number - 1];
+                            // Agents cost by how much they see, and a small one says as much.
+                            return { text: item.name, pictures: [await item.picture().fit(800).encode("jpeg")] };
+                        },
+                    },
+                    {
+                        name: "name",
+                        about: "Suggests a name for a picture: two to five words, without its type.",
+                        takes: {
+                            type: "object",
+                            // What doesn't fit comes back to the agent, which then does it better.
+                            properties: { number, name: { type: "string", pattern: '^[^\\\\/:*?"<>|]+$' } },
+                            required: ["number", "name"],
+                        },
+                        does({ number, name }) {
+                            names.set(items[number - 1], name);
+                            return `${items.length - names.size} of them have no new name yet`;
+                        },
+                    },
+                ],
+            });
+            const found = await agents.found();
+
+            async function rename() {
+                const steps = [...names].map(([item, name]) => ({ rename: item, to: `${name}.${item.type}` }));
+                const done = await plan("Names by what is in the pictures", steps);
+                if (done.length > 0) close();
+            }
+
+            return () =>
+                ui.page(
+                    "Names by your agent",
+                    found.length === 0 && ui.note("There is no agent on this PC that Glint knows, such as Claude Code"),
+                    ui.tiles(items, {
+                        picture: (item) => item.picture().fit(300),
+                        title: (item) => names.get(item) ?? item.name,
+                    }),
+                    found.map(({ id, name }) =>
+                        ui.button(`Ask ${name}`, async () => {
+                            await agents.ask(id, "Look at all of the pictures, and give each a name");
+                        }),
+                    ),
+                    ui.button("Rename…", rename, { main: true, off: names.size === 0 }),
+                );
         },
     },
 });
