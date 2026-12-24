@@ -9,6 +9,7 @@ Small plugins that work, each for one thing that many plugins do. Take the parts
   [names from the person's own agent](#names-from-the-persons-own-agent) ·
   [a program does the work](#a-program-does-the-work)
 - [A preview for a type of file](#a-preview-for-a-type-of-file)
+- [A thumbnail for a type of file](#a-thumbnail-for-a-type-of-file)
 - [A column out of what is in the files](#a-column-out-of-what-is-in-the-files)
 - [Marks on files](#marks-on-files)
 - [A page in the sidebar](#a-page-in-the-sidebar)
@@ -336,6 +337,53 @@ function secondsIn(times: string): number {
     const [hours = 0, minutes = 0, seconds = 0] = times.split(" ")[0].replace(",", ".").split(":").map(Number);
     return hours * 3600 + minutes * 60 + seconds;
 }
+```
+
+## A thumbnail for a type of file
+
+It stands in the place of the file's icon. This one shows the colors of a palette. The bytes of an SVG are sharp at any size, and where
+there is nothing to see, the function gives nothing.
+
+```json
+{
+  "thumbnails": [{ "call": "colors", "types": ["gpl"] }],
+  "may": [{ "read": "shown", "why": "To draw the colors of the palettes in a folder" }]
+}
+```
+
+```ts
+import { plugin } from "glint";
+
+/** A color in a line of its own: red, green and blue from 0 to 255, and its name. */
+const COLOR = /^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\b/;
+
+/** More than so many can't be told apart in a small picture. */
+const MOST = 64;
+
+export default plugin({
+    thumbnails: {
+        async colors(item) {
+            const colors: string[] = [];
+            for await (const line of item.lines()) {
+                const color = COLOR.exec(line);
+                if (color) colors.push(`rgb(${color.slice(1).join()})`);
+                if (colors.length === MOST) break;
+            }
+            if (colors.length === 0) return;
+            const across = Math.ceil(Math.sqrt(colors.length));
+            const down = Math.ceil(colors.length / across);
+            const squares = colors.map((color, at) => {
+                const [x, y] = [at % across, Math.trunc(at / across)];
+                return `<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`;
+            });
+            return new TextEncoder().encode(
+                `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${across} ${down}" shape-rendering="crispEdges">
+                    ${squares.join("")}
+                </svg>`,
+            );
+        },
+    },
+});
 ```
 
 ## A column out of what is in the files

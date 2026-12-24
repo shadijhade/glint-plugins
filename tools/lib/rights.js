@@ -7,6 +7,7 @@ import { markup } from "./html.js";
 const PARTS = [
     ["commands", "Commands", forWhat],
     ["previews", "Previews", ({ types }) => `For ${listed(types)} files`],
+    ["thumbnails", "Thumbnails", () => "In the place of their icons"],
     ["columns", "Columns", ({ types }) => (types ? `In the list, for ${listed(types)} files` : "In the list of files")],
     ["places", "Pages", ({ beside }) => `In the sidebar${beside ? ", shown beside the files" : ""}`],
     ["search", "Answers", ({ keyword }) => (keyword ? `In Ctrl+K, after “${keyword}”` : "In Ctrl+K")],
@@ -32,10 +33,13 @@ function forWhat({ types, scope = types ? "items" : "both", kinds = types ? "fil
     return kinds === "files" ? "For files" : "For files and folders";
 }
 
+/** What a part is called. A thumbnail has no name: it is there by itself. */
+const nameOf = ({ label, types }) => label ?? `${listed(types)} files`;
+
 /** What `manifest` adds, one list for each kind of thing: `{title, each: [{name, where}]}`. */
 export function addsOf(manifest) {
     const lists = PARTS.map(([key, title, where]) => {
-        const each = (manifest[key] ?? []).map((part) => ({ name: part.label, where: where(part) }));
+        const each = (manifest[key] ?? []).map((part) => ({ name: nameOf(part), where: where(part) }));
         return { title, each };
     });
     const marks = manifest.marks?.length > 0 ? [{ name: "On files and folders", where: "In the list of files" }] : [];

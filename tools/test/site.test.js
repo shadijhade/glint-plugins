@@ -83,6 +83,7 @@ test("a plugin has a page of its own, with what it adds and may do", (t) => {
             { label: "Begin here…", call: "begin", scope: "folders" },
             { label: "Send…", call: "send" },
         ],
+        thumbnails: [{ call: "cover", types }],
         columns: [{ label: "Taken", call: "taken", types: [..."abcdefghijk"] }],
         search: [{ label: "Films", call: "films", keyword: "film" }],
         places: [
@@ -111,6 +112,7 @@ test("a plugin has a page of its own, with what it adds and may do", (t) => {
         "Tidy up…For folders",
         "Begin here…For the folder that is open",
         "Send…For files and folders",
+        "JPG and HEIC filesIn the place of their icons",
         "TakenIn the list, for A, B, C, D, E, F, G, H and 3 more kinds of files",
         "All filmsIn the sidebar",
         "ColorsIn the sidebar, shown beside the files",

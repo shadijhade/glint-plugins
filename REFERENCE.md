@@ -7,8 +7,9 @@ are small plugins that work, to take parts from.
 - [`plugin.json`](#pluginjson): [where a command is offered](#where-a-command-is-offered)
 - [The code](#the-code): [pages](#pages) · [what the person reads](#what-the-person-reads) · [files](#files) ·
   [pictures](#pictures) · [programs](#programs) · [servers and passwords](#servers-and-passwords) ·
-  [what a plugin keeps](#what-a-plugin-keeps) · [columns and marks](#columns-and-marks) · [Ctrl+K](#ctrlk) ·
-  [pages in the sidebar](#pages-in-the-sidebar) · [the look of Glint](#the-look-of-glint) · [languages](#languages)
+  [what a plugin keeps](#what-a-plugin-keeps) · [thumbnails](#thumbnails) · [columns and marks](#columns-and-marks) ·
+  [Ctrl+K](#ctrlk) · [pages in the sidebar](#pages-in-the-sidebar) · [the look of Glint](#the-look-of-glint) ·
+  [languages](#languages)
 - [What a plugin may do](#what-a-plugin-may-do)
 - [How much there is room for](#how-much-there-is-room-for)
 - [Tests](#tests)
@@ -78,7 +79,7 @@ Glint adds some files that are for you alone, and leaves them out when the plugi
 | `may` | [What the code may do](#what-a-plugin-may-do) |
 | `words` | The texts of this file in [other languages](#languages) |
 
-What a plugin adds stands in one or more of these six lists. Each `call` is the name of a function in the code, in the part that is
+What a plugin adds stands in one or more of these seven lists. Each `call` is the name of a function in the code, in the part that is
 called as the list is:
 
 ```ts
@@ -95,6 +96,7 @@ export default plugin({
 | :--- | :--- | :--- | :--- | :--- |
 | `commands` | Commands in the right-click menus and in `Ctrl+K` | `label`, `call`, `icon`, `beside`, and [where it is offered](#where-a-command-is-offered) | `{ items, … }`: what was chosen | A page, or nothing |
 | `previews` | Views of a type of file, beside Glint's own | `label`, `call`, `types` | `{ item, … }`: the file | A page |
+| `thumbnails` | A picture in the place of a file's icon | `call`, `types` | An item, and `{ size }` | A picture, or nothing |
 | `columns` | Columns in the list of files | `label`, `call`, `kind`, `types` | An item | Its value |
 | `marks` | A word beside the names of files | `call` | A folder | Marks, by the names in it |
 | `search` | Answers in `Ctrl+K` | `label`, `call`, `keyword` | The text | What was found |
@@ -261,6 +263,19 @@ left and the top to 1 at the other side. `draw` hears where the person draws a l
 `files.pick()` have the person pick a folder or a file, and the plugin can come back to those: `folders.all()`. The person sees on
 the plugin's page what they gave it, and can take it back there.
 
+### Thumbnails
+
+They stand in the place of the icons where files are tiles, and small ones in the list. The function gets a file once somebody sees
+it, and gives what [`ui.picture`](#pictures) takes: a picture with `size` pixels each way at most, the bytes of a PNG, a JPEG or an SVG,
+or pixels. When it gives nothing, or takes over twenty seconds, the file has what Windows has for it.
+
+- **Leave the ground see-through.** The same picture is there in light and in dark, and a thing without a ground looks right in both.
+- What was drawn is kept until the file or the plugin changes. When the person has changed a setting that the pictures go by, call
+  `renewThumbnails()`: then all of them are drawn anew.
+- One that has other files in it too, such as the colors of a model, is drawn again when the person comes back to a folder that has
+  changed, and with `F5`. To read those files, the plugin needs `"read": "beside"` next to `"read": "shown"`.
+- What is only online isn't downloaded for this.
+
 ### Columns and marks
 
 They run for whatever folder is open, so they have to be quick. Read a file's first bytes, not all of them. A value that takes over
@@ -358,7 +373,7 @@ calculate, and show what a file is called.
 | :--- | :--- |
 | `"read": "chosen"` | To read the files and folders that a command or a preview is for |
 | `"read": "beside"` | To read what lies next to the chosen files, and in the folders there: subtitles, or the pictures that a file names |
-| `"read": "shown"` | To read what is in the folders that are open, for columns and marks |
+| `"read": "shown"` | To read what is in the folders that are open, for thumbnails, columns and marks. With `beside` also what lies next to a file there |
 | `"read": "picked"` | To read the files and folders that the person picks for the plugin |
 | `"read": ["%APPDATA%/Code/storage.json"]` | To read this place |
 | `"write": "beside"` | To write new files next to the chosen ones, or into a chosen folder |
@@ -384,7 +399,7 @@ calculate, and show what a file is called.
 | :--- | :--- |
 | The plugin's own files | 2 MB, and 20 MB with `lib`. 500 files |
 | Commands, previews, columns | 50, 20 and 20 |
-| Places, searches, marks | 10, 5 and 5 |
+| Places, searches, marks, thumbnails | 10, 5, 5 and 5 |
 | Memory | About 380 MB for what the code holds, and 1 GB with files and pictures as bytes |
 | Read a file at once | 256 MB. `stream()` and `lines()` have no end |
 | On a page | 200 blocks, 5,000 rows, 2,000 tiles, 100 columns, 12 tabs |
@@ -394,8 +409,8 @@ calculate, and show what a file is called.
 | `store` | 1,000 values and 10 MB |
 | Programs at the same time | 8. The next waits for one of them |
 
-A function has as long as it needs, except for a column (ten seconds for each value), marks (half a minute) and `Ctrl+K` (one
-second).
+A function has as long as it needs, except for a thumbnail (twenty seconds), a column (ten seconds for each value), marks (half a
+minute) and `Ctrl+K` (one second).
 
 ## Tests
 

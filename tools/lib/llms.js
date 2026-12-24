@@ -23,8 +23,9 @@ const PAGES = [
 const ABOUT = [
     "# Plugins for Glint",
     "",
-    "> Glint is a file explorer for Windows. A plugin adds commands, previews, columns, marks, answers in Ctrl+K and pages of",
-    "> its own. It is written in TypeScript or JavaScript against the module `glint`, and runs as it is, without a build.",
+    "> Glint is a file explorer for Windows. A plugin adds commands, previews, thumbnails, columns, marks, answers in Ctrl+K",
+    "> and pages of its own. It is written in TypeScript or JavaScript against the module `glint`, and runs as it is, without",
+    "> a build.",
     "",
 ].join("\n");
 

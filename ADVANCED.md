@@ -71,7 +71,7 @@ deno task check subtitle-times
 
 `--begins` is one of `command`, `preview`, `column`, `marks`, `place` and `search`. More can come later. The plugin is in
 `plugins/subtitle-times` and works already. Its code, `description`, `README.md` and icon are those of a small sample: replace them all.
-To add another kind of thing, put a list such as `"previews"` into `plugin.json`, and the function that it names into `main.ts`.
+To add another kind of thing, put a list such as `"thumbnails"` into `plugin.json`, and the function that it names into `main.ts`.
 
 The examples below say `deno task check`; with Glint, that is `.glint\check.cmd`.
 
@@ -93,6 +93,7 @@ too: what another plugin does already in the same way is turned down.
 | :--- | :--- |
 | do something with files that they chose | command |
 | look into a file while going through a folder | preview |
+| find a file by what it looks like | thumbnail |
 | compare or sort files by a value | column |
 | see at a glance what state files are in | mark |
 | come back to something that has no file, such as a server or a project | place |
@@ -489,7 +490,8 @@ version of your plugin: keep a number with it that says how it is laid out, and 
 - **Previews are opened while somebody goes through a folder.** Show the first of it within a moment, then the rest with `show()`.
 - **The preview pane is narrow.** About three short columns of a table are in sight there, the others only after scrolling. Put what the
   preview is for first, such as what is wrong with a line, and say the most important of it in a sentence above the table.
-- **Columns and marks run for every file in sight.** Read the first or last few KB of each. If the value needs all of the file, read
+- **Thumbnails, columns and marks run for every file in sight.** A thumbnail may read all of a file, but say from what size on it
+  has none, as two are drawn at a time. For the others, read the first or last few KB of each. If the value needs all of the file, read
   only small ones, up to 2 MB or so, and give `null` for the others. Say that in the README.
 - **Let Glint do what it does faster:** `find` instead of `walk`, `hash` instead of reading, `picture()` instead of pixels.
 - **A picture that you calculate** can be drawn smaller while the person moves it: `({ isMoving }) => …`.
@@ -577,7 +579,7 @@ something else than the made-up one.
 
 An agent asks the person to do this, and gives them a list of what to press and what should happen. Go through these:
 
-- Each command, preview, column, mark and place once, with real files: a small one, a very large one, a broken one
+- Each command, preview, thumbnail, column, mark and place once, with real files: a small one, a very large one, a broken one
 - A stop in the middle of the longest work
 - Light and dark, and a narrow window
 - Another language, if it has some. Arabic and Hebrew are read from the right

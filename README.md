@@ -6,7 +6,7 @@
 
 **More for [Glint](https://github.com/shadijhade/glint), the file explorer for Windows.**
 
-A plugin adds commands to the right-click menus, previews of more kinds of files, columns and marks in the list,<br>
+A plugin adds commands to the right-click menus, previews and thumbnails of more kinds of files, columns and marks,<br>
 answers in `Ctrl+K`, and pages of its own. These are the ones in Glint's marketplace, and anybody can add one.
 
 [![Plugins](https://img.shields.io/endpoint?url=https%3A%2F%2Fshadijhade.github.io%2Fglint-plugins%2Fbadges%2Fplugins.json)](https://shadijhade.github.io/glint-plugins/)

@@ -76,6 +76,8 @@ These are the six that a plugin can begin with:
 | **A page** in the sidebar | A to-do list, the programs on this PC, a server |
 | **Answers** in `Ctrl+K` | Projects, notes, repositories on GitHub |
 
+It can draw thumbnails too, which stand in the place of the icons: [this recipe](RECIPES.md#a-thumbnail-for-a-type-of-file) has one.
+
 Press **Make**. The first time, the button says **Download and make**: plugins run in Deno, a program of 42 MB that Glint gets once.
 
 That is a plugin. Its page opens, and **Try it** there says where to find what it adds. It works already.
