@@ -8,7 +8,7 @@ const PARTS = [
     ["commands", "Commands", forWhat],
     ["previews", "Previews", ({ types }) => `For ${listed(types)} files`],
     ["columns", "Columns", ({ types }) => (types ? `In the list, for ${listed(types)} files` : "In the list of files")],
-    ["places", "Pages", () => "In the sidebar"],
+    ["places", "Pages", ({ beside }) => `In the sidebar${beside ? ", shown beside the files" : ""}`],
     ["search", "Answers", ({ keyword }) => (keyword ? `In Ctrl+K, after “${keyword}”` : "In Ctrl+K")],
 ];
 
@@ -56,6 +56,7 @@ const MEANINGS = [
     [/^reach:nearby$/, () => "Exchange data with devices in your network"],
     [/^reach:(.+)$/, (host) => markup`Exchange data with <code>${host}</code>`],
     [/^run:(.+)$/, (program) => markup`Start <code>${program}</code>`],
+    [/^looks$/, () => "Change how Glint looks, and save themes"],
 ];
 
 function meaningOf(grant) {

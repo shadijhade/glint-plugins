@@ -14,6 +14,7 @@ const KINDS = {
     developer: "Development",
     places: "Places and devices",
     order: "Tidying up",
+    looks: "Appearance",
 };
 
 /** How many others of its maker are on the page of a plugin. */

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { CATEGORIES, RIGHTS } from "../../sdk/check/manifest.js";
 import { pagesIn, pluginsIn, siteOf, withRelease } from "../lib/market.js";
 import { manifestOf, pluginIn, scratch } from "./scratch.js";
 
@@ -84,6 +85,10 @@ test("a plugin has a page of its own, with what it adds and may do", (t) => {
         ],
         columns: [{ label: "Taken", call: "taken", types: [..."abcdefghijk"] }],
         search: [{ label: "Films", call: "films", keyword: "film" }],
+        places: [
+            { label: "All films", call: "all" },
+            { label: "Colors", call: "colors", beside: true },
+        ],
         may: [
             { read: "chosen", why: "To read the films" },
             { reach: "films.example.com", why: "To get their titles" },
@@ -106,6 +111,8 @@ test("a plugin has a page of its own, with what it adds and may do", (t) => {
         "Begin here…For the folder that is open",
         "Send…For files and folders",
         "TakenIn the list, for A, B, C, D, E, F, G, H and 3 more kinds of files",
+        "All filmsIn the sidebar",
+        "ColorsIn the sidebar, shown beside the files",
         "FilmsIn Ctrl+K, after “film”",
         "1.0.0Cuts fasterDecember 23, 2026",
         "NeedsGlint 1.2 or later",
@@ -130,6 +137,23 @@ test("a page says what a plugin with programs can do, and what one without right
     ]);
     assert.match(textOf(pageOf("runs/index.html")), /Start gitStart sshTo ask Git It can do whatever you can/);
     assert.match(textOf(pageOf("shows/index.html")), /What it may do It can only show you something\./);
+});
+
+test("each category and each right that a plugin can have is said in words", (t) => {
+    const why = "To try it";
+    const may = Object.entries(RIGHTS).flatMap(([key, { words, isName }]) =>
+        [...words, ...(isName ? ["%APPDATA%/a.json"] : [])].map((word) => ({ [key]: word, why })),
+    );
+    const plugins = CATEGORIES.map((category) => [category, { glint: "1.0", categories: [category], may }]);
+    const { pageOf } = siteWith(t, plugins);
+    assert.equal(pageOf("index.html").match(/<button type="button" data-kind=/g).length, CATEGORIES.length);
+    for (const category of CATEGORIES) {
+        const page = pageOf(`${category}/index.html`);
+        assert.doesNotMatch(page, /undefined/);
+        const [rights] = page.match(/<ul class="rights">[^]*?<\/ul>/);
+        // Without words of its own, a right would stand there as plugin.json has it: "reach:added".
+        assert.ok(!/>\s*\w+:|>\s*(plan|looks)\s*</.test(rights), rights);
+    }
 });
 
 test("a stranger's words are nothing but words", (t) => {

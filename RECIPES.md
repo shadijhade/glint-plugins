@@ -11,6 +11,7 @@ Small plugins that work, each for one thing that many plugins do. Take the parts
 - [A column out of what is in the files](#a-column-out-of-what-is-in-the-files)
 - [Marks on files](#marks-on-files)
 - [A page in the sidebar](#a-page-in-the-sidebar)
+- [Another look for Glint](#another-look-for-glint)
 - [Answers from a server in Ctrl+K](#answers-from-a-server-in-ctrlk)
 - [In the person's language](#in-the-persons-language)
 
@@ -352,6 +353,66 @@ export default plugin({
                     { open: (item) => reveal(item) },
                 ),
                 ui.button("Pick a folder…", pick, { main: true, icon: "folder-search" }),
+            ];
+        },
+    },
+});
+```
+
+## Another look for Glint
+
+With `beside`, the page is next to the files, so that the person sees at once what they change. The tiles are small windows of Glint,
+each in a theme that Glint thinks up.
+
+```json
+{
+  "places": [{ "label": "Looks", "call": "looks", "icon": "palette", "beside": true }],
+  "may": [{ "looks": true, "why": "To try other looks, and to save the one you like" }]
+}
+```
+
+```ts
+import { looks, plugin, ui, type Theme } from "glint";
+
+export default plugin({
+    places: {
+        async looks({ notify }) {
+            let { theme, isDark } = await looks.now();
+            const { accent } = await looks.colors(theme, isDark);
+            let ideas = await looks.ideas({ isDark });
+            let seed = 1;
+
+            async function wear(other: Theme) {
+                theme = other;
+                await looks.wear(theme);
+            }
+
+            /** The same look with another color for what is selected. */
+            function withAccent(accent: string): Theme {
+                const side = isDark ? "dark" : "light";
+                return { ...theme, style: { ...theme.style, [side]: { ...theme.style?.[side], accent } } };
+            }
+
+            async function thinkUpOthers() {
+                seed += 1;
+                ideas = await looks.ideas({ isDark, seed });
+            }
+
+            async function save() {
+                notify(`Saved as “${await looks.save(theme)}”`);
+            }
+
+            return () => [
+                ui.color("What is selected", accent, { change: (color) => wear(withAccent(color)) }),
+                ui.tiles(ideas, {
+                    size: "large",
+                    pick: "one",
+                    picture: (idea) => looks.picture(idea, { isDark }),
+                    title: ({ name }) => name,
+                    change: ([idea]) => idea && wear(idea),
+                }),
+                ui.button("Other ideas", thinkUpOthers, { icon: "shuffle" }),
+                ui.button("Save", save, { main: true }),
             ];
         },
     },

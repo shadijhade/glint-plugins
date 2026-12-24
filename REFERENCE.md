@@ -8,7 +8,7 @@ are small plugins that work, to take parts from.
 - [The code](#the-code): [pages](#pages) · [what the person reads](#what-the-person-reads) · [files](#files) ·
   [pictures](#pictures) · [programs](#programs) · [servers and passwords](#servers-and-passwords) ·
   [what a plugin keeps](#what-a-plugin-keeps) · [columns and marks](#columns-and-marks) · [Ctrl+K](#ctrlk) ·
-  [pages in the sidebar](#pages-in-the-sidebar) · [languages](#languages)
+  [pages in the sidebar](#pages-in-the-sidebar) · [the look of Glint](#the-look-of-glint) · [languages](#languages)
 - [What a plugin may do](#what-a-plugin-may-do)
 - [How much there is room for](#how-much-there-is-room-for)
 - [Tests](#tests)
@@ -72,7 +72,7 @@ Glint adds some files that are for you alone, and leaves them out when the plugi
 | `version` | Three numbers. A higher one is a new version |
 | `glint` | The least version of Glint it needs |
 | `license` | The license of the code, such as `MIT`. It has to be one that lets anybody read, change and pass on the code |
-| `categories` | One to three of `pictures`, `documents`, `media`, `developer`, `places` and `order` |
+| `categories` | One to three of `pictures`, `documents`, `media`, `developer`, `places`, `order` and `looks` |
 | `main` | The file that the code begins in |
 | `may` | [What the code may do](#what-a-plugin-may-do) |
 | `words` | The texts of this file in [other languages](#languages) |
@@ -92,15 +92,16 @@ export default plugin({
 
 | List | What it adds | Its keys | The function gets | And gives |
 | :--- | :--- | :--- | :--- | :--- |
-| `commands` | Commands in the right-click menus and in `Ctrl+K` | `label`, `call`, `icon`, and [where it is offered](#where-a-command-is-offered) | `{ items, … }`: what was chosen | A page, or nothing |
+| `commands` | Commands in the right-click menus and in `Ctrl+K` | `label`, `call`, `icon`, `beside`, and [where it is offered](#where-a-command-is-offered) | `{ items, … }`: what was chosen | A page, or nothing |
 | `previews` | Views of a type of file, beside Glint's own | `label`, `call`, `types` | `{ item, … }`: the file | A page |
 | `columns` | Columns in the list of files | `label`, `call`, `kind`, `types` | An item | Its value |
 | `marks` | A word beside the names of files | `call` | A folder | Marks, by the names in it |
 | `search` | Answers in `Ctrl+K` | `label`, `call`, `keyword` | The text | What was found |
-| `places` | Pages of its own, in the sidebar | `label`, `call`, `icon` | `{ show, … }` | A page |
+| `places` | Pages of its own, in the sidebar | `label`, `call`, `icon`, `beside` | `{ show, … }` | A page |
 
 An `icon` is the name of a sign at [lucide.dev](https://lucide.dev/icons), such as `file-stack`. The `kind` of a column is `text`,
-`number`, `size`, `date`, `duration` or `yesno`: Glint writes and sorts the values by it.
+`number`, `size`, `date`, `duration` or `yesno`: Glint writes and sorts the values by it. With `"beside": true`, the page of a command
+or a place is shown beside the files, which stay in sight and can be used.
 
 ### Where a command is offered
 
@@ -143,8 +144,8 @@ return ui.page(
 | Texts | `ui.text` (Markdown), `ui.plain`, `ui.code`, `ui.note` |
 | Values | `ui.facts`, `ui.table`, `ui.tiles`, `ui.bars` |
 | Pictures | `ui.picture`, and `ui.compare` for two in one place |
-| Fields | `ui.input`, `ui.secret`, `ui.number`, `ui.slider`, `ui.choice`, `ui.switch` |
-| The rest | `ui.button`, `ui.progress`, and `ui.columns` for up to three things side by side |
+| Fields | `ui.input`, `ui.secret`, `ui.number`, `ui.slider`, `ui.choice`, `ui.switch`, `ui.color` |
+| The rest | `ui.button`, `ui.progress`, `ui.tabs`, and `ui.columns` for up to three things side by side, but none in another |
 
 - **Return a function when the page changes.** Glint calls it again after each function of the page, so your code only keeps its own
   variables: `return () => [`Pressed ${count} times`, ui.button("Again", () => void (count += 1))]`.
@@ -155,6 +156,9 @@ return ui.page(
 - **Put names of files into a text as a template:** ``ui.text`**${item.name}** is empty` ``. So a `*` in a name stays a `*`.
 - **A button's function gets what is filled in and ticked:** `({ fields, picked }) => …`. While it runs, nothing else on the page can
   be pressed. It is the function that the page had when the person saw it, though the page has changed since.
+- **A table or tiles with `pick: "many"` have a box to tick for each row.** With `pick: "one"`, a press chooses a row, and the last one
+  isn't chosen any more. `change` hears of both.
+- **A button with `small` shows only its `icon`.** `keys: "Ctrl+Z"` has these keys press it.
 - **The page of a command is a dialog.** `close()` closes it, and so does a button with `closes`.
 
 ### What the person reads
@@ -211,10 +215,13 @@ return () =>
 If it takes long to draw, give a function in place of the picture. `({ isMoving }) => …` is told whether the person moves it just
 now, so it can draw a smaller one until they rest.
 
+A picture can also have up to 50 `handles` to move, as the corners of what is cut out. `move` hears where one is now, from 0 at the
+left and the top to 1 at the other side. `draw` hears where the person draws a line.
+
 ### Programs
 
 - `await run("git", ["log", "--oneline"], { in: folder })` runs a program that `"run"` names, without a shell: there is nothing to
-  escape. `.lines()` reads what it says while it runs.
+  escape. The folder can be any, whatever the plugin may read itself. `.lines()` reads what the program says while it runs.
 - `canRun("git")` says whether it is on this PC.
 - To have a program write a file, give `write` a function: the file is there once it is whole, and there is none when the program
   fails.
@@ -264,6 +271,26 @@ A place has a row in the sidebar, under **Plugins**, and its page opens in the t
 elsewhere, and a page in which nothing runs stays for five minutes. A folder that it opens is shown in the same tab, and Back leads
 to the page again.
 
+### The look of Glint
+
+With `"looks": true`, a plugin can change what Glint looks like. `looks.now()` is the look that there is, and `looks.wear(theme)` puts
+on another at once, often enough for a slider that is dragged. A look is a theme as [the file of one](https://github.com/shadijhade/glint-themes/blob/master/OPTIONS.md)
+has it:
+
+```ts
+const { theme } = await looks.now();
+const { style = {} } = theme;
+const wear = (accent) => looks.wear({ ...theme, style: { ...style, light: { ...style.light, accent } } });
+return ui.color("Accent", "#db2777", { change: wear });
+```
+
+- The person can always bring back the look that was there before they opened the page.
+- `looks.picture(theme)` is a small window of Glint in that theme, for `ui.picture` and for tiles.
+- `looks.saved()` and `looks.shared()` are the themes that the person has saved and those of the gallery, and `looks.save(theme)` adds
+  one. `looks.ideas({ words: "a forest at night" })` thinks up new ones.
+- `looks.read(text)` also reads the colors of a theme for VS Code, Windows Terminal or base16.
+- A place with `"beside": true` is the right one for its page: the person sees each change as they make it.
+
 ### Languages
 
 `words` in `plugin.json` has the texts of that file in other languages. In the code, `words({ de: { … } })` makes a function that says
@@ -288,6 +315,7 @@ calculate, and show what a file is called.
 | `"write": "chosen"` | To write the chosen files anew |
 | `"write": "picked"` | To write into the folders that the person picks |
 | `"plan": true` | To suggest what to move, copy, rename or recycle |
+| `"looks": true` | To change how Glint looks, and to save themes |
 | `"reach": ["api.github.com"]` | To reach these hosts |
 | `"reach": "added"` | To reach the servers that the person adds |
 | `"run": ["git"]` | To start these programs |
@@ -306,7 +334,7 @@ calculate, and show what a file is called.
 | Places, searches, marks | 10, 5 and 5 |
 | Memory | About 380 MB for what the code holds, and 1 GB with files and pictures as bytes |
 | Read a file at once | 256 MB. `stream()` and `lines()` have no end |
-| On a page | 200 blocks, 5,000 rows, 2,000 tiles, 100 columns |
+| On a page | 200 blocks, 5,000 rows, 2,000 tiles, 100 columns, 12 tabs |
 | A picture | 200 steps and 200 million pixels, and `pixels()` for 16 million |
 | A plan | 10,000 steps |
 | `store` | 1,000 values and 10 MB |
