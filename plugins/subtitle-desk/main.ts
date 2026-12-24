@@ -1,5 +1,4 @@
 // Subtitle Desk: a preview, an editor, a converter and a column for subtitles.
-import { readFileSync } from "node:fs";
 
 import { plugin } from "glint";
 import { count } from "./columns.ts";
