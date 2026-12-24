@@ -89,6 +89,7 @@ test("a plugin has a page of its own, with what it adds and may do", (t) => {
             { label: "All films", call: "all" },
             { label: "Colors", call: "colors", beside: true },
         ],
+        words: { "pt-BR": { Taken: "Tirada" }, de: { Taken: "Aufgenommen" } },
         may: [
             { read: "chosen", why: "To read the films" },
             { reach: "films.example.com", why: "To get their titles" },
@@ -115,6 +116,7 @@ test("a plugin has a page of its own, with what it adds and may do", (t) => {
         "ColorsIn the sidebar, shown beside the files",
         "FilmsIn Ctrl+K, after “film”",
         "1.0.0Cuts fasterDecember 23, 2026",
+        "SpeaksEnglish, German, Portuguese",
         "NeedsGlint 1.2 or later",
         "Download2 KB",
         "LicenseMIT",

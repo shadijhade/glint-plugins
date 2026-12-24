@@ -23,6 +23,7 @@ const MOST_OTHERS = 3;
 const number = (count) => count.toLocaleString("en");
 const many = (count, what) => `${number(count)} ${what}${count === 1 ? "" : "s"}`;
 const days = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const languages = new Intl.DisplayNames("en", { type: "language" });
 
 const latestOf = ({ releases: [latest] }) => latest;
 const kindsOf = (offer) => latestOf(offer).manifest.categories;
@@ -161,8 +162,13 @@ const newsOf = (releases) => markup`
             )}</dl>
           </section>`;
 
-function factsOf({ license, glint }, since, { size }) {
+/** The languages that a plugin with these `words` speaks, by name: "pt-BR" is Portuguese. What it doesn't say is in English. */
+const spokenIn = (words = {}) =>
+    [...new Set(["en", ...Object.keys(words)].map((code) => languages.of(code.split("-")[0])))].sort().join(", ");
+
+function factsOf({ license, glint, words }, since, { size }) {
     const facts = [
+        ["Speaks", spokenIn(words)],
         ["Needs", `Glint ${glint} or later`],
         ["Download", `${number(Math.max(1, Math.round(size / 1024)))} KB`],
         ["License", license],
