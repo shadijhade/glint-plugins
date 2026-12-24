@@ -14,20 +14,23 @@ import { textOf } from "./text.ts";
 /** What stands in a row, by the titles of the columns. */
 type Row = readonly (readonly [title: string, value: string])[];
 
-export const contactsTable = (contacts: readonly Contact[]): string =>
-    tableOf(
+export function contactsTable(contacts: readonly Contact[]): string {
+    // Asked for once, and not again for each of many thousand contacts.
+    const kinds = KINDS.map((kind) => ({ wanted: kind, title: nameOf(kind) }));
+    return tableOf(
         contacts.map(({ name, first, last, facts, note }) => [
             [say("Name"), name],
             [say("First name"), first],
             [say("Last name"), last],
-            ...KINDS.map((wanted) => {
+            ...kinds.map(({ wanted, title }) => {
                 const values = facts.filter(({ kind }) => kind === wanted);
                 const all = values.map(({ value, label }) => (label ? `${value} (${label})` : value));
-                return [nameOf(wanted), all.join(", ")] as const;
+                return [title, all.join(", ")] as const;
             }),
             [say("Note"), note],
         ]),
     );
+}
 
 export const eventsTable = (events: readonly CalendarEvent[]): string =>
     tableOf(
