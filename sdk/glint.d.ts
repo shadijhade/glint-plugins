@@ -738,7 +738,10 @@ export const ui: {
     code(text: string, language?: string): Block;
     /** A line that stands out. Its `tone` says of what kind it is, and is "info" unless it is given. */
     note(text: string, tone?: Tone): Block;
-    /** Names with their values, one under another: `ui.facts({ Pages: 12, Changed: item.modified })`. */
+    /**
+     * Names with their values, one under another: `ui.facts({ Pages: 12, Changed: item.modified })`. One that is `null`
+     * isn't shown.
+     */
     facts(facts: Record<string, Value> | readonly (readonly [name: string, value: Value])[]): Block;
     /**
      * A table. Give it the values as they are: Glint writes them for the person, and sorts by them.
@@ -814,7 +817,7 @@ export const ui: {
     /** A line of text to fill in, or several. */
     input(label: string, value?: string, options?: InputOptions): Block;
     /** A password or a key to type. Nobody can read it on the screen. */
-    secret(label: string, value?: string, options?: InputOptions): Block;
+    secret(label: string, value?: string, options?: Pick<InputOptions, "placeholder"> & FieldOptions<string>): Block;
     /** A number to type. It is `null` while nothing is in it. */
     number(label: string, value?: number | null, options?: NumberOptions): Block;
     /**
@@ -921,6 +924,11 @@ export interface TileOptions<Thing> extends ListOptions<Thing> {
     order?(things: Thing[], filled: Filled): unknown;
     /** How large they are. Without it they are as large as the photos of a folder. */
     size?: "small" | "medium" | "large";
+    /**
+     * How wide their pictures are for their height, where they are all alike: `16 / 9`. Then there is no empty room
+     * around them.
+     */
+    ratio?: number;
 }
 
 export interface PictureOptions {
@@ -933,10 +941,15 @@ export interface PictureOptions {
      */
     drag?(across: number, down: number, filled: Filled): unknown;
     /**
-     * What is called when the person wants to see it so many `times` as large, less than 1 for smaller: with Ctrl and
-     * the wheel, two fingers, or + and −.
+     * What is called when the person moves the picture aside, where a `drag` does something else, such as turn a model:
+     * with the right or the middle button of the mouse, with Shift, or with Ctrl and an arrow key.
      */
-    zoom?(times: number, filled: Filled): unknown;
+    pan?(across: number, down: number, filled: Filled): unknown;
+    /**
+     * What is called when the person wants to see it so many `times` as large, less than 1 for smaller: with Ctrl and
+     * the wheel, two fingers, or + and −. It also gets the place that they point at, so that this can stay where it is.
+     */
+    zoom?(times: number, filled: Filled & Pointed): unknown;
     /**
      * Handles on the picture that the person moves about, as the corners of what is cut out, or the colors on a wheel.
      * Each is `across` from the left and `down` from the top: 0 at the one side and 1 at the other. With the keyboard,
@@ -962,6 +975,14 @@ export interface Handle {
     color?: string;
     /** How far an arrow key moves it, from 0 to 1: 0.01, unless you say otherwise. */
     step?: number;
+}
+
+/** The place in a picture that the person points at, from 0 to 1. With a key, that is its middle. */
+export interface Pointed {
+    /** How far it is from the left. */
+    across: number;
+    /** How far it is from the top. */
+    down: number;
 }
 
 /** Where in a line one is that the person draws. */
@@ -1008,6 +1029,8 @@ export interface InputOptions extends FieldOptions<string> {
     placeholder?: string;
     /** How many lines of it are in sight. With more than one, Enter begins the next. */
     lines?: number;
+    /** It is code: a pattern, a query, a command. Each of its letters is as wide as any other. */
+    code?: boolean;
 }
 
 export interface NumberOptions extends FieldOptions<number | null> {

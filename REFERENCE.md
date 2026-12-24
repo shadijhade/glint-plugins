@@ -158,6 +158,8 @@ return ui.page(
   be pressed. It is the function that the page had when the person saw it, though the page has changed since.
 - **A table or tiles with `pick: "many"` have a box to tick for each row.** With `pick: "one"`, a press chooses a row, and the last one
   isn't chosen any more. `change` hears of both.
+- **Tiles whose pictures all have one shape** say which: `ratio: 16 / 9`. Then there is no empty room around them.
+- **A field for a pattern, a query or a command** has `code: true`. Each of its letters is as wide as any other then.
 - **A button with `small` shows only its `icon`.** `keys: "Ctrl+Z"` has these keys press it.
 - **A page can take files that are dropped on it:** `ui.dropped("Add them", (items) => …, { types: ["jpg"] })`. The plugin may read
   them like chosen ones. Nothing is to be seen of it until somebody holds files over the page.
@@ -203,16 +205,22 @@ await item.beside(`${item.stem} small.jpg`).write(await small.encode("jpeg", { q
 ```
 
 What is in a picture on a page can be moved with the mouse and the arrow keys, and made larger with Ctrl and the wheel or with two
-fingers. `drag` and `zoom` hear how far, and the page is drawn anew after them:
+fingers. `drag` and `zoom` hear how far, and the page is drawn anew after them. `zoom` also gets the place that the person points at,
+so that it can stay where it is:
 
 ```ts
 let [east, scale] = [0, 1];
 return () =>
     ui.picture(mapOf(east, scale), "A map", {
         drag: (across) => void (east -= across / scale),
-        zoom: (times) => void (scale *= times),
+        zoom: (times, { across }) => {
+            east += ((across - 0.5) * (1 - 1 / times)) / scale;
+            scale *= times;
+        },
     });
 ```
+
+Where dragging does something else, such as turning a model, `pan` hears of the right button and of Shift.
 
 If it takes long to draw, give a function in place of the picture. `({ isMoving }) => …` is told whether the person moves it just
 now, so it can draw a smaller one until they rest.
@@ -368,10 +376,11 @@ test("the pictures are written next to the old ones", async () => {
 });
 ```
 
-- What the plugin may not do in Glint, it can't do in a test either.
+- What the plugin may not do in Glint, it can't do in a test either. A command can be run only for items that Glint offers it for.
 - Programs, servers and what the person picks or agrees to are made up too: `startGlint({ programs, network, picks, agrees, … })`.
 - `page.stop(({ done }) => done === 3)` stops a function halfway, to see that nothing is left behind.
-- `page.drag(0.5)` and `page.zoom(2)` do what the mouse does with a picture, and `page.drop("C:\\cat.png")` drops files on the page.
+- `page.drag(0.5)`, `page.pan(0.5)` and `page.zoom(2)` do what the mouse does with a picture, and `page.drop("C:\\cat.png")` drops
+  files on the page.
 - A test can also call a function of yours by itself, with `glint.item("C:\\cat.png")`.
 
 [`sdk/test.d.ts`](sdk/test.d.ts) has the rest, and [the recipes](RECIPES.md) have [a test each](tools/test/recipes).
