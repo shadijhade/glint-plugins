@@ -1,0 +1,36 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "name": "Subtitle Desk",
+  "version": "1.0.0",
+  "description": "Shows what is wrong in subtitles, puts their times right, and converts SRT, WebVTT and ASS",
+  "author": "Ada",
+  "license": "MIT",
+  "glint": "1.0",
+  "categories": ["media"],
+  "main": "main.ts",
+  "commands": [
+    { "label": "Edit subtitle times…", "call": "edit", "types": ["srt", "vtt", "ass"], "atMost": 1, "icon": "captions" },
+    { "label": "Convert subtitles…", "call": "convert", "types": ["srt", "vtt", "ass"], "icon": "file-output" }
+  ],
+  "previews": [{ "label": "Cues", "call": "cues", "types": ["srt", "vtt", "ass"] }],
+  "columns": [{ "label": "Subtitles", "call": "count", "kind": "number", "types": ["srt", "vtt", "ass"] }],
+  "may": [
+    { "read": "chosen", "why": "To read the subtitles" },
+    { "read": "shown", "why": "To count the subtitles for the column" },
+    { "write": "beside", "why": "To write converted and edited subtitles next to the old ones" },
+    { "write": "chosen", "why": "To save new times over the file, when you press that" }
+  ],
+  "words": {
+    "de": {
+      "Edit subtitle times…": "Zeiten der Untertitel bearbeiten…",
+      "Convert subtitles…": "Untertitel umwandeln…",
+      "Cues": "Einblendungen",
+      "Subtitles": "Untertitel",
+      "Shows what is wrong in subtitles, puts their times right, and converts SRT, WebVTT and ASS": "Zeigt Fehler in Untertiteln, berichtigt ihre Zeiten und wandelt SRT, WebVTT und ASS um",
+      "To read the subtitles": "Um die Untertitel zu lesen",
+      "To count the subtitles for the column": "Um die Untertitel für die Spalte zu zählen",
+      "To write converted and edited subtitles next to the old ones": "Um umgewandelte und bearbeitete Untertitel neben die alten zu schreiben",
+      "To save new times over the file, when you press that": "Um neue Zeiten in die Datei zu schreiben, wenn Sie das drücken"
+    }
+  }
+}
