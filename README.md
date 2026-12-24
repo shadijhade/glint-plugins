@@ -16,6 +16,8 @@ answers in `Ctrl+K`, and pages of its own. These are the ones in Glint's marketp
 
 **[See them all](https://shadijhade.github.io/glint-plugins/)** · [Make one and share it](GUIDE.md) · [Recipes](RECIPES.md) · [Everything a plugin can do](REFERENCE.md) · [Get Glint](https://github.com/shadijhade/glint#install)
 
+<a href="https://shadijhade.github.io/glint-plugins/"><img src=".github/plugins.webp" alt="Nine of the plugins at work in Glint, in its light and its dark look"></a>
+
 </div>
 
 ## Install one
@@ -28,6 +30,25 @@ The first plugin brings Deno along, the program that runs them: 44 MB, once for 
 
 > [!NOTE]
 > Plugins come with Glint 1.0. Where `Ctrl+K` finds no plugin marketplace, that Glint is older.
+
+## What there is
+
+These are by Glint. [The marketplace](https://shadijhade.github.io/glint-plugins/) has those that others have sent in, too.
+
+| | | |
+| :---: | :--- | :--- |
+| <img src="plugins/git/icon.svg" width="32" alt=""> | **[Git](https://shadijhade.github.io/glint-plugins/git/)** | Shows what has changed in a repository, commits it, and finds who changed a file and when |
+| <img src="plugins/photo-facts/icon.svg" width="32" alt=""> | **[Photo&nbsp;Facts](https://shadijhade.github.io/glint-plugins/photo-facts/)** | Shows when, where and how photos were taken, takes that out, and names and sorts photos by date |
+| <img src="plugins/picture-workshop/icon.svg" width="32" alt=""> | **[Picture&nbsp;Workshop](https://shadijhade.github.io/glint-plugins/picture-workshop/)** | Resizes, converts, shrinks and marks pictures, one or hundreds at once, and makes icons and contact sheets |
+| <img src="plugins/media-desk/icon.svg" width="32" alt=""> | **[Media&nbsp;Desk](https://shadijhade.github.io/glint-plugins/media-desk/)** | Cuts, shrinks, converts and joins videos and sound, and shows what is in them |
+| <img src="plugins/pdf-desk/icon.svg" width="32" alt=""> | **[PDF&nbsp;Desk](https://shadijhade.github.io/glint-plugins/pdf-desk/)** | Joins, sorts, turns and splits PDFs, makes them smaller, and makes them of pictures |
+| <img src="plugins/mail-desk/icon.svg" width="32" alt=""> | **[Mail&nbsp;Desk](https://shadijhade.github.io/glint-plugins/mail-desk/)** | Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender |
+| <img src="plugins/data-peek/icon.svg" width="32" alt=""> | **[Data&nbsp;Peek](https://shadijhade.github.io/glint-plugins/data-peek/)** | Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON |
+| <img src="plugins/models/icon.svg" width="32" alt=""> | **[Models](https://shadijhade.github.io/glint-plugins/models/)** | Shows 3D models, converts them, checks them for 3D printing and saves pictures of them |
+| <img src="plugins/servers/icon.svg" width="32" alt=""> | **[Servers&nbsp;&amp;&nbsp;Buckets](https://shadijhade.github.io/glint-plugins/servers/)** | Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it |
+| <img src="plugins/programs/icon.svg" width="32" alt=""> | **[Programs](https://shadijhade.github.io/glint-plugins/programs/)** | Updates, installs and removes what is on your PC, with winget and Scoop |
+| <img src="plugins/projects/icon.svg" width="32" alt=""> | **[Projects](https://shadijhade.github.io/glint-plugins/projects/)** | Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take |
+| <img src="plugins/twins/icon.svg" width="32" alt=""> | **[Twins](https://shadijhade.github.io/glint-plugins/twins/)** | Finds files that are there twice and pictures that look alike, and compares two folders |
 
 ## Make one and share it
 
