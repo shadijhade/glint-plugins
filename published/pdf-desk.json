@@ -6,6 +6,199 @@
       "manifest": {
         "glint": "1.0",
         "name": "PDF Desk",
+        "version": "1.1.0",
+        "description": "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "documents"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Arrange pages…",
+            "call": "arrange",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "layout-grid"
+          },
+          {
+            "label": "Split…",
+            "call": "split",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "scissors"
+          },
+          {
+            "label": "Pictures to PDF…",
+            "call": "pictures",
+            "kinds": "files",
+            "types": [
+              "png",
+              "jpg",
+              "jpeg",
+              "tif",
+              "tiff",
+              "bmp",
+              "gif",
+              "webp",
+              "heic",
+              "heif",
+              "avif"
+            ],
+            "icon": "file-image"
+          },
+          {
+            "label": "Make smaller…",
+            "call": "smaller",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "file-down"
+          },
+          {
+            "label": "Title and author…",
+            "call": "about",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "tag"
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read the PDFs and pictures you choose"
+          },
+          {
+            "write": "beside",
+            "why": "To write the new files next to them"
+          },
+          {
+            "write": "chosen",
+            "why": "To change the title and author in the files themselves, if you say so"
+          }
+        ],
+        "words": {
+          "ar": {
+            "PDF Desk": "منضدة PDF",
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "يدمج ملفات PDF ويرتّب صفحاتها ويدوّرها ويقسّمها ويصغّرها، وينشئها من الصور، ويغيّر العنوان والمؤلف",
+            "Arrange pages…": "ترتيب الصفحات…",
+            "Split…": "تقسيم…",
+            "Pictures to PDF…": "صور إلى PDF…",
+            "Make smaller…": "تصغير الحجم…",
+            "Title and author…": "العنوان والمؤلف…",
+            "To read the PDFs and pictures you choose": "لقراءة ملفات PDF والصور التي تختارها",
+            "To write the new files next to them": "لوضع الملفات الجديدة بجانبها",
+            "To change the title and author in the files themselves, if you say so": "لتغيير العنوان والمؤلف في الملفات نفسها، إذا طلبت ذلك"
+          },
+          "de": {
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "Fügt PDFs zusammen, sortiert, dreht und trennt sie, verkleinert sie, erstellt sie aus Bildern und ändert Titel und Autor",
+            "Arrange pages…": "Seiten anordnen…",
+            "Split…": "Aufteilen…",
+            "Pictures to PDF…": "Bilder zu PDF…",
+            "Make smaller…": "Verkleinern…",
+            "Title and author…": "Titel und Autor…",
+            "To read the PDFs and pictures you choose": "Um die PDFs und Bilder zu lesen, die Sie auswählen",
+            "To write the new files next to them": "Um die neuen Dateien daneben abzulegen",
+            "To change the title and author in the files themselves, if you say so": "Um Titel und Autor in den Dateien selbst zu ändern, wenn Sie das möchten"
+          },
+          "es": {
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "Une, ordena, gira y divide PDF, los reduce, los crea a partir de imágenes y cambia el título y el autor",
+            "Arrange pages…": "Organizar páginas…",
+            "Split…": "Dividir…",
+            "Pictures to PDF…": "Imágenes a PDF…",
+            "Make smaller…": "Reducir tamaño…",
+            "Title and author…": "Título y autor…",
+            "To read the PDFs and pictures you choose": "Para leer los PDF y las imágenes que elijas",
+            "To write the new files next to them": "Para guardar los archivos nuevos junto a ellos",
+            "To change the title and author in the files themselves, if you say so": "Para cambiar el título y el autor en los propios archivos, si así lo indicas"
+          },
+          "he": {
+            "PDF Desk": "שולחן PDF",
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "מחבר, ממיין, מסובב ומפצל קובצי PDF, מקטין אותם, יוצר אותם מתמונות ומשנה כותרת ומחבר",
+            "Arrange pages…": "סדר דפים…",
+            "Split…": "פצל…",
+            "Pictures to PDF…": "תמונות ל-PDF…",
+            "Make smaller…": "הקטן…",
+            "Title and author…": "כותרת ומחבר…",
+            "To read the PDFs and pictures you choose": "כדי לקרוא את קובצי ה-PDF והתמונות שתבחר",
+            "To write the new files next to them": "כדי לשים את הקבצים החדשים לצידם",
+            "To change the title and author in the files themselves, if you say so": "כדי לשנות את הכותרת והמחבר בקבצים עצמם, אם תבקש זאת"
+          },
+          "pl": {
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "Łączy, porządkuje, obraca i dzieli pliki PDF, zmniejsza je, tworzy z obrazów oraz zmienia tytuł i autora",
+            "Arrange pages…": "Ułóż strony…",
+            "Split…": "Podziel…",
+            "Pictures to PDF…": "Obrazy do PDF…",
+            "Make smaller…": "Zmniejsz…",
+            "Title and author…": "Tytuł i autor…",
+            "To read the PDFs and pictures you choose": "Aby odczytywać pliki PDF i obrazy, które wybierzesz",
+            "To write the new files next to them": "Aby umieszczać nowe pliki obok nich",
+            "To change the title and author in the files themselves, if you say so": "Aby zmieniać tytuł i autora w samych plikach, jeśli sobie tego życzysz"
+          },
+          "pt-BR": {
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "Junta, organiza, gira e divide PDFs, reduz o tamanho, cria PDFs a partir de imagens e altera título e autor",
+            "Arrange pages…": "Organizar páginas…",
+            "Split…": "Dividir…",
+            "Pictures to PDF…": "Imagens para PDF…",
+            "Make smaller…": "Reduzir tamanho…",
+            "Title and author…": "Título e autor…",
+            "To read the PDFs and pictures you choose": "Para ler os PDFs e as imagens que você escolher",
+            "To write the new files next to them": "Para colocar os novos arquivos ao lado deles",
+            "To change the title and author in the files themselves, if you say so": "Para alterar o título e o autor nos próprios arquivos, se você pedir"
+          },
+          "ru": {
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "Объединяет, упорядочивает, поворачивает и делит PDF, уменьшает их, создаёт из изображений и меняет название и автора",
+            "Arrange pages…": "Упорядочить страницы…",
+            "Split…": "Разделить…",
+            "Pictures to PDF…": "Изображения в PDF…",
+            "Make smaller…": "Уменьшить размер…",
+            "Title and author…": "Название и автор…",
+            "To read the PDFs and pictures you choose": "Чтобы читать выбранные вами PDF и изображения",
+            "To write the new files next to them": "Чтобы сохранять новые файлы рядом с ними",
+            "To change the title and author in the files themselves, if you say so": "Чтобы менять название и автора в самих файлах, если вы этого захотите"
+          },
+          "tr": {
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "PDF'leri birleştirir, sıralar, döndürür, böler, küçültür, resimlerden oluşturur, başlığı ve yazarı değiştirir",
+            "Arrange pages…": "Sayfaları düzenle…",
+            "Split…": "Böl…",
+            "Pictures to PDF…": "Resimlerden PDF…",
+            "Make smaller…": "Küçült…",
+            "Title and author…": "Başlık ve yazar…",
+            "To read the PDFs and pictures you choose": "Seçtiğiniz PDF'leri ve resimleri okumak için",
+            "To write the new files next to them": "Yeni dosyaları yanlarına koymak için",
+            "To change the title and author in the files themselves, if you say so": "İsterseniz başlığı ve yazarı dosyaların kendisinde değiştirmek için"
+          },
+          "zh-CN": {
+            "PDF Desk": "PDF 工作台",
+            "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author": "合并、排序、旋转和拆分 PDF，减小体积，用图片制作 PDF，并修改标题和作者",
+            "Arrange pages…": "整理页面…",
+            "Split…": "拆分…",
+            "Pictures to PDF…": "图片转 PDF…",
+            "Make smaller…": "减小体积…",
+            "Title and author…": "标题和作者…",
+            "To read the PDFs and pictures you choose": "用于读取你选择的 PDF 和图片",
+            "To write the new files next to them": "用于将新文件放在它们旁边",
+            "To change the title and author in the files themselves, if you say so": "用于在你要求时直接修改文件中的标题和作者"
+          }
+        }
+      },
+      "date": "2026-12-24T17:08:35.411Z",
+      "news": "Its pages are in all of Glint's languages too",
+      "size": 108997,
+      "sha256": "8240287a30a7847fb96b3685e2744b130cfc3eca9ae984d9818719b400aa45f3"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "PDF Desk",
         "version": "1.0.1",
         "description": "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author",
         "author": "Glint",

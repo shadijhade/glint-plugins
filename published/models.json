@@ -6,6 +6,257 @@
       "manifest": {
         "glint": "1.0",
         "name": "Models",
+        "version": "1.2.0",
+        "description": "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "pictures",
+          "documents"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Convert…",
+            "call": "convert",
+            "kinds": "files",
+            "types": [
+              "stl",
+              "obj",
+              "3mf",
+              "glb",
+              "gltf",
+              "ply"
+            ],
+            "icon": "repeat"
+          },
+          {
+            "label": "Check for printing…",
+            "call": "checkForPrinting",
+            "kinds": "files",
+            "types": [
+              "stl",
+              "obj",
+              "3mf",
+              "glb",
+              "gltf",
+              "ply"
+            ],
+            "icon": "printer-check"
+          },
+          {
+            "label": "Save pictures…",
+            "call": "savePictures",
+            "kinds": "files",
+            "types": [
+              "stl",
+              "obj",
+              "3mf",
+              "glb",
+              "gltf",
+              "ply"
+            ],
+            "icon": "image-down"
+          }
+        ],
+        "previews": [
+          {
+            "label": "Model",
+            "types": [
+              "stl",
+              "obj",
+              "3mf",
+              "glb",
+              "gltf",
+              "ply"
+            ],
+            "call": "model"
+          }
+        ],
+        "columns": [
+          {
+            "label": "Dimensions",
+            "kind": "text",
+            "types": [
+              "stl",
+              "obj",
+              "3mf",
+              "glb",
+              "gltf",
+              "ply"
+            ],
+            "call": "dimensions"
+          },
+          {
+            "label": "Triangles",
+            "kind": "number",
+            "types": [
+              "stl",
+              "obj",
+              "3mf",
+              "glb",
+              "gltf",
+              "ply"
+            ],
+            "call": "triangles"
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read the models you choose"
+          },
+          {
+            "read": "beside",
+            "why": "To find the materials and pictures that a model names"
+          },
+          {
+            "read": "shown",
+            "why": "To fill the columns for the models in a folder"
+          },
+          {
+            "write": "beside",
+            "why": "To save new files next to the models"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Models": "النماذج",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "يعرض النماذج ثلاثية الأبعاد ويحوّلها ويفحصها للطباعة ثلاثية الأبعاد ويحفظ صورًا لها",
+            "Convert…": "تحويل…",
+            "Check for printing…": "فحص للطباعة…",
+            "Save pictures…": "حفظ صور…",
+            "Model": "النموذج",
+            "Dimensions": "الأبعاد",
+            "Triangles": "المثلثات",
+            "To read the models you choose": "لقراءة النماذج التي تختارها",
+            "To find the materials and pictures that a model names": "للعثور على المواد والصور التي يذكرها النموذج",
+            "To fill the columns for the models in a folder": "لملء أعمدة النماذج في المجلد",
+            "To save new files next to the models": "لحفظ ملفات جديدة بجانب النماذج"
+          },
+          "de": {
+            "Models": "Modelle",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "Zeigt 3D-Modelle, konvertiert sie, prüft sie für den 3D-Druck und speichert Bilder von ihnen",
+            "Convert…": "Konvertieren…",
+            "Check for printing…": "Für den Druck prüfen…",
+            "Save pictures…": "Bilder speichern…",
+            "Model": "Modell",
+            "Dimensions": "Abmessungen",
+            "Triangles": "Dreiecke",
+            "To read the models you choose": "Um die Modelle zu lesen, die Sie auswählen",
+            "To find the materials and pictures that a model names": "Um die Materialien und Bilder zu finden, die ein Modell nennt",
+            "To fill the columns for the models in a folder": "Um die Spalten für die Modelle in einem Ordner zu füllen",
+            "To save new files next to the models": "Um neue Dateien neben den Modellen zu speichern"
+          },
+          "es": {
+            "Models": "Modelos",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "Muestra modelos 3D, los convierte, los revisa para la impresión 3D y guarda imágenes de ellos",
+            "Convert…": "Convertir…",
+            "Check for printing…": "Revisar para imprimir…",
+            "Save pictures…": "Guardar imágenes…",
+            "Model": "Modelo",
+            "Dimensions": "Dimensiones",
+            "Triangles": "Triángulos",
+            "To read the models you choose": "Para leer los modelos que elijas",
+            "To find the materials and pictures that a model names": "Para encontrar los materiales y las imágenes que menciona un modelo",
+            "To fill the columns for the models in a folder": "Para rellenar las columnas de los modelos de una carpeta",
+            "To save new files next to the models": "Para guardar archivos nuevos junto a los modelos"
+          },
+          "he": {
+            "Models": "מודלים",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "מציג מודלים תלת־ממדיים, ממיר אותם, בודק אותם להדפסת תלת־ממד ושומר תמונות שלהם",
+            "Convert…": "המר…",
+            "Check for printing…": "בדוק להדפסה…",
+            "Save pictures…": "שמור תמונות…",
+            "Model": "מודל",
+            "Dimensions": "ממדים",
+            "Triangles": "משולשים",
+            "To read the models you choose": "כדי לקרוא את המודלים שתבחר",
+            "To find the materials and pictures that a model names": "כדי למצוא את החומרים והתמונות שמודל מציין",
+            "To fill the columns for the models in a folder": "כדי למלא את העמודות עבור המודלים בתיקייה",
+            "To save new files next to the models": "כדי לשמור קבצים חדשים לצד המודלים"
+          },
+          "pl": {
+            "Models": "Modele",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "Pokazuje modele 3D, konwertuje je, sprawdza przed drukiem 3D i zapisuje ich obrazy",
+            "Convert…": "Konwertuj…",
+            "Check for printing…": "Sprawdź przed drukiem…",
+            "Save pictures…": "Zapisz obrazy…",
+            "Model": "Model",
+            "Dimensions": "Wymiary",
+            "Triangles": "Trójkąty",
+            "To read the models you choose": "Aby odczytywać modele, które wybierzesz",
+            "To find the materials and pictures that a model names": "Aby znajdować materiały i obrazy, które wymienia model",
+            "To fill the columns for the models in a folder": "Aby wypełniać kolumny dla modeli w folderze",
+            "To save new files next to the models": "Aby zapisywać nowe pliki obok modeli"
+          },
+          "pt-BR": {
+            "Models": "Modelos",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "Mostra modelos 3D, converte-os, verifica se estão prontos para impressão 3D e salva imagens deles",
+            "Convert…": "Converter…",
+            "Check for printing…": "Verificar para impressão…",
+            "Save pictures…": "Salvar imagens…",
+            "Model": "Modelo",
+            "Dimensions": "Dimensões",
+            "Triangles": "Triângulos",
+            "To read the models you choose": "Para ler os modelos que você escolher",
+            "To find the materials and pictures that a model names": "Para encontrar os materiais e as imagens que um modelo cita",
+            "To fill the columns for the models in a folder": "Para preencher as colunas dos modelos de uma pasta",
+            "To save new files next to the models": "Para salvar novos arquivos ao lado dos modelos"
+          },
+          "ru": {
+            "Models": "Модели",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "Показывает 3D-модели, преобразует их, проверяет для 3D-печати и сохраняет их изображения",
+            "Convert…": "Преобразовать…",
+            "Check for printing…": "Проверить для печати…",
+            "Save pictures…": "Сохранить изображения…",
+            "Model": "Модель",
+            "Dimensions": "Размеры",
+            "Triangles": "Треугольники",
+            "To read the models you choose": "Чтобы читать выбранные вами модели",
+            "To find the materials and pictures that a model names": "Чтобы находить материалы и изображения, на которые ссылается модель",
+            "To fill the columns for the models in a folder": "Чтобы заполнять столбцы для моделей в папке",
+            "To save new files next to the models": "Чтобы сохранять новые файлы рядом с моделями"
+          },
+          "tr": {
+            "Models": "Modeller",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "3B modelleri gösterir, dönüştürür, 3B baskı için denetler ve resimlerini kaydeder",
+            "Convert…": "Dönüştür…",
+            "Check for printing…": "Baskı için denetle…",
+            "Save pictures…": "Resimleri kaydet…",
+            "Model": "Model",
+            "Dimensions": "Boyutlar",
+            "Triangles": "Üçgenler",
+            "To read the models you choose": "Seçtiğiniz modelleri okumak için",
+            "To find the materials and pictures that a model names": "Bir modelin adını verdiği malzemeleri ve resimleri bulmak için",
+            "To fill the columns for the models in a folder": "Bir klasördeki modellerin sütunlarını doldurmak için",
+            "To save new files next to the models": "Yeni dosyaları modellerin yanına kaydetmek için"
+          },
+          "zh-CN": {
+            "Models": "3D 模型",
+            "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them": "查看 3D 模型，转换格式，做 3D 打印检查，并保存模型图片",
+            "Convert…": "转换…",
+            "Check for printing…": "打印检查…",
+            "Save pictures…": "保存图片…",
+            "Model": "模型",
+            "Dimensions": "尺寸",
+            "Triangles": "三角面",
+            "To read the models you choose": "用于读取你选择的模型",
+            "To find the materials and pictures that a model names": "用于查找模型引用的材质和图片",
+            "To fill the columns for the models in a folder": "用于填充文件夹中模型的列",
+            "To save new files next to the models": "用于将新文件保存在模型旁边"
+          }
+        }
+      },
+      "date": "2026-12-24T17:08:35.411Z",
+      "news": "Its pages are in all of Glint's languages too",
+      "size": 200899,
+      "sha256": "a489659ac31b6331a1b0c7484deba249487dd679fb4c9f9ec6a42059997fdd6b"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Models",
         "version": "1.1.0",
         "description": "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them",
         "author": "Glint",
