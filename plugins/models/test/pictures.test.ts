@@ -26,8 +26,6 @@ test("the ground can be dark, of another color, or nothing at all", async () => 
     const { glint, page } = await pageFor({ "D:\\a.stl": BOX });
     await page.fill("Background", "other");
     await page.fill("Color", "#ff8000");
-    // This is no color, so the last one stays.
-    await page.fill("Color", "orange");
     await page.press("Save the picture");
     assert.deepEqual(glint.picture("D:\\a.png").steps, [{ on: [1600, 1200, "#ff8000"] }]);
     const again = await glint.run("Save pictures…", "D:\\a.stl");

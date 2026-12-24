@@ -137,6 +137,34 @@ test("dragging turns the model, and once it is large, it can be moved instead", 
     assert.ok(row.indexOf(true) > width / 2 && row.lastIndexOf(true) === width - 1);
 });
 
+test("what the person points at stays where it is while the model grows", async () => {
+    const { page } = await previewOf({ "D:\\a.stl": stlOf(box([10, 20, 30])) });
+    await page.press("Front");
+    // The lower left corner of its front.
+    const corner = () => {
+        const { width, height, data } = pictureOn(page);
+        const seen = Array.from({ length: width * height }, (_, at) => at).filter((at) => data[at * 4 + 3] > 127);
+        const left = seen.reduce((left, at) => Math.min(left, at % width), width);
+        return { across: left / width, down: Math.trunc(seen.at(-1)! / width) / height };
+    };
+    const before = corner();
+    await page.zoom(1.6, before);
+    const after = corner();
+    assert.ok(Math.abs(after.across - before.across) < 0.01, `${before.across}, ${after.across}`);
+    assert.ok(Math.abs(after.down - before.down) < 0.01, `${before.down}, ${after.down}`);
+});
+
+test("a model can be moved aside without a word about dragging, and stays in reach", async () => {
+    const { page } = await previewOf({ "D:\\a.stl": stlOf(box([10, 20, 30])) });
+    await page.press("Front");
+    const front = sizeOn(page);
+    await page.pan(0.1, 0);
+    assert.deepEqual(sizeOn(page), front);
+    // However far it is moved, a part of it is there.
+    await page.pan(9, 9);
+    assert.ok(sizeOn(page).wide > 0);
+});
+
 test("it is shown in its own colors, in the shape alone, or with a color for each part", async () => {
     const { page } = await previewOf(FILES);
     assert.equal(colorOf(page), "red");

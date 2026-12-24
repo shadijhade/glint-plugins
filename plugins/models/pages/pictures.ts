@@ -118,11 +118,7 @@ function settingsFields(state: State): Content {
         side(say("Width"), "width"),
         side(say("Height"), "height"),
         ui.choice(say("Background"), settings.ground, grounds, { change: (ground) => set({ ground }) }),
-        settings.ground === "other" &&
-            ui.input(say("Color"), settings.color, {
-                hint: say("As #ffffff for white, or #000000 for black"),
-                change: (color) => (/^#[\da-f]{6}$/i.test(color) ? set({ color }) : undefined),
-            }),
+        settings.ground === "other" && ui.color(say("Color"), settings.color, { change: (color) => set({ color }) }),
         shown && lookField(shown, settings.look, (look) => set({ look })),
         shown &&
             isSilent(shown.model) &&

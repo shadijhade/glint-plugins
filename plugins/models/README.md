@@ -3,9 +3,10 @@
 Shows 3D models, and makes them ready for a printer, a game or a web page. It reads STL, OBJ, 3MF, GLB, glTF and PLY.
 New files are written beside the old ones, which stay as they are.
 
-The preview of a model has one more view, **Model**. Drag to turn it, and use Ctrl and the wheel to see it larger. Below
-it stand its dimensions, triangles, parts, materials, surface and volume, the program that made it, and whether it has
-holes. Two columns in the list of files show the dimensions and the triangles.
+The preview of a model has one more view, **Model**. Drag to turn it, and use Ctrl and the wheel to see it larger where
+the pointer is. Drag with the right button, or hold Shift, to move it aside. Below it stand its dimensions, triangles,
+parts, materials, surface and volume, the program that made it, and whether it has holes. Two columns in the list of files
+show the dimensions and the triangles.
 
 Right-click one or more models and choose:
 

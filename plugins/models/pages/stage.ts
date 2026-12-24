@@ -1,6 +1,6 @@
-// Where a model stands on a page: the person turns it by dragging, sees it larger, and moves it once it is large.
+// Where a model stands on a page: the person turns it, moves it aside and sees it larger.
 
-import { pictureOf, ui, type Content, type Picture, type Pixels, type Seen } from "glint";
+import { pictureOf, ui, type Content, type Picture, type Pixels, type Pointed, type Seen } from "glint";
 import type { View } from "../draw/camera.ts";
 import type { Drawing, Wish } from "../draw/drawing.ts";
 import { say } from "../words.ts";
@@ -44,11 +44,18 @@ export class Stage {
         const look = (label: string, view: View) => ui.button(label, () => void (this.#view = view));
         const { width, height } = scene;
         const shorter = Math.min(width, height);
+        const [wide, high] = [width / shorter, height / shorter];
+        // One that fills the picture has no way to go.
+        const goes = !scene.isFitted && {
+            pan: (across: number, down: number) => this.#move(across * wide, down * high),
+            zoom: (times: number, { across, down }: Pointed) =>
+                this.#zoom(times, (across - 0.5) * wide, (down - 0.5) * high),
+        };
         return [
             ui.picture(({ isMoving }) => this.#drawn(scene, isMoving), name, {
                 id: "model",
-                drag: (across, down) => this.#drag((across * width) / shorter, (down * height) / shorter),
-                zoom: scene.isFitted ? undefined : (times) => this.#zoom(times),
+                drag: (across, down) => this.#drag(across * wide, down * high),
+                ...goes,
             }),
             look(say("Front"), whole(0, 0)),
             look(say("Side"), whole(-90, 0)),
@@ -88,23 +95,41 @@ export class Stage {
     /** Drags it to the right and down, by so many times the shorter side of the picture. */
     #drag(across: number, down: number): void {
         const view = this.#view;
-        // The larger it is seen, the less of it goes by.
-        const less = Math.max(view.zoom, 1);
         if (this.#isMoved && view.zoom >= LARGE) {
-            const [right, up] = [(-across * WIDE) / less, (down * WIDE) / less];
-            this.#view = { ...view, across: view.across + right, up: view.up + up };
+            this.#move(across, down);
             return;
         }
+        // The larger it is seen, the less of it goes by.
+        const less = Math.max(view.zoom, 1);
         const tilt = Math.min(Math.max(view.tilt + (down * 180) / less, -90), 90);
         this.#view = { ...view, turn: view.turn + (across * 180) / less, tilt };
     }
 
-    #zoom(times: number): void {
-        const zoom = Math.min(Math.max(this.#view.zoom * times, LEAST_ZOOM), MOST_ZOOM);
-        const isWhole = zoom <= 1;
-        this.#view = { ...this.#view, zoom, across: isWhole ? 0 : this.#view.across, up: isWhole ? 0 : this.#view.up };
+    /** Moves it to the right and down, by so many times the shorter side of the picture. */
+    #move(across: number, down: number): void {
+        const view = this.#view;
+        const wide = WIDE / view.zoom;
+        this.#view = { ...view, across: near(view.across - across * wide), up: near(view.up + down * wide) };
+    }
+
+    /**
+     * Shows it so many `times` as large. What the person points at stays where it is: that is so many times the shorter
+     * side of the picture to the right of its middle and below it.
+     */
+    #zoom(times: number, right: number, below: number): void {
+        const view = this.#view;
+        const zoom = Math.min(Math.max(view.zoom * times, LEAST_ZOOM), MOST_ZOOM);
+        if (zoom <= 1) {
+            this.#view = { ...view, zoom, across: 0, up: 0 };
+            return;
+        }
+        const closer = WIDE / view.zoom - WIDE / zoom;
+        this.#view = { ...view, zoom, across: near(view.across + right * closer), up: near(view.up - below * closer) };
     }
 }
+
+/** A place in the model, in radiuses from its middle: beyond 1 there is nothing of it to be seen. */
+const near = (place: number): number => Math.min(Math.max(place, -1), 1);
 
 /** Whether two scenes with the same drawing look the same. */
 function isSame(one: Scene, other: Scene): boolean {
