@@ -49,9 +49,13 @@ export default plugin({
 });
 ```
 
+<img src=".github/words.webp" alt="A dialog with a table: five text files, and how many words each of them has">
+
 ## 1. Make it
 
 Press `Ctrl+K` in Glint, type "Make a plugin" and press `Enter`. The same button is at the foot of the plugin marketplace.
+
+<img src=".github/make.webp" alt="The dialog that asks for the name of a plugin, what it begins with, and its icon">
 
 | | |
 | :--- | :--- |
@@ -75,6 +79,8 @@ These are the six that a plugin can begin with:
 Press **Make**. The first time, the button says **Download and make**: plugins run in Deno, a program of 44 MB that Glint gets once.
 
 That is a plugin. Its page opens, and **Try it** there says where to find what it adds. It works already.
+
+<img src=".github/page.webp" alt="The page of the new plugin: nothing is wrong with its code, its command is for text files, and what it may do">
 
 ## 2. Change it
 
