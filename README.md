@@ -49,6 +49,7 @@ These are by Glint. [The marketplace](https://shadijhade.github.io/glint-plugins
 | <img src="plugins/programs/icon.svg" width="32" alt=""> | **[Programs](https://shadijhade.github.io/glint-plugins/programs/)** | Updates, installs and removes what is on your PC, with winget and Scoop |
 | <img src="plugins/projects/icon.svg" width="32" alt=""> | **[Projects](https://shadijhade.github.io/glint-plugins/projects/)** | Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take |
 | <img src="plugins/twins/icon.svg" width="32" alt=""> | **[Twins](https://shadijhade.github.io/glint-plugins/twins/)** | Finds files that are there twice and pictures that look alike, and compares two folders |
+| <img src="plugins/theme-studio/icon.svg" width="32" alt=""> | **[Theme&nbsp;Studio](https://shadijhade.github.io/glint-plugins/theme-studio/)** | Makes whole new looks for Glint: from a word, a picture or a color, with drawings and effects of its own |
 
 ## Make one and share it
 
