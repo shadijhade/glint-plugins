@@ -1,0 +1,94 @@
+{
+  "since": "2026-12-24T07:13:39.248Z",
+  "owner": 85060487,
+  "releases": [
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "PDF Desk",
+        "version": "1.0.0",
+        "description": "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "documents"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Arrange pages…",
+            "call": "arrange",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "layout-grid"
+          },
+          {
+            "label": "Split…",
+            "call": "split",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "scissors"
+          },
+          {
+            "label": "Pictures to PDF…",
+            "call": "pictures",
+            "kinds": "files",
+            "types": [
+              "png",
+              "jpg",
+              "jpeg",
+              "tif",
+              "tiff",
+              "bmp",
+              "gif",
+              "webp",
+              "heic",
+              "heif",
+              "avif"
+            ],
+            "icon": "file-image"
+          },
+          {
+            "label": "Make smaller…",
+            "call": "smaller",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "file-down"
+          },
+          {
+            "label": "Title and author…",
+            "call": "about",
+            "kinds": "files",
+            "types": [
+              "pdf"
+            ],
+            "icon": "tag"
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read the PDFs and pictures you choose"
+          },
+          {
+            "write": "beside",
+            "why": "To write the new files next to them"
+          },
+          {
+            "write": "chosen",
+            "why": "To change the title and author in the files themselves, if you say so"
+          }
+        ]
+      },
+      "date": "2026-12-24T07:13:39.248Z",
+      "size": 84223,
+      "sha256": "f7c556a5cf93fb2b4fec14f1b3a82a1b1e2997a7be5c4a02fd51c567558bb5b7"
+    }
+  ]
+}
