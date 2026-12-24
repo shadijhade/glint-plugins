@@ -91,8 +91,10 @@ export function nameOfAll(items: readonly Item[]): string {
 
 /** `text` without what the name of a file can't have. */
 export function plainName(text: string): string {
-    // A sentence that is read from the right has invisible signs around the names in it.
-    const plain = text.replace(/[\u2066-\u2069]/g, "").replace(new RegExp(FORBIDDEN, "g"), " ");
+    // A sentence that is read from the right has invisible signs in it, and around the names.
+    const plain = text
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+        .replace(new RegExp(FORBIDDEN, "g"), " ");
     return plain.replace(/\s+/g, " ").replace(/^ |[ .]+$/g, "");
 }
 

@@ -36,7 +36,7 @@ export function printerFields(printer: Printer, change: (printer: Printer) => vo
     };
     const side = (label: string, name: keyof Room) => {
         const typed = (length: number | null) => (length === null ? undefined : set({ [name]: length }));
-        return ui.number(label, printer[name], { min: 1, unit: "mm", change: typed });
+        return ui.number(label, printer[name], { min: 1, unit: say("mm"), change: typed });
     };
     const plastics = ["PLA", "PETG", "ABS", "ASA", "TPU", { value: "PA", label: say("Nylon") }] as const;
     return [

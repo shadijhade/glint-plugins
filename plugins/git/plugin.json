@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Git",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",
   "author": "Glint",
   "license": "MIT",

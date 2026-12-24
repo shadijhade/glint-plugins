@@ -1,3 +1,9 @@
+## 1.2.0
+
+- Its pages are in all of Glint's languages too
+- For videos without sound, "Sound…" says how to put some in
+- In Chinese, Russian and Turkish, what is known of a stream no longer runs together
+
 ## 1.1.0
 
 - Without loss, sound begins where you cut it. In MTS, MPG, WebM, Ogg and Opus files it began too early

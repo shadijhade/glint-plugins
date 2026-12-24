@@ -85,7 +85,10 @@ function stepsOf(path: Cell): Step[] {
     STEP.lastIndex = 1;
     while (STEP.lastIndex < path.length) {
         const step = STEP.exec(path);
-        if (!step) throw new Error(say("“{path}” is no path in JSON. One looks like $.orders[0].total", { path }));
+        if (!step) {
+            const example = "$.orders[0].total";
+            throw new Error(say("“{path}” is no path in JSON. One looks like {example}", { path, example }));
+        }
         const [, quoted, name, index, fromEnd] = step;
         if (index !== undefined) steps.push(Number(index));
         else if (fromEnd !== undefined) steps.push(-Number(fromEnd));

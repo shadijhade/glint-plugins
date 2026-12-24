@@ -1,3 +1,7 @@
+## 1.1.0
+
+- Its pages are in all of Glint's languages too
+
 ## 1.0.1
 
 - Escape leads back to the page before

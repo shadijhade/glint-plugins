@@ -14,8 +14,8 @@ const WINDOWS_SIDES = [16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256];
 /** From this size on, a picture in an icon is a PNG. */
 const PNG_SIDE = 256;
 
-/** Those that the page shows. */
-const SHOWN_SIDES = [256, 96, 64, 48, 32, 16];
+/** Those that the page shows, which are as many as stand in one row. */
+const SHOWN_SIDES = [256, 96, 48, 32, 16];
 
 /** What makes up for the sharpness that a picture loses when it becomes so small. */
 const SHARPNESS = 20;
@@ -75,7 +75,7 @@ function view(state: State, call: Call) {
             change: (isOn) => void (state.isForWindows = isOn),
         }),
         ui.switch(say("Icons for a website"), isForWebsite, {
-            hint: say("A folder “{name} icons” with what browsers and phones look for", { name: item.stem }),
+            hint: say("A folder “{name}” with what browsers and phones look for", { name: folderFor(item) }),
             change: (isOn) => void (state.isForWebsite = isOn),
         }),
         isForWebsite &&
@@ -86,6 +86,9 @@ function view(state: State, call: Call) {
         }),
     );
 }
+
+/** What the folder for the icons of the website is called. */
+const folderFor = (item: Item): string => say("{name} icons", { name: item.stem });
 
 /** What to do with the icons of the website, which are in this `folder`. */
 function madeForWebsite(folder: Item, { copy, open }: Call): Content {
@@ -110,7 +113,7 @@ async function makeIcons(state: State, call: Call): Promise<void> {
 
 async function makeWebsite(state: State, call: Call): Promise<Item> {
     const { item, color } = state;
-    const folder = await item.beside(`${item.stem} icons`).makeFolder();
+    const folder = await item.beside(folderFor(item)).makeFolder();
     await folder.inside("favicon.ico").write(await icoOf(state, FAVICON_SIDES, call));
     for (const icon of WEB_ICONS) {
         await call.progress(icon.name);

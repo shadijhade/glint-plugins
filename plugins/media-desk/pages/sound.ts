@@ -86,12 +86,17 @@ export async function sound(call: Call): Promise<View> {
 }
 
 function view(state: State, call: Call): Page {
-    const { videos, songs, failures, deed, outcome } = state;
+    const { videos, songs, tracks, failures, deed, outcome } = state;
     const clips = [...videos, ...songs];
-    return ui.page(
+    const title =
         clips.length > 1
             ? say("The sound of {n} files", { n: clips.length })
-            : say("The sound of “{name}”", { name: clips[0].file }),
+            : say("The sound of “{name}”", { name: clips[0].file });
+    if (tracks.length === 0 && songs.length === 0) {
+        return ui.page(title, ui.note(noSound(videos)), shownFailures(failures));
+    }
+    return ui.page(
+        title,
         videos.length > 0 &&
             ui.choice(
                 say("Do this"),
@@ -109,6 +114,12 @@ function view(state: State, call: Call): Page {
     );
 }
 
+/** What is said of `videos` that all have none. */
+const noSound = (videos: Clip[]): string =>
+    say("There is no sound in them. To put one in, choose them together with a file of sound, and then this command", {
+        n: videos.length,
+    });
+
 function fieldsFor(state: State): Content {
     const { deed, settings, later } = state;
     switch (deed) {
@@ -125,7 +136,7 @@ function fieldsFor(state: State): Content {
                 id: "later",
                 min: -60,
                 max: 60,
-                unit: "s",
+                unit: say("s"),
                 hint: say("With a number below 0, it begins earlier"),
                 change: (later) => void (state.later = later ?? 0),
             });

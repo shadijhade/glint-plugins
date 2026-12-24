@@ -48,7 +48,7 @@ export async function names({ items, progress, notify, close }: Call): Promise<V
         const isSame = !PARTS.some((part) => pattern.includes(`{${part}}`));
         return ui.page(
             say("Name by date and sender"),
-            ui.input(say("Name"), pattern, {
+            ui.input(say("Names"), pattern, {
                 id: "pattern",
                 hint: parts,
                 wrong: isSame ? say("Without one of {parts}, all of them get the same name", { parts }) : undefined,

@@ -88,7 +88,9 @@ async function look(item: Item): Promise<Found | undefined> {
     const photo = await photoIn(item);
     if (!photo) return undefined;
     const groups = await groupsOf(photo, await answersOf(photo));
-    const examples = groups.map(({ kind, facts: [[name, value]] }) => [kind, `${name}: ${valueText(value)}`] as const);
+    const examples = groups.map(({ kind, facts: [[name, value]] }) => {
+        return [kind, say("{name}: {value}", { name, value: valueText(value) })] as const;
+    });
     return {
         item,
         saysPlace: await saysPlace(photo),

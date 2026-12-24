@@ -1,3 +1,7 @@
+## 1.2.0
+
+- Its pages are in all of Glint's languages too
+
 ## 1.1.0
 
 - A model can be moved aside: drag with the right button, or hold Shift

@@ -46,5 +46,5 @@ export const morePictures = (): string => say("Its pictures for bumps, gloss and
 /** What is said of the pictures that are `missing`: one sentence, as a model can name hundreds of them. */
 export function notesOn(missing: ReadonlySet<string>): string[] {
     const [name] = missing;
-    return name === undefined ? [] : [say("{n} pictures aren't there", { n: missing.size, name })];
+    return name === undefined ? [] : [say("{n} pictures aren't there, such as “{name}”", { n: missing.size, name })];
 }

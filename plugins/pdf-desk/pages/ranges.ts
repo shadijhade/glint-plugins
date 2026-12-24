@@ -17,7 +17,11 @@ export function rangesIn(text: string, count: number): { ranges: Range[]; proble
         const first = Number(from || 1);
         const last = dash ? Number(to || count) : first;
         if (!whole || !(from || to) || (from && to && !dash) || first < 1 || first > last) {
-            return { ranges, problem: say("“{text}” isn't a list of pages. Write it as 1-3, 5, 8-", { text: part }) };
+            const example = "1-3, 5, 8-";
+            return {
+                ranges,
+                problem: say("“{text}” isn't a list of pages. Write it as {example}", { text: part, example }),
+            };
         }
         if (last > count) {
             return {

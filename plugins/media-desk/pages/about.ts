@@ -1,6 +1,6 @@
 // "What is in it…": all that is in videos and sounds, in plain names, and copies without what tells about their maker.
 
-import { app, format, ui, type Call, type Content, type Page, type Value, type View } from "glint";
+import { format, ui, type Call, type Content, type Page, type Value, type View } from "glint";
 import type { Clip, Stream } from "../ffmpeg/clip.ts";
 import { codecName, kindName, languageName, layoutName, taleName } from "../ffmpeg/names.ts";
 import type { Tell } from "../ffmpeg/run.ts";
@@ -25,12 +25,6 @@ export async function about(call: Call): Promise<View> {
     const isOne = clips.length === 1 && failures.size === 0;
     const state: State = { clips, failures, clip: isOne ? clips[0] : undefined, outcome: nothingYet() };
     return () => (state.clip ? clipPage(state, state.clip, call) : listPage(state, call));
-}
-
-/** Joins facts to a list as the person's language does: "Stereo, 48 kHz". */
-function listed(facts: readonly (string | false | undefined)[]): string {
-    const list = new Intl.ListFormat(app.language, { type: "unit", style: "short" });
-    return list.format(facts.filter((fact) => typeof fact === "string"));
 }
 
 const sizeOf = ({ video }: Clip) => video && `${video.width} × ${video.height}`;
@@ -63,7 +57,7 @@ function talesChip(clip: Clip): Value {
     const told = new Set(tagsOf(clip).map(({ tells }) => tells));
     if (clip.streams.some(isOfCamera)) told.add("place");
     const names = TALES.filter((tale) => told.has(tale)).map(taleName);
-    return names.length > 0 ? { chip: listed(names), tone: told.has("place") ? "warn" : "info" } : null;
+    return names.length > 0 ? { chip: format.facts(names), tone: told.has("place") ? "warn" : "info" } : null;
 }
 
 function clipPage(state: State, clip: Clip, call: Call): Page {
@@ -113,7 +107,7 @@ function detailsOf(stream: Stream): Value {
         case "video": {
             const { width, height, framesPerSecond, bits, hdr, isInterlaced } = stream;
             const rate = format.number(framesPerSecond, 2);
-            return listed([
+            return format.facts([
                 `${width} × ${height}`,
                 framesPerSecond > 0 && say("{rate} pictures a second", { rate }),
                 bits > 8 && say("{bits} bits", { bits }),
@@ -124,7 +118,11 @@ function detailsOf(stream: Stream): Value {
         case "audio": {
             const { samplesPerSecond, bits } = stream;
             const rate = format.number(samplesPerSecond / 1_000, 1);
-            return listed([layoutName(stream), say("{rate} kHz", { rate }), bits > 16 && say("{bits} bits", { bits })]);
+            return format.facts([
+                layoutName(stream),
+                say("{rate} kHz", { rate }),
+                bits > 16 && say("{bits} bits", { bits }),
+            ]);
         }
         default:
             return null;

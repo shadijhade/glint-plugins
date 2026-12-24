@@ -93,7 +93,8 @@ function partsOf(
     const having = select.having && compile(select.having, after);
     const isGrouped = keys.length > 0 || gathers.calls.length > 0;
     if (select.having && !isGrouped) {
-        throw new Mistake(select.having.at, say("HAVING needs a GROUP BY or a function such as count()"));
+        const sentence = "HAVING needs a GROUP BY or a function such as {example}";
+        throw new Mistake(select.having.at, say(sentence, { example: "count()" }));
     }
 
     const columns = values.slice(0, outputs.length).map((value, index) => {

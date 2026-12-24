@@ -41,6 +41,17 @@ test("as an MP3, only the sounds that are none yet are encoded", async () => {
     assert.deepEqual(glint.paths.slice(2), ["C:\\a.mp3", "C:\\b.mp3"]);
 });
 
+test("of videos without a sound the page only says how one comes in", async () => {
+    const { glint } = await openDesk({ files: { "C:\\a.mp4": film([PICTURE]), "C:\\b.mp4": film([PICTURE]) } });
+    const page = await glint.run(TITLE, "C:\\a.mp4");
+    assert.deepEqual(page.texts, [
+        "There is no sound in it. To put one in, choose it together with a file of sound, and then this command",
+    ]);
+    assert.deepEqual([Object.keys(page.fields), page.buttons], [[], []]);
+    const both = await glint.run(TITLE, "C:\\a.mp4", "C:\\b.mp4");
+    assert.match(both.texts[0], /^There is no sound in them\. To put one in, choose them together/);
+});
+
 test("without its sound, a video keeps all else as it is", async () => {
     const video = film([PICTURE, SOUND, SOUND, { codec_type: "subtitle", codec_name: "mov_text" }]);
     const { glint, asked } = await openDesk({ files: { "C:\\a.mp4": video } });

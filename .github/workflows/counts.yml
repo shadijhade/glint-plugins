@@ -1,9 +1,10 @@
 name: Counts
 
-# Every three hours: how often each plugin was installed. GitHub counts the downloads of a release's files.
+# Every hour: how often each plugin was installed. GitHub counts the downloads of a release's files. It leaves out a turn
+# of a schedule when it has much to do, and several in a row on some days.
 on:
   schedule:
-    - cron: "43 */3 * * *"
+    - cron: "43 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -19,6 +20,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      has-new: ${{ steps.keep.outputs.has-new }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,7 +38,8 @@ jobs:
           deno run -A tools/plugins.js counts out/releases.json > out/data/counts.json
         env:
           GH_TOKEN: ${{ github.token }}
-      - working-directory: out/data
+      - id: keep
+        working-directory: out/data
         run: |
           git add counts.json
           git diff --cached --quiet && exit 0
@@ -44,10 +48,12 @@ jobs:
           git commit --message "Installs up to $(date --utc '+%F %H:%M')"
           git pull --rebase
           git push
+          echo "has-new=true" >> "$GITHUB_OUTPUT"
 
   site:
     name: The list
     needs: counts
+    if: ${{ needs.counts.outputs.has-new || github.event_name == 'workflow_dispatch' }}
     permissions:
       contents: read
       pages: write

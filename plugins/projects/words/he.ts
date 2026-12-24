@@ -1,0 +1,65 @@
+// What Projects says in Hebrew, by the sentences of its code.
+
+export const he = {
+    "Folders with projects": "תיקיות עם פרויקטים",
+    Folder: "תיקייה",
+    Projects: "פרויקטים",
+    Back: "אחורה",
+    "Remove from the list": "הסר מהרשימה",
+    "Add a folder…": "הוסף תיקייה…",
+    "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
+        "באילו תיקיות נמצאים הפרויקטים שלך? כל מה שתחתיהן נמצא: כל מאגר Git, וכל תיקייה עם קובץ כמו package.json, Cargo.toml או App.csproj.",
+    "Pick a folder with projects in it": "בחר תיקייה עם פרויקטים",
+    "{folder}: {n} files so far": {
+        one: "{folder}: קובץ אחד עד כה",
+        two: "{folder}: {n} קבצים עד כה",
+        other: "{folder}: {n} קבצים עד כה",
+    },
+    All: "הכול",
+    "Not committed": "ללא קומיט",
+    "Not pushed": "ללא פוש",
+    "No server": "ללא שרת",
+    Name: "שם",
+    Show: "הצגה",
+    "None of your projects is like this.": "אף אחד מהפרויקטים שלך אינו כזה.",
+    "There are no projects in these folders.": "אין פרויקטים בתיקיות האלה.",
+    "Folders…": "תיקיות…",
+    "Look again": "חפש שוב",
+    "Free up space…": "פנה מקום…",
+    "{n} of {all} projects have work that isn't on a server yet.": {
+        one: "בפרויקט אחד מתוך {all} יש עבודה שעדיין אינה על שרת.",
+        two: "ב-{n} מתוך {all} פרויקטים יש עבודה שעדיין אינה על שרת.",
+        other: "ב-{n} מתוך {all} פרויקטים יש עבודה שעדיין אינה על שרת.",
+    },
+    "Git isn't on this PC, so nothing is known of commits. Get it from git-scm.com":
+        "Git לא נמצא במחשב הזה, ולכן לא ידוע דבר על קומיטים. הורד אותו מ-git-scm.com",
+    "Git can't read some of these projects. “git status” in their folders says why":
+        'Git לא יכול לקרוא חלק מהפרויקטים האלה. הפקודה "git status" בתיקיות שלהם מסבירה למה',
+    Project: "פרויקט",
+    Kind: "סוג",
+    Branch: "ענף",
+    Changes: "שינויים",
+    Stashes: "Stash",
+    "To push": "לפוש",
+    "To pull": "לפול",
+    "Last worked on": "עבודה אחרונה",
+    "Can be freed": "ניתן לפנות",
+    "not in Git": "לא ב-Git",
+    "Git can't read it": "Git לא יכול לקרוא אותו",
+    "no branch": "ללא ענף",
+    "no server": "ללא שרת",
+    "{size} is in the Recycle Bin. It is free once you empty that": "{size} בסל המיחזור. המקום יתפנה ברגע שתרוקן אותו",
+    "Free up space": "פנה מקום",
+    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
+        "תוצרי בנייה, חבילות ומטמונים, שכלי הפרויקט יוצרים מחדש כשהם נחוצים. בהתחלה מסומנים אלה שאיש לא נגע בהם חודש.",
+    "There is nothing here that the tools of a project could make again.": "אין כאן דבר שכלי פרויקט יכולים ליצור מחדש.",
+    "Move {size} to the Recycle Bin": "העבר {size} לסל המיחזור",
+    Folders: "תיקיות",
+    "Made by": "נוצר על ידי",
+    "Last changed": "שינוי אחרון",
+    Size: "גודל",
+    "Git isn't on this PC. Only Git can tell what to keep of a repository, so those are left out":
+        "Git לא נמצא במחשב הזה. רק Git יודע מה צריך לשמור במאגר, ולכן המאגרים הושמטו",
+    "Git can't read these projects, so they are left out. “git status” there says why: {paths}":
+        'Git לא יכול לקרוא את הפרויקטים האלה, ולכן הם הושמטו. הפקודה "git status" שם מסבירה למה: {paths}',
+};

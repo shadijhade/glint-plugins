@@ -76,7 +76,7 @@ These are the six that a plugin can begin with:
 | **A page** in the sidebar | A to-do list, the programs on this PC, a server |
 | **Answers** in `Ctrl+K` | Projects, notes, repositories on GitHub |
 
-Press **Make**. The first time, the button says **Download and make**: plugins run in Deno, a program of 44 MB that Glint gets once.
+Press **Make**. The first time, the button says **Download and make**: plugins run in Deno, a program of 42 MB that Glint gets once.
 
 That is a plugin. Its page opens, and **Try it** there says where to find what it adds. It works already.
 
@@ -137,7 +137,7 @@ GitHub writes to you when somebody answers.
 The number of installs is beside your plugin in the marketplace, and **Popular** has the plugins in that order.
 
 - **What counts** is **Install**. Updates don't count, and looking at a plugin doesn't either.
-- **The numbers are brought up to date every three hours.**
+- **The numbers are brought up to date every few hours.**
 - GitHub does the counting. Every version of a plugin is a [release](https://github.com/shadijhade/glint-plugins/releases) of this
   repository, and GitHub counts how often each file was taken.
 

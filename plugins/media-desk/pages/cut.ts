@@ -108,7 +108,7 @@ function endFields(state: State, end: keyof Part): Content {
             id: end,
             max: seconds,
             step: 0.1,
-            unit: "s",
+            unit: say("s"),
             change: move,
         }),
         ui.input(say("Time"), timeText(at), { id: `${end} time`, change: (text) => move(secondIn(text)) }),

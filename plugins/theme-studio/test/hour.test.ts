@@ -97,6 +97,8 @@ test("the window has the hour that the sun is dragged to, and all of it is one s
 test("another place and an hour that is offered are steps of their own", async () => {
     const { glint, page } = await begun();
     await page.press("An hour of the day");
+    // At night it can be this hour's look already, and its tile is ticked.
+    await page.move(0, 13 / 24, 0.5);
     const { theme } = glint.look;
     await page.press("Another place");
     const elsewhere = glint.look.theme;

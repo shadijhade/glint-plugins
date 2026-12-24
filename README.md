@@ -26,7 +26,7 @@ answers in `Ctrl+K`, and pages of its own. These are the ones in Glint's marketp
 2. Press a plugin to see what it adds and what it may do.
 3. Press **Install**. What it adds is there at once.
 
-The first plugin brings Deno along, the program that runs them: 44 MB, once for all of them.
+The first plugin brings Deno along, the program that runs them: 42 MB, once for all of them.
 
 > [!NOTE]
 > Plugins come with Glint 1.0. Where `Ctrl+K` finds no plugin marketplace, that Glint is older.

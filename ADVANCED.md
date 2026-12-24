@@ -438,6 +438,8 @@ test("it speaks German", async () => {
 - **Say what a button does:** "Convert 12 files", not "OK". Use `danger` for what can't be taken back.
 - Don't write numbers, sizes and dates yourself. Give them as they are, or use `format` inside a sentence. A `duration` in a table is
   shown in whole seconds. Where parts of one matter, write a text whose parts always have as many digits, so that it sorts rightly.
+- Facts of one thing in one line, "1920 × 1080, 30 fps, HDR", are `format.facts([size, rate, isHdr && "HDR"])`. It has the comma of
+  the person's language, and leaves out what isn't known.
 - `ui.number` takes decimals, with the person's own mark.
 
 **What lives how long:**

@@ -25,7 +25,8 @@ export function compileCall(call: Call, context: Context): Compiled {
     const scalar = FUNCTIONS.get(name);
     if (!scalar) throw unknownFunction(at, name);
     if (isStar || isDistinct || order.length || where) {
-        throw new Mistake(at, say("*, DISTINCT, ORDER BY and FILTER stand only in functions such as count()"));
+        const sentence = "*, DISTINCT, ORDER BY and FILTER stand only in functions such as {example}";
+        throw new Mistake(at, say(sentence, { example: "count()" }));
     }
     checkNumber(call, scalar);
     const compiled = values.map((value) => compile(value, context));
@@ -53,9 +54,10 @@ function orderAs(compiled: readonly Compiled[]) {
 
 function checkNumber({ at, name, values: { length } }: Call, { least, most }: { least: number; most: number }): void {
     if (length >= least && length <= most) return;
-    if (least === most) throw new Mistake(at, say("{name}() takes {n} values", { name, n: least }));
-    if (most === Infinity) throw new Mistake(at, say("{name}() takes {n} values or more", { name, n: least }));
-    throw new Mistake(at, say("{name}() takes {least} to {most} values", { name, least, most }));
+    const called = `${name}()`;
+    if (least === most) throw new Mistake(at, say("{name} takes {n} values", { name: called, n: least }));
+    if (most === Infinity) throw new Mistake(at, say("{name} takes {n} values or more", { name: called, n: least }));
+    throw new Mistake(at, say("{name} takes {least} to {most} values", { name: called, least, most }));
 }
 
 /**
@@ -82,10 +84,10 @@ function compileAggregate(call: Call, context: Context): Compiled {
     if (!gathers || !aggregate) {
         throw new Mistake(
             at,
-            say("{name}() can't stand here. It is known only in SELECT, HAVING and ORDER BY", { name }),
+            say("{name} can't stand here. It is known only in SELECT, HAVING and ORDER BY", { name: `${name}()` }),
         );
     }
-    if (isStar && name !== "count") throw new Mistake(at, say("Only count() takes a *"));
+    if (isStar && name !== "count") throw new Mistake(at, say("Only {name} takes a *", { name: "count()" }));
     if (!isStar) checkNumber(call, aggregate);
     const known = gathers.calls.find((other) => other.text === text);
     if (known) return known.result;

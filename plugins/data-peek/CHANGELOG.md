@@ -1,3 +1,7 @@
+## 1.1.0
+
+- Its pages are in all of Glint's languages too
+
 ## 1.0.1
 
 - A question is written in letters of one width, as code is

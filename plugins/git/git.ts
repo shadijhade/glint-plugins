@@ -178,8 +178,9 @@ function reason({ code, errors }: Exited): string {
         );
     }
     if (errors.includes("git config --global user.email")) {
-        return say("Git doesn't know your name yet. Tell it in a terminal: {commands}", {
-            commands: 'git config --global user.name "Your Name", and the same with user.email',
+        return say("Git doesn't know your name and address yet. Tell it in a terminal: {name}, and then {address}", {
+            name: 'git config --global user.name "Anna Berg"',
+            address: "git config --global user.email anna@example.com",
         });
     }
     // It didn't understand the arguments.

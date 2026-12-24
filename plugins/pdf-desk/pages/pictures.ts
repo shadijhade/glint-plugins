@@ -50,7 +50,7 @@ export function pictures({ items, progress, notify }: Call): View {
                     { change: (to) => void (paper = to) },
                 ),
                 ui.number(say("Margin"), margin, {
-                    unit: "mm",
+                    unit: say("mm"),
                     min: 0,
                     max: MOST_MARGIN,
                     change: (to) => void (margin = to ?? 0),
