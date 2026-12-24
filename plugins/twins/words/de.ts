@@ -14,11 +14,11 @@ export const de = {
     "Less good ones": "Weniger gute",
     "Space they take": "Belegter Speicherplatz",
     "How alike": "Wie ähnlich",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
         "Ab 95 % ist es meist dasselbe Foto in anderer Größe oder Qualität. Darunter kommen andere aus einer Serie hinzu",
     "Look again": "Erneut suchen",
     "Best, {width} × {height}": "Bestes, {width} × {height}",
-    "{like} % alike, {width} × {height}": "Zu {like} % ähnlich, {width} × {height}",
+    "{like}% alike, {width} × {height}": "{like} % ähnlich, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} Bilder",
     "Page {page} of {n}": "Seite {page} von {n}",
     Back: "Zurück",

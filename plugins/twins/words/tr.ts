@@ -14,11 +14,11 @@ export const tr = {
     "Less good ones": "Daha az iyi olanlar",
     "Space they take": "Kapladıkları alan",
     "How alike": "Ne kadar benzer",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
         "%95 ve üstü çoğunlukla aynı fotoğrafın başka boyut veya kalitedeki hâlidir. Altında, seri çekimin diğer kareleri de gelir",
     "Look again": "Yeniden ara",
     "Best, {width} × {height}": "En iyisi, {width} × {height}",
-    "{like} % alike, {width} × {height}": "%{like} benzer, {width} × {height}",
+    "{like}% alike, {width} × {height}": "%{like} benzer, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} resim",
     "Page {page} of {n}": "Sayfa {page} / {n}",
     Back: "Geri",

@@ -13,11 +13,11 @@ export const he = {
     "Less good ones": "הפחות טובות",
     "Space they take": "המקום שהן תופסות",
     "How alike": "מידת הדמיון",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
-        "מ-95 % ומעלה זו לרוב אותה תמונה בגודל או באיכות אחרים. מתחת לזה מופיעות גם תמונות אחרות מאותו רצף",
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+        "מ-95% ומעלה זו לרוב אותה תמונה בגודל או באיכות אחרים. מתחת לזה מופיעות גם תמונות אחרות מאותו רצף",
     "Look again": "חפש שוב",
     "Best, {width} × {height}": "הטובה ביותר, {width} × {height}",
-    "{like} % alike, {width} × {height}": "{like} % דמיון, {width} × {height}",
+    "{like}% alike, {width} × {height}": "{like}% דמיון, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} תמונות",
     "Page {page} of {n}": "עמוד {page} מתוך {n}",
     Back: "אחורה",

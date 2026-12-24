@@ -18,11 +18,11 @@ export const ru = {
     "Less good ones": "Те, что похуже",
     "Space they take": "Занимают места",
     "How alike": "Степень сходства",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
-        "От 95 % это обычно тот же снимок другого размера или качества. Ниже попадаются и другие кадры серии",
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+        "От 95% это обычно тот же снимок другого размера или качества. Ниже попадаются и другие кадры серии",
     "Look again": "Искать снова",
     "Best, {width} × {height}": "Лучшее, {width} × {height}",
-    "{like} % alike, {width} × {height}": "Сходство {like} %, {width} × {height}",
+    "{like}% alike, {width} × {height}": "Сходство {like}%, {width} × {height}",
     "{number}. {n} pictures": "{number}. Изображений: {n}",
     "Page {page} of {n}": "Страница {page} из {n}",
     Back: "Назад",

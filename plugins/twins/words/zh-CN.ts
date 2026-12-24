@@ -13,11 +13,11 @@ export const zhCN = {
     "Less good ones": "较差的图片",
     "Space they take": "占用空间",
     "How alike": "相似程度",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
-        "95 % 以上大多是同一张照片的不同尺寸或质量。低于此值会包含连拍中的其他照片",
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+        "95% 以上大多是同一张照片的不同尺寸或质量。低于此值会包含连拍中的其他照片",
     "Look again": "重新查找",
     "Best, {width} × {height}": "最佳，{width} × {height}",
-    "{like} % alike, {width} × {height}": "相似度 {like} %，{width} × {height}",
+    "{like}% alike, {width} × {height}": "相似度 {like}%，{width} × {height}",
     "{number}. {n} pictures": "{number}. {n} 张图片",
     "Page {page} of {n}": "第 {page} 页，共 {n} 页",
     Back: "返回",

@@ -19,11 +19,11 @@ export const pl = {
     "Less good ones": "Mniej udane",
     "Space they take": "Zajmowane miejsce",
     "How alike": "Stopień podobieństwa",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
-        "Od 95 % to zwykle to samo zdjęcie w innym rozmiarze lub jakości. Poniżej trafiają się inne zdjęcia z serii",
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+        "Od 95% to zwykle to samo zdjęcie w innym rozmiarze lub jakości. Poniżej trafiają się inne zdjęcia z serii",
     "Look again": "Szukaj ponownie",
     "Best, {width} × {height}": "Najlepszy, {width} × {height}",
-    "{like} % alike, {width} × {height}": "Podobieństwo {like} %, {width} × {height}",
+    "{like}% alike, {width} × {height}": "Podobne w {like}%, {width} × {height}",
     "{number}. {n} pictures": "{number}. Obrazy: {n}",
     "Page {page} of {n}": "Strona {page} z {n}",
     Back: "Wstecz",

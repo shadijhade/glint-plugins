@@ -20,11 +20,11 @@ export const ar = {
     "Less good ones": "الأقل جودة",
     "Space they take": "المساحة التي تشغلها",
     "How alike": "درجة التشابه",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
-        "ابتداءً من 95 % تكون غالبًا الصورة نفسها بحجم أو جودة مختلفة. ودون ذلك تظهر صور أخرى من التقاط متتابع",
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+        "ابتداءً من 95% تكون غالبًا الصورة نفسها بحجم أو جودة مختلفة. ودون ذلك تظهر صور أخرى من التقاط متتابع",
     "Look again": "البحث من جديد",
     "Best, {width} × {height}": "الأفضل، {width} × {height}",
-    "{like} % alike, {width} × {height}": "تشابه {like} %، {width} × {height}",
+    "{like}% alike, {width} × {height}": "تشابه {like}%، {width} × {height}",
     "{number}. {n} pictures": "{number}. الصور: {n}",
     "Page {page} of {n}": "الصفحة {page} من {n}",
     Back: "رجوع",

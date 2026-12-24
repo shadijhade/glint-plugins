@@ -1,3 +1,8 @@
+## 1.1.1
+
+- Percentages are written as in the rest of Glint
+- What stands under a picture isn't cut off in Polish, Portuguese and Spanish
+
 ## 1.1.0
 
 - Its pages are in all of Glint's languages too

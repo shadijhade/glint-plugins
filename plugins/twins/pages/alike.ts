@@ -178,7 +178,7 @@ function likenessField(state: State): Content {
         max: 100,
         unit: "%",
         hint: say(
-            "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in",
+            "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in",
         ),
         change: (likeness) => {
             state.likeness = likeness;
@@ -205,7 +205,7 @@ function shownGroup(group: Photo[], number: number, state: State): Content {
         const values = { width: `${width}`, height: `${height}` };
         if (file === best.file) return say("Best, {width} × {height}", values);
         const like = format.number(likeness(best.look, look), 0);
-        return say("{like} % alike, {width} × {height}", { ...values, like });
+        return say("{like}% alike, {width} × {height}", { ...values, like });
     };
     return [
         ui.text(`#### ${say("{number}. {n} pictures", { number: number + 1, n: group.length })}`),

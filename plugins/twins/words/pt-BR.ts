@@ -13,11 +13,11 @@ export const ptBR = {
     "Less good ones": "As menos boas",
     "Space they take": "Espaço que ocupam",
     "How alike": "Quanto se parecem",
-    "From 95 % on it mostly is the same photo in another size or quality. Below, others of a burst come in":
-        "A partir de 95 %, quase sempre é a mesma foto em outro tamanho ou qualidade. Abaixo disso, entram outras de uma sequência",
+    "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
+        "A partir de 95%, quase sempre é a mesma foto em outro tamanho ou qualidade. Abaixo disso, entram outras de uma sequência",
     "Look again": "Procurar de novo",
     "Best, {width} × {height}": "A melhor, {width} × {height}",
-    "{like} % alike, {width} × {height}": "{like} % de semelhança, {width} × {height}",
+    "{like}% alike, {width} × {height}": "{like}% parecida, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} imagens",
     "Page {page} of {n}": "Página {page} de {n}",
     Back: "Voltar",

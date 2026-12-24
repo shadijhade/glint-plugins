@@ -41,9 +41,9 @@ test("of the same photo in several sizes and qualities, the one with the most pi
     assert.deepEqual(page.tiles, [
         // A tile has room for about 28 letters.
         { title: "Lake.jpg", detail: "Best, 4000 × 3000" },
-        { title: "Lake, bad.jpg", detail: "100 % alike, 4000 × 3000" },
-        { title: "Lake.webp", detail: "100 % alike, 1600 × 1200" },
-        { title: "Lake, small.jpg", detail: "100 % alike, 800 × 600" },
+        { title: "Lake, bad.jpg", detail: "100% alike, 4000 × 3000" },
+        { title: "Lake.webp", detail: "100% alike, 1600 × 1200" },
+        { title: "Lake, small.jpg", detail: "100% alike, 800 × 600" },
     ]);
     assert.deepEqual(Object.values(page.ticked), [[1, 2, 3]]);
     await page.press("Recycle 3 files and free 380 B");

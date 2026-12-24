@@ -8,7 +8,7 @@ Right-click one or more folders, or the empty space in an open one, and choose:
   One of each group is kept: the oldest, the newest, the one with the shortest path or the one in a folder of your
   choice. You can look for one kind of file, leave out small ones and skip folders.
 - **Find pictures that look alike…** Finds the same photo in another size, format or quality, and the shots of a burst.
-  A slider sets how alike they have to be: below 95 % the shots of a burst come in. The one with the most pixels is
+  A slider sets how alike they have to be: below 95% the shots of a burst come in. The one with the most pixels is
   kept. Double-click a picture to compare it with that one.
 - **Compare two folders…** Shows what only one of them has, what differs, and what is only in another place or has
   another name. What is missing can be copied over. You can also choose one folder and pick the other, such as a backup.
