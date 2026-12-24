@@ -101,8 +101,8 @@ export default plugin({
 | `places` | Pages of its own, in the sidebar | `label`, `call`, `icon`, `beside` | `{ show, … }` | A page |
 
 An `icon` is the name of a sign at [lucide.dev](https://lucide.dev/icons), such as `file-stack`. The `kind` of a column is `text`,
-`number`, `size`, `date`, `duration` or `yesno`: Glint writes and sorts the values by it. With `"beside": true`, the page of a command
-or a place is shown beside the files, which stay in sight and can be used.
+`number`, `size`, `date`, `duration`, `yesno` or `code`: Glint writes and sorts the values by it. With `"beside": true`, the page of a
+command or a place is shown beside the files, which stay in sight and can be used.
 
 ### Where a command is offered
 
@@ -154,6 +154,8 @@ return ui.page(
   alone shows it anew, and can be called as often as you like.
 - **Give values as they are:** `{ size: 1536 }`, a `Date`, a number, an item. Glint writes them as the person's Windows does, and
   sorts by them.
+- **A line of code, a command or a checksum** is `{ code: "npm test" }`, or stands in a column with `kind: "code"`. Its letters are all
+  as wide, its blanks stay, and it is read from the left in all languages.
 - **Put names of files into a text as a template:** ``ui.text`**${item.name}** is empty` ``. So a `*` in a name stays a `*`.
 - **A button's function gets what is filled in and ticked:** `({ fields, picked }) => …`. While it runs, nothing else on the page can
   be pressed. It is the function that the page had when the person saw it, though the page has changed since.
