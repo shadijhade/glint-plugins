@@ -12,6 +12,9 @@ import { unzip } from "./zip.js";
 /** The box of the form that the file goes into. Glint names it too, when it opens the form. */
 const BOX = "The file";
 
+/** The box for what there is to say. A file in it is an example, or a picture: never the plugin. */
+const NOTES = "Anything to say about it?";
+
 /** GitHub takes no larger file. */
 const LARGEST = 25 * 1024 * 1024;
 
@@ -28,10 +31,17 @@ function answerIn(body, label) {
 /** Whether an issue with this text was made with the form. */
 export const isSubmission = (body) => answerIn(body ?? "", BOX) !== undefined;
 
-/** The address of the file in the form. GitHub has the files that are put into its boxes nowhere else. */
+/**
+ * The address of the plugin's file in the form: of the one that came last. Who edits the issue to put a new one into it
+ * gets that where the cursor is, which GitHub has above the first box, and the old one often stays. GitHub has the files
+ * that are put into its boxes nowhere else, and numbers them one after the other.
+ */
 export function fileIn(body) {
-    const answer = answerIn(body ?? "", BOX) ?? "";
-    return /https:\/\/github\.com\/user-attachments\/files\/\d+\/[\w.%+-]+/.exec(answer)?.[0];
+    if (!isSubmission(body)) return undefined;
+    const parts = body.replaceAll("\r\n", "\n").split(/^### /m);
+    const text = parts.filter((part) => part.split("\n", 1)[0].trim() !== NOTES).join("\n");
+    const files = [...text.matchAll(/https:\/\/github\.com\/user-attachments\/files\/(\d+)\/[\w.%+-]+/g)];
+    return files.sort(([, a], [, b]) => Number(b) - Number(a))[0]?.[0];
 }
 
 /**

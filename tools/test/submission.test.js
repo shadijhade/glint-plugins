@@ -37,6 +37,24 @@ test("the form's file is found in the text of its issue", () => {
     assert.ok(!isSubmission("It doesn't work") && !isSubmission(null));
 });
 
+test("a file that was put in later counts, wherever the cursor was", () => {
+    const later = "https://github.com/user-attachments/files/136641093/word-count-1.0.0.zip";
+    const boxes = [
+        `### The file\n\n[a.zip](${ADDRESS})`,
+        "### Anything to say about it?\n\nNo",
+        "### It is yours to send",
+    ];
+    const [file, notes, mine] = boxes;
+    const link = `[a.zip](${later})`;
+    // GitHub has the cursor before all of the text when somebody begins to edit it.
+    assert.equal(fileIn([link, ...boxes].join("\n\n")), later);
+    assert.equal(fileIn([file, link, notes, mine].join("\n\n")), later);
+    assert.equal(fileIn([file.replace("[", `${link}[`), notes, mine].join("\n\n")), later);
+    assert.equal(fileIn([...boxes, link].join("\n\n")), later);
+    // An example that belongs to what there is to say isn't the plugin.
+    assert.equal(fileIn([file, notes, link, mine].join("\n\n")), ADDRESS);
+});
+
 /** The zip that Glint makes of the plugin in `folder`: all of it, in a folder with its name. */
 function zipFor(id, folder, more = {}) {
     const files = [...filesIn(folder).files, ...Object.entries(more).map(([path, text]) => [path, Buffer.from(text)])];
