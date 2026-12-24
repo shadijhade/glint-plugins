@@ -1,10 +1,15 @@
 {
-  "git": 1,
-  "media-desk": 0,
-  "photo-facts": 1,
-  "picture-workshop": 0,
+  "data-peek": 1,
+  "git": 2,
+  "mail-desk": 1,
+  "media-desk": 1,
+  "models": 2,
+  "pdf-desk": 1,
+  "photo-facts": 2,
+  "picture-workshop": 1,
   "programs": 1,
-  "projects": 0,
+  "projects": 1,
   "servers": 0,
-  "twins": 1
+  "theme-studio": 2,
+  "twins": 2
 }
