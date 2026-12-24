@@ -47,7 +47,10 @@ interface Use {
     fit?: string;
 }
 
-/** `drawing` in a room, in the colors of the theme. One that fits by being larger than the room goes over its edges. */
+/**
+ * `drawing` in a room, in the colors of the theme. One that fits by being larger than the room goes over its edges, and
+ * any other ends where its own ground does, as Glint draws it.
+ */
 export function placed(look: Look, drawing: string, { x, y, wide, high }: Room, use: Use): string {
     const { name, color, sign = "", fit } = use;
     const id = `${name}-${color.slice(1)}`.replace(/[^\w-]/g, "");
@@ -67,8 +70,8 @@ function symbolOf(look: Look, drawing: string, id: string, color: string, sign: 
             ? markIn(said, sign)
             : `<${name}${written(said)}${isAlone && "/"}>`;
     });
-    const says = `id="${id}" viewBox="${viewBoxOf(drawing)}" overflow="visible"`;
-    const fits = fit ? ` preserveAspectRatio="${fit}"` : "";
+    const says = `id="${id}" viewBox="${viewBoxOf(drawing)}"`;
+    const fits = fit ? ` preserveAspectRatio="${fit}" overflow="visible"` : "";
     return `<symbol ${says}${fits}><g${written(all)}>${inside.join("")}</g></symbol>`;
 }
 

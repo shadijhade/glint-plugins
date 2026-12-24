@@ -90,14 +90,14 @@ const SIDEBARS: Kind = {
 
 const TABS: Kind = {
     id: "tab-ways",
-    of: ["tabs", "cornerTabs", "marks", "density"],
+    of: ["tabs", "cornerTabs", "tabMarks", "density"],
     ways: {
         "Over the files": { tabs: "top", cornerTabs: "soft" },
         "Paper folders": { tabs: "folder", cornerTabs: "round" },
-        "Pills in color": { marks: "solid", cornerTabs: "full" },
-        "Outlined over the files": { tabs: "top", marks: "outline", cornerTabs: "full" },
-        "Sharp folders": { tabs: "folder", marks: "line", cornerTabs: "square" },
-        "Outlined in the sidebar": { marks: "outline", cornerTabs: "square", density: "roomy" },
+        "Pills in color": { tabMarks: "solid", cornerTabs: "full" },
+        "Outlined over the files": { tabs: "top", tabMarks: "outline", cornerTabs: "full" },
+        "Sharp folders": { tabs: "folder", tabMarks: "line", cornerTabs: "square" },
+        "Outlined in the sidebar": { tabMarks: "outline", cornerTabs: "square", density: "roomy" },
     },
     picture: near(windowNear, titleCorner),
 };

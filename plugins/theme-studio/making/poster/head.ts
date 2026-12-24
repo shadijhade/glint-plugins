@@ -21,7 +21,7 @@ import {
     shaded,
 } from "./look.ts";
 import { bar, NAME } from "./parts.ts";
-import { stickersOn } from "./stickers.ts";
+import { outOfHead, stickersOn } from "./stickers.ts";
 import { say, wideOf } from "./words.ts";
 
 /** How large the name is, how large the picture, and how high the head, for each size that it can have. */
@@ -39,6 +39,9 @@ const SIZES: Readonly<Record<string, Size>> = {
     poster: { title: 64, picture: 90, high: 134 },
 };
 
+/** How much smaller than in a window a head is that has the picture and the name one under the other. */
+const STACKED = 0.82;
+
 /** The head at the top of a room with these corners, and where it ends. */
 export function headOf(look: Look, room: Room, corners: Corners): { drawn: string; foot: number } {
     const { seen, style } = look;
@@ -51,13 +54,16 @@ export function headOf(look: Look, room: Room, corners: Corners): { drawn: strin
     const art = style.headCover === "scene" ? drawingFor(look, "head") : undefined;
     const ground = isCard || style.headCover === "block" || art ? seen.head : seen.sheet;
     const ink = inkOf(look, ground);
-    const isFree = !isMiddle && !art && !(style.stickers ?? []).some(({ on }: { on: string }) => on === "head");
+    const isStuck = (style.stickers ?? []).some(({ on }: { on: string }) => on === "head" || on === "breakout");
+    const isFree = !isMiddle && !art && !isStuck;
+    const scale = isMiddle && style.headPicture ? STACKED : 1;
     const drawn = [
         behind(look, own, corners, ground, art),
-        stickersOn(look, "head", own, ground),
+        stickersOn(look, "head", own, ground, scale),
         (isMiddle ? namedInMiddle : namedAtStart)(look, own, ink, size),
         style.headChips && isFree ? chipsOf(look, own, ink, size) : "",
         style.headBand && style.headCover !== "block" ? bandOf(look, own) : "",
+        outOfHead(look, own, ground, scale),
     ];
     return { drawn: drawn.join(""), foot: own.y + high + (isCard ? 6 : 2) };
 }

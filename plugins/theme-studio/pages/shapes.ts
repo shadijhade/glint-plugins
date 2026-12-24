@@ -1,4 +1,4 @@
-// The tab "Shapes and text": corners, lines and shadows, and the fonts.
+// The tab "Shapes and text": corners, lines and shadows, the fonts, and the glass.
 
 import { format } from "glint";
 import { say } from "../words.ts";
@@ -6,6 +6,7 @@ import { titleCorner } from "./background/near-title.ts";
 import { windowNear } from "./background/near-window.ts";
 import { near } from "./background/views.ts";
 import { inWords } from "./background/words.ts";
+import { behindGlass, GLASS } from "./glass.ts";
 import type { Side, Studio } from "./studio.ts";
 import { type Kind, shelved } from "./ways.ts";
 
@@ -89,4 +90,5 @@ export const shapes = (studio: Studio): Side =>
     shelved(studio, [
         { kind: SHAPES, label: () => say("Shapes"), sections: ["corners", "surfaces"] },
         { kind: TEXTS, label: () => say("Text"), sections: ["fonts"] },
+        { kind: GLASS, label: () => say("Glass"), below: behindGlass, sections: ["surfaces"] },
     ]);

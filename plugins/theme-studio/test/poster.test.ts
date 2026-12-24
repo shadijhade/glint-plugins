@@ -49,6 +49,16 @@ test("a poster has its size, is the same each time, and leaves the theme as it i
     assert.deepEqual(theme, before);
 });
 
+test("a sticker that wants more room than there is isn't on a poster", () => {
+    const drawings = { moon: "<svg viewBox='0 0 9 9'><circle cx='4' cy='4' r='3' fill='#123456'/></svg>" };
+    const stuck = (room: number) =>
+        withStyle(plain("Tide"), { drawings, stickers: [{ draw: "own:moon", on: "window", room }] });
+    for (const shape of SHAPES) {
+        assert.match(drawn(stuck(0), shape), /#123456/);
+        assert.doesNotMatch(drawn(stuck(4000), shape), /#123456/);
+    }
+});
+
 test("any name is there from its first letter to its last, and fits", () => {
     const names = [
         "Ink",

@@ -10,6 +10,7 @@ import {
     inkOf,
     lined,
     type Look,
+    lookOfTabs,
     n,
     painted,
     path,
@@ -18,6 +19,7 @@ import {
 } from "./look.ts";
 import { bar, GAP, marked, markInk, tabBeside, tabIn, windowRound } from "./parts.ts";
 import { sign } from "./signs.ts";
+import { stickersOn } from "./stickers.ts";
 
 /** The places in the sidebar, each with how long its name is. */
 const PLACES: readonly (readonly [place: Place, long: number])[] = [
@@ -62,15 +64,15 @@ export function sidebarOf(look: Look, room: Room, foot: number): string {
         y += high;
         return left.high < least ? "" : part(look, left, ground);
     });
-    return under + drawn.join("");
+    return under + stickersOn(look, "sidebar", inner, ground) + drawn.join("");
 }
 
 /** The tabs, one under the other, and a line under them. */
 const tabsIn: Part = (look, { x, y, wide }, ground) => {
     const tab = { x: x + 8, y, wide: wide - 16, high: 30 };
     return (
-        marked(look, tab, ground, roundOf(look, "Tabs", 6)) +
-        tabIn(look, tab.x, y + 15, tab.wide, markInk(look, ground)) +
+        marked(lookOfTabs(look), tab, ground, roundOf(look, "Tabs", 6)) +
+        tabIn(look, tab.x, y + 15, tab.wide, markInk(lookOfTabs(look), ground)) +
         tabBeside(look, tab.x, y + 47, ground) +
         path(`M${n(x + 10)} ${n(y + 67)}H${n(x + wide - 10)}`, lined(inkOf(look, ground), 1, 0.14))
     );

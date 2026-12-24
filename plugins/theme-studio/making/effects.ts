@@ -1,8 +1,11 @@
 // Effects that change a whole look at once, as a filter does a photo, each as far as one wants. They start from the
-// colors as they are seen, so that they change a theme that names none too.
+// colors as they are seen, so that they change a theme that names none too. Those of the last group leave the colors as
+// they are: they have something live on the window.
 
+import { ALIVE } from "./effects/alive/index.ts";
 import { type Recipe, filtered } from "./effects/filter.ts";
 import { LIGHT } from "./effects/light.ts";
+import { type Alive, enlivened } from "./effects/living.ts";
 import { MOOD } from "./effects/mood.ts";
 import { PRINT } from "./effects/print.ts";
 import { SCREEN } from "./effects/screen.ts";
@@ -16,7 +19,7 @@ export interface Effect {
     label: string;
     /** What it does, in a few words. */
     detail: string;
-    group: "light" | "mood" | "print" | "screen" | "time";
+    group: "light" | "mood" | "print" | "screen" | "time" | "life";
     /** `theme` with so much of the effect on it, from 0 to 100. `seen` is what the theme looks like. */
     make(theme: Theme, strength: number, seen: { light: Seen; dark: Seen }): Theme;
 }
@@ -28,6 +31,7 @@ export const GROUPS: readonly { id: Effect["group"]; label: string }[] = [
     { id: "print", label: "Printed and drawn" },
     { id: "screen", label: "Screens" },
     { id: "time", label: "Seasons and years" },
+    { id: "life", label: "Alive" },
 ];
 
 const of = (group: Effect["group"], recipes: readonly Recipe[]): Effect[] =>
@@ -39,6 +43,14 @@ const of = (group: Effect["group"], recipes: readonly Recipe[]): Effect[] =>
         make: (theme, strength, seen) => filtered(theme, recipe, strength, seen),
     }));
 
+const living = (alive: Alive): Effect => ({
+    id: alive.id,
+    label: alive.label,
+    detail: alive.detail,
+    group: "life",
+    make: (theme, strength) => enlivened(theme, alive, strength),
+});
+
 /** All effects, group by group. */
 export const EFFECTS: readonly Effect[] = [
     ...of("light", LIGHT),
@@ -46,6 +58,7 @@ export const EFFECTS: readonly Effect[] = [
     ...of("print", PRINT),
     ...of("screen", SCREEN),
     ...of("time", TIME),
+    ...ALIVE.map(living),
 ];
 
 /**

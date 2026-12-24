@@ -66,9 +66,9 @@ export function place(
 
 /** The mark of the theme at the start of the window: its own drawing, or a folder. */
 export function emblem(look: Look, x: number, y: number, size: number): string {
-    const { emblem: said, drawings = {} } = look.style;
+    const { emblem: said } = look.style;
     const [, name = ""] = /^own:([\w-]+)$/.exec(said) ?? [];
-    const drawing: string | undefined = /^\s*<svg/.test(said) ? said : drawings[name];
+    const drawing: string | undefined = /^\s*<svg/.test(said) ? said : drawingFor(look, name);
     if (!drawing) return folder(look, x, y, size);
     return placed(
         look,

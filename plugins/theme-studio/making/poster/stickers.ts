@@ -1,7 +1,7 @@
 // What a theme has stuck on its window, as far as a poster can have it: the theme's own drawings, and words.
 
 import { middle } from "../color.ts";
-import { placed, sizeOf } from "./drawings.ts";
+import { drawingFor, placed, sizeOf } from "./drawings.ts";
 import { clipped, cornered, inkOf, type Look, n, type Room } from "./look.ts";
 import { say, wideOf } from "./words.ts";
 
@@ -19,20 +19,45 @@ interface Sticker {
     flip?: boolean;
     color?: string;
     strength?: number;
+    /** How wide its layer has to be for it to be there. */
+    room?: number;
 }
 
-/** All that is stuck on one `layer` of the window, which is in this room and has this ground. */
-export function stickersOn(look: Look, layer: string, room: Room, ground: string): string {
+/**
+ * All that is stuck on one `layer` of the window, which is in this room and has this ground. `scale` is how large the
+ * layer is beside the real one.
+ */
+export function stickersOn(look: Look, layer: string, room: Room, ground: string, scale = 1): string {
+    // What goes out of a header is on that as well.
+    return stuckOn(look, layer === "head" ? ["head", "breakout"] : [layer], room, room, { ground, scale });
+}
+
+/** What goes out over the top of the header, which is `room`: the part of it that is over that. */
+export function outOfHead(look: Look, room: Room, ground: string, scale: number): string {
+    return stuckOn(look, ["breakout"], room, { ...room, y: 0, high: room.y }, { ground, scale });
+}
+
+/** What the stickers of a layer are on: its color, and how large it is beside the real one. */
+interface Under {
+    ground: string;
+    scale: number;
+}
+
+/** The stickers on `layers`, each in its place in `room`, and as much of them as there is within `seen`. */
+function stuckOn(look: Look, layers: readonly string[], room: Room, seen: Room, under: Under): string {
     const all: Sticker[] = look.style.stickers ?? [];
-    const drawn = all.filter(({ on = "files" }) => on === layer).map((one) => stuck(look, one, room, ground));
-    return drawn.some(Boolean) ? clipped(look, `on-${layer}`, cornered(room, [0, 0, 0, 0]), drawn.join("")) : "";
+    const drawn = all.filter(({ on = "files" }) => layers.includes(on)).map((one) => stuck(look, one, room, under));
+    if (!drawn.some(Boolean)) return "";
+    const id = room === seen ? layers[0] : `over-${layers[0]}`;
+    return clipped(look, `on-${id}`, cornered(seen, [0, 0, 0, 0]), drawn.join(""));
 }
 
-function stuck(look: Look, one: Sticker, room: Room, ground: string): string {
-    const { draw = "", at = "bottom-end", x = 24, y = 24, size = 120, strength = 100, turn = 0 } = one;
+function stuck(look: Look, one: Sticker, room: Room, { ground, scale }: Under): string {
+    const { draw = "", at = "bottom-end", strength = 100, turn = 0 } = one;
+    const [x, y, size] = [one.x ?? 24, one.y ?? 24, one.size ?? 120].map((much) => much * scale);
     const [, kind, name = ""] = /^(own|words):(.*)$/s.exec(draw) ?? [];
-    const drawing: string | undefined = kind === "own" ? look.style.drawings?.[name] : undefined;
-    if (!drawing && kind !== "words") return "";
+    const drawing = kind === "own" ? drawingFor(look, name) : undefined;
+    if ((!drawing && kind !== "words") || room.wide < (one.room ?? 0)) return "";
     const font = look.theme.headFont;
     const [across, down] = drawing ? sizeOf(drawing) : [wideOf(name, font) * 0.8, 1];
     const wide = (size * across) / down;

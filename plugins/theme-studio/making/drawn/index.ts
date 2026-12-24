@@ -9,6 +9,7 @@ import { glass } from "./glass.ts";
 import { halftone } from "./halftone.ts";
 import { hills } from "./hills.ts";
 import { leaves } from "./leaves.ts";
+import { lights } from "./lights.ts";
 import type { Maker, Slider } from "./maker.ts";
 import { metro } from "./metro.ts";
 import { mountains } from "./mountains.ts";
@@ -29,8 +30,9 @@ import { weave } from "./weave.ts";
 export { dressed } from "./dressed.ts";
 export type { Maker, Slider, Use } from "./maker.ts";
 
-/** All that can be drawn: first landscapes and the sky, then a city and what is made by hand, then plain shapes. */
+/** All that can be drawn: first light, landscapes and the sky, then a city and what is made by hand, then plain shapes. */
 export const MAKERS: readonly Maker[] = [
+    lights,
     mountains,
     hills,
     dunes,

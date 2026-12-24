@@ -33,6 +33,7 @@ const ICONS: Readonly<Record<Effect["group"], string>> = {
     print: "newspaper",
     screen: "monitor",
     time: "calendar",
+    life: "bird",
 };
 
 export function effects({ work }: Studio): Side {

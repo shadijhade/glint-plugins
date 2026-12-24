@@ -33,7 +33,7 @@ function shown(theme: Theme, side: "light" | "dark") {
 }
 
 test("each maker has words of its own, and sliders that begin between their ends", () => {
-    assert.ok(MAKERS.length >= 16 && MAKERS.length <= 22);
+    assert.ok(MAKERS.length >= 16 && MAKERS.length <= 24);
     for (const words of [
         MAKERS.map(({ id }) => id),
         MAKERS.map(({ label }) => label),

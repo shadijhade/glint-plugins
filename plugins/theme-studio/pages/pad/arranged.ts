@@ -70,12 +70,14 @@ export function signsByChance(seed: number): Signs {
     return { large: Object.entries(large).map(([name, wide]) => [`art:${name}`, wide]), small };
 }
 
-/** The ways to put them on, and what each puts them on: the sheet behind the files, or the head over them. */
+/** The ways to put them on, and what each puts them on: the sheet behind the files, the head over them, the sidebar. */
 export const WAYS = [
     { id: "foot", label: "Along the bottom", on: "files", put: alongTheFoot },
     { id: "corner", label: "In a corner", on: "files", put: inACorner },
     { id: "scattered", label: "Scattered", on: "files", put: scattered },
     { id: "name", label: "Beside the name", on: "head", put: besideTheName },
+    { id: "out", label: "Out of the header", on: "breakout", put: outOfTheHead },
+    { id: "sidebar", label: "In the sidebar", on: "sidebar", put: inTheSidebar },
 ] as const;
 
 export type Way = (typeof WAYS)[number];
@@ -85,7 +87,7 @@ export function arranged(theme: Theme, way: Way, signs: Signs, seed: number): Th
     const made = way.put(dice(seed), signs).map((sticker) => ({ ...sticker, on: way.on }));
     const { head } = styleOf(theme);
     // A small head has no room for a sticker.
-    const isInTheWay = way.on === "head" && (head === "small" || head === "hidden");
+    const isInTheWay = ["head", "breakout"].includes(way.on) && ["small", "hidden"].includes(head);
     return withStyle(theme, {
         head: isInTheWay ? undefined : head,
         stickers: [...othersThan(theme, way), ...made].slice(0, MOST_STICKERS),
@@ -180,4 +182,17 @@ function besideTheName(chance: Dice, signs: Signs): Sticker[] {
     // From the middle it goes to the right only, and by the middle of each.
     const { x: last, size } = all[all.length - 1];
     return all.map((sticker) => ({ ...sticker, x: Math.round(sticker.x + sticker.size / 2 - (last + size) / 2) }));
+}
+
+/** A large one that stands in the head and goes out over its top, left of the window's buttons, and one at its feet. */
+function outOfTheHead(chance: Dice, signs: Signs): Sticker[] {
+    const sizes = [chance.between(104, 122), chance.between(40, 54)];
+    return row({ at: "bottom-end", x: 164 }, sizes, inTurn(chance, signs.large), signs, chance);
+}
+
+/** One that stands at the foot of the sidebar, in its middle. */
+function inTheSidebar(chance: Dice, signs: Signs): Sticker[] {
+    const [[draw, wide]] = chance.mixed(signs.large);
+    const size = whole(Math.min(chance.between(120, 150), 200 / wide), signs);
+    return [{ draw, at: "bottom", x: 0, y: 0, size, flip: chance.does(0.5), strength: 90 }];
 }

@@ -16,6 +16,7 @@ import {
     inkOf,
     lined,
     type Look,
+    lookOfTabs,
     n,
     painted,
     path,
@@ -150,7 +151,8 @@ const sheetRound = (look: Look): number => roundOf(look, "Sheet", 10, 20);
 /** What the files are on. */
 function sheetOf(look: Look, room: Room, corners: Corners, isClear: boolean): string {
     const { seen, style } = look;
-    const paint = painted(look, seen.sheet, isClear ? 0.93 : 1);
+    // A hard shadow is a dark sheet of its own right behind this one, and none of that is to be seen through it.
+    const paint = painted(look, seen.sheet, isClear && style.depth !== "hard" ? 0.93 : 1);
     if (style.sheet === "open") return "";
     if (style.sheet !== "joined") return card(look, room, sheetRound(look), paint);
     // Its end is the window's, or the sidebar's where that is there.
@@ -164,8 +166,9 @@ function tabsOf(look: Look, { x, y, high }: Room): string {
     const wide = 172;
     if (style.tabs !== "folder") {
         const middle = y + high / 2 - 2;
-        const mark = marked(look, { x: x + 8, y, wide, high: high - 4 }, seen.window, roundOf(look, "Tabs", 8, 14));
-        const open = tabIn(look, x + 8, middle, wide, markInk(look, seen.window));
+        const own = lookOfTabs(look);
+        const mark = marked(own, { x: x + 8, y, wide, high: high - 4 }, seen.window, roundOf(look, "Tabs", 8, 14));
+        const open = tabIn(look, x + 8, middle, wide, markInk(own, seen.window));
         return mark + open + tabBeside(look, x + wide + 16, middle, seen.window);
     }
     const from = x + sheetRound(look) + 6;

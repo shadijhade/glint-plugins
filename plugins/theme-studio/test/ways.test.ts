@@ -8,7 +8,7 @@ import { begun } from "./begun.ts";
 
 /** The tabs with ways, and what each list of them is called there. */
 const PAGES = {
-    shapes: { Shapes: "shape-ways", Text: "text-ways" },
+    shapes: { Shapes: "shape-ways", Text: "text-ways", Glass: "glass-ways" },
     files: { "Rows and tiles": "file-ways", Icons: "icon-ways" },
     bars: { Header: "header-ways", Toolbar: "toolbar-ways", Layout: "layout-ways" },
 };
@@ -63,4 +63,17 @@ test("a part that is pointed at has six ways above its options", async () => {
     await page.list("sidebar-ways").tick(1);
     assert.equal(styleOf(glint.look.theme).sidebar, "end");
     assert.deepEqual(page.blocks.find(({ rows }) => rows)?.rows, options);
+});
+
+test("where there is nothing behind the glass yet, a light is offered for there", async () => {
+    const { glint, page } = await begun({}, "shapes");
+    await page.tab("Glass");
+    const offer = "Put soft lights behind it";
+    const isOffered = () => page.buttons.includes(offer);
+    assert.ok(!isOffered(), "there is no glass");
+    const at = page.list("glass-ways").tiles.findIndex(({ title }) => title !== "No glass");
+    await page.list("glass-ways").tick(at);
+    await page.press(offer);
+    assert.equal(styleOf(glint.look.theme).scene, "own");
+    assert.ok(!isOffered(), "there is a light");
 });

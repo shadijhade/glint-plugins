@@ -128,6 +128,8 @@ export function ways({ work, given }: Studio, { id, of, ways, picture, detail }:
 export interface Shelf {
     readonly kind: Kind;
     label(): string;
+    /** What stands between the two, if there is something to say. */
+    below?(studio: Studio): Content;
     readonly sections: readonly Parameters<typeof looks.section>[0][];
 }
 
@@ -150,6 +152,7 @@ export function shelved(studio: Studio, shelves: readonly Shelf[]): Side {
                 go,
             ),
             open.six.blocks(),
+            open.below?.(studio),
             open.sections.map((section) => looks.section(section)),
         ],
     };

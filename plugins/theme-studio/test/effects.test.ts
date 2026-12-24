@@ -1,12 +1,15 @@
-// The effects: each changes a whole look evenly, leaves it readable, and leaves what the theme draws itself.
+// The effects: each changes a whole look evenly, leaves it readable, and leaves what the theme draws itself. Those that
+// have something live on the window are tested in living.test.ts.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { colorsOf, contrast, distance, fillOf, isColor, isDark, middle } from "../making/color.ts";
-import { applied, type Effect, EFFECTS, GROUPS } from "../making/effects.ts";
+import { applied, type Effect, EFFECTS as ALL, GROUPS } from "../making/effects.ts";
 import { OPTIONS } from "../making/options.ts";
 import { FILLS, paletteOf, PLAIN, plain, sideOf, SIGNS, styleOf, type Theme, withStyle } from "../making/theme.ts";
 import { seenOf } from "./seen.ts";
+
+const EFFECTS = ALL.filter(({ group }) => group !== "life");
 
 const seen = (theme: Theme) => ({ light: seenOf(theme, false), dark: seenOf(theme, true) });
 const made = (effect: Effect, theme: Theme, strength: number) => effect.make(theme, strength, seen(theme));
@@ -68,10 +71,10 @@ const worst = (text: string, ground: string): number =>
 test("each effect has a name of its own and a group", () => {
     assert.ok(EFFECTS.length >= 24 && EFFECTS.length <= 30, `${EFFECTS.length} effects`);
     for (const key of ["id", "label", "detail"] as const) {
-        assert.equal(new Set(EFFECTS.map((effect) => effect[key])).size, EFFECTS.length, key);
+        assert.equal(new Set(ALL.map((effect) => effect[key])).size, ALL.length, key);
     }
     assert.deepEqual(
-        [...new Set(EFFECTS.map(({ group }) => group))],
+        [...new Set(ALL.map(({ group }) => group))],
         GROUPS.map(({ id }) => id),
     );
 });

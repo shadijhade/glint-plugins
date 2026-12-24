@@ -132,6 +132,10 @@ export function shaded(look: Look, stops: readonly Stop[], at = 180): string {
 const stopOf = ([at, color, much]: Stop): string =>
     `<stop offset="${n(at)}" stop-color="${color}"${clear("stop", much)}/>`;
 
+/** The look that the open tab is drawn in, which can have another mark than the rest. */
+export const lookOfTabs = (look: Look): Look =>
+    look.style.tabMarks ? { ...look, style: { ...look.style, marks: look.style.tabMarks } } : look;
+
 /** The color of what is written on `ground`. */
 export const inkOf = ({ seen }: Look, ground: string): string => readable(seen[inkOn(seen, ground)], colorsOf(ground));
 

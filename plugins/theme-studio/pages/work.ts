@@ -83,6 +83,8 @@ export class Work {
     readonly #shelf: Shelf;
     /** Tells the person something in a corner of the window. */
     readonly #tells: (text: string) => void;
+    /** What changes the look now. What comes meanwhile waits for it: the person and an agent can both do so. */
+    #last: Promise<unknown> = Promise.resolve();
 
     private constructor(
         theme: Theme,
@@ -143,8 +145,12 @@ export class Work {
     }
 
     /** Has the window look as `make` makes it of the look that there is. `label` says in the history what was done. */
-    async change(label: string, make: (theme: Theme) => Theme, { isDark, joins }: How = {}): Promise<void> {
-        if (!joins || joins !== hereIn(this.history).joins) await this.catchUp();
+    change(label: string, make: (theme: Theme) => Theme, how: How = {}): Promise<void> {
+        return this.#next(() => this.#change(label, make, how));
+    }
+
+    async #change(label: string, make: (theme: Theme) => Theme, { isDark, joins }: How): Promise<void> {
+        if (!joins || joins !== hereIn(this.history).joins) await this.#catchUp();
         const theme = make(this.theme);
         if (Object.keys(styleOf(theme).drawings ?? {}).length > MOST_DRAWINGS) {
             // Glint would leave out the last ones by their names. It is no error: that would come again with each press.
@@ -163,25 +169,35 @@ export class Work {
     }
 
     /** Shows the light or the dark side. */
-    async turn(isDark: boolean): Promise<void> {
-        await this.catchUp();
-        await this.#wear(this.theme, isDark);
-        this.history = withHere(this.history, { isDark });
-        this.turns += 1;
+    turn(isDark: boolean): Promise<void> {
+        return this.#next(async () => {
+            await this.#catchUp();
+            await this.#wear(this.theme, isDark);
+            this.history = withHere(this.history, { isDark });
+            this.turns += 1;
+        });
     }
 
-    async goBack(): Promise<void> {
-        await this.catchUp();
-        await this.goTo(before(this.history)?.id);
+    goBack(): Promise<void> {
+        return this.#next(async () => {
+            await this.#catchUp();
+            await this.#goTo(before(this.history)?.id);
+        });
     }
 
-    async goOn(): Promise<void> {
-        await this.catchUp();
-        await this.goTo(after(this.history)?.id);
+    goOn(): Promise<void> {
+        return this.#next(async () => {
+            await this.#catchUp();
+            await this.#goTo(after(this.history)?.id);
+        });
     }
 
     /** Brings back the look of the moment with this `id`. */
-    async goTo(id: number | undefined): Promise<void> {
+    goTo(id: number | undefined): Promise<void> {
+        return this.#next(() => this.#goTo(id));
+    }
+
+    async #goTo(id: number | undefined): Promise<void> {
         if (id === undefined) return;
         this.history = wentTo(this.history, id);
         const { theme, isDark } = hereIn(this.history);
@@ -195,7 +211,18 @@ export class Work {
     }
 
     /** Takes in what has changed without {@link change}: with Glint's own options, or anywhere else in Glint. */
-    async catchUp(): Promise<void> {
+    catchUp(): Promise<void> {
+        return this.#next(() => this.#catchUp());
+    }
+
+    /** Has `does` wait for what goes on with the look. */
+    #next(does: () => Promise<void>): Promise<void> {
+        const run = this.#last.then(does, does);
+        this.#last = run.catch(() => {});
+        return run;
+    }
+
+    async #catchUp(): Promise<void> {
         const { theme, isDark } = await looks.now();
         const parts = isSame(theme, this.#told) ? [] : differs(forBoth(this.#told), forBoth(theme));
         // Whoever stops it here finds all as it was.

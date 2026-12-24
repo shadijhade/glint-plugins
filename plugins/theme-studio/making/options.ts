@@ -23,6 +23,8 @@ const flag = (part: Part, usual: boolean): Option => ({ part, usual });
 const CORNERS = "square slight soft round full";
 
 export const OPTIONS: Readonly<Record<string, Option>> = {
+    accentFrom: choice("colors", "own windows"),
+
     glowFrom: choice("background", "place accent own"),
     glowShape: choice("background", "corner lamp horizon corners whole"),
     glowStrength: level("background", 50),
@@ -61,6 +63,9 @@ export const OPTIONS: Readonly<Record<string, Option>> = {
     cornerBar: choice("shapes", CORNERS, ""),
     lines: choice("shapes", "none soft clear bold", "soft"),
     depth: choice("shapes", "none soft deep hard", "soft"),
+    glass: choice("shapes", "none floats panels all"),
+    glassKind: choice("shapes", "clear soft thick acrylic", "soft"),
+    glassTint: level("shapes", 30),
     sheet: choice("shapes", "joined card islands open"),
     motion: choice("shapes", "quick usual slow springy", "usual"),
     buttons: choice("shapes", "windows dots"),
@@ -83,6 +88,7 @@ export const OPTIONS: Readonly<Record<string, Option>> = {
     headChips: flag("bars", true),
     headBand: flag("bars", true),
     tabs: choice("bars", "sidebar top folder"),
+    tabMarks: choice("bars", "fill solid outline line", ""),
     sidebar: choice("bars", "start end"),
     bar: choice("bars", "top bottom", "bottom"),
     barAlign: choice("bars", "start center end", "center"),

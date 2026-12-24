@@ -2,6 +2,7 @@
 
 import { type Content, looks, type Page, type Stay, store, ui } from "glint";
 import { say } from "../words.ts";
+import { sessionOf } from "./agent/session.ts";
 import { background } from "./background.ts";
 import { bars } from "./bars.ts";
 import { colors } from "./colors.ts";
@@ -47,6 +48,8 @@ export interface Studio {
     over(title: string, side: Side): Promise<void>;
     /** Goes back to what was shown before that. */
     back(): Promise<void>;
+    /** Has what is shown get ready anew, after an agent has changed the look. */
+    renew(): Promise<void>;
 }
 
 /** What takes the place of a tab, with its title. */
@@ -119,6 +122,7 @@ export async function studio(
             overs.pop();
             await opened();
         },
+        renew: opened,
     };
 
     function shown(): Side {
@@ -177,6 +181,10 @@ export async function studio(
         !over && tab !== "finish" && ui.button(say("Save…"), () => about.go("finish"), { icon: "save" }),
     ];
 
+    // Agents that the person has connected find the look, whichever tab is open. What fails is said on their page.
+    sessionOf(about)
+        .offer()
+        .catch(() => {});
     const cover = await covers?.(about);
     if (cover) overs.push(cover);
     await opened();

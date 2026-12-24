@@ -2,6 +2,7 @@
 
 import { files } from "glint";
 import { say } from "../words.ts";
+import { agent } from "./agent.ts";
 import { arms } from "./arms.ts";
 import { hour } from "./hour.ts";
 import { ofPaste } from "./of-paste.ts";
@@ -25,6 +26,7 @@ const page = (icon: string, label: () => string, side: (studio: Studio) => Side 
 });
 
 export const BEGINNINGS: readonly Beginning[] = [
+    page("bot", () => say("Your agent"), agent),
     {
         icon: "image",
         label: () => say("A picture…"),
