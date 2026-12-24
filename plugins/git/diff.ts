@@ -85,14 +85,21 @@ export function sinceCommit(commit: string, then: string, path: string): Compari
     return { path, asks: ["diff", kept, "--", path], before: { kept }, after: { file: path } };
 }
 
+/** What Git says is different, line by line and up to about so many bytes. It begins with the names of the files. */
+export function readDifferences(
+    { root }: Repository,
+    [command, ...rest]: readonly string[],
+    most = MOST_BYTES,
+): Promise<string[]> {
+    const plain = ["--no-color", "--no-ext-diff", "--submodule=short"];
+    // The code is 1 when a file is compared with nothing.
+    return linesOf(root, [command, ...plain, ...rest], { codes: [0, 1], most });
+}
+
 /** Shows what is different, for a page. */
 export async function showDifferences(repository: Repository, comparison: Comparison): Promise<Content> {
     const { path, asks, before, after } = comparison;
-    const [command, ...rest] = asks;
-    // The code is 1 when a file is compared with nothing.
-    const how = { codes: [0, 1], most: MOST_BYTES };
-    const plain = ["--no-color", "--no-ext-diff", "--submodule=short"];
-    const lines = await linesOf(repository.root, [command, ...plain, ...rest], how);
+    const lines = await readDifferences(repository, asks);
     const pictures = PICTURE.test(path) && (await picturesOf(repository, comparison));
     const start = lines.findIndex((line) => line.startsWith("@@"));
     if (start >= 0) {

@@ -118,6 +118,8 @@ export const ptBR = {
     "Commit {n} files": { one: "Fazer commit de {n} arquivo", other: "Fazer commit de {n} arquivos" },
     "Commit to “{branch}”": "Fazer commit em “{branch}”",
     Commit: "Commit",
+    "Ask {agent} what to write": "Perguntar a {agent} o que escrever",
+    "Back to what was there": "Voltar ao que estava escrito",
     "Go on with the {work}": "Continuar o {work}",
     "Commit and push": "Fazer commit e push",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -139,6 +141,8 @@ export const ptBR = {
     },
     "A server has it already, and others may have built on it":
         "Ele já está em um servidor, e outros podem ter continuado a partir dele",
+    "{agent} reads what goes into the commit": "{agent} está lendo o que vai no commit",
+    "{agent} has suggested nothing": "{agent} não sugeriu nada",
     "Write in a line what the commit does": "Escreva em uma linha o que o commit faz",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "O repositório mudou nesse meio-tempo, então ainda não há commit. Dê mais uma olhada",

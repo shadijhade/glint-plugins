@@ -118,6 +118,8 @@ export const tr = {
     "Commit {n} files": { one: "{n} dosyayı commit et", other: "{n} dosyayı commit et" },
     "Commit to “{branch}”": "“{branch}” dalında commit oluştur",
     Commit: "Commit",
+    "Ask {agent} what to write": "Ne yazılacağını {agent} uygulamasına sor",
+    "Back to what was there": "Önceki metne dön",
     "Go on with the {work}": "{work} işlemine devam et",
     "Commit and push": "Commit ve push et",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -140,6 +142,8 @@ export const tr = {
     },
     "A server has it already, and others may have built on it":
         "Zaten bir sunucuda ve başkaları bunun üzerine çalışmış olabilir",
+    "{agent} reads what goes into the commit": "{agent}, commit'e girecekleri okuyor",
+    "{agent} has suggested nothing": "{agent} bir şey önermedi",
     "Write in a line what the commit does": "Commit'in ne yaptığını tek satırda yazın",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "Depo bu arada değişti, bu yüzden henüz commit yok. Bir kez daha bakın",

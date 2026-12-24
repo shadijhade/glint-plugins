@@ -119,6 +119,8 @@ export const es = {
     "Commit {n} files": { one: "Hacer commit de {n} archivo", other: "Hacer commit de {n} archivos" },
     "Commit to “{branch}”": "Hacer commit en “{branch}”",
     Commit: "Commit",
+    "Ask {agent} what to write": "Preguntar a {agent} qué escribir",
+    "Back to what was there": "Volver a lo que había",
     "Go on with the {work}": "Seguir con el {work}",
     "Commit and push": "Hacer commit y push",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -139,6 +141,8 @@ export const es = {
     },
     "A server has it already, and others may have built on it":
         "Ya está en un servidor, y otros pueden haber seguido a partir de él",
+    "{agent} reads what goes into the commit": "{agent} está leyendo lo que va en el commit",
+    "{agent} has suggested nothing": "{agent} no ha propuesto nada",
     "Write in a line what the commit does": "Escribe en una línea qué hace el commit",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "El repositorio ha cambiado entretanto, así que aún no hay commit. Vuelve a mirarlo",

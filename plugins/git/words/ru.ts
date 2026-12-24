@@ -148,6 +148,8 @@ export const ru = {
     },
     "Commit to “{branch}”": "Создать коммит в «{branch}»",
     Commit: "Коммит",
+    "Ask {agent} what to write": "Спросить {agent}, что написать",
+    "Back to what was there": "Вернуть прежний текст",
     "Go on with the {work}": "Продолжить {work}",
     "Commit and push": "Создать коммит и отправить",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -172,6 +174,8 @@ export const ru = {
     },
     "A server has it already, and others may have built on it":
         "Он уже на сервере, и другие могли продолжить работу на его основе",
+    "{agent} reads what goes into the commit": "{agent} читает, что войдёт в коммит",
+    "{agent} has suggested nothing": "{agent} ничего не предлагает",
     "Write in a line what the commit does": "Напишите одной строкой, что делает коммит",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "Репозиторий тем временем изменился, поэтому коммита ещё нет. Посмотрите ещё раз",

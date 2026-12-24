@@ -143,6 +143,8 @@ export const pl = {
     },
     "Commit to “{branch}”": "Zatwierdź zmiany w „{branch}”",
     Commit: "Commit",
+    "Ask {agent} what to write": "Zapytaj {agent}, co napisać",
+    "Back to what was there": "Przywróć to, co tu było",
     "Go on with the {work}": "Kontynuuj {work}",
     "Commit and push": "Zatwierdź i wypchnij",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -166,6 +168,8 @@ export const pl = {
         other: "Gdzie indziej jest jeszcze {n} zmian",
     },
     "A server has it already, and others may have built on it": "Jest już na serwerze i inni mogli już na nim budować",
+    "{agent} reads what goes into the commit": "{agent} czyta, co trafi do commitu",
+    "{agent} has suggested nothing": "{agent} nie ma żadnej propozycji",
     "Write in a line what the commit does": "Napisz w jednym wierszu, co robi commit",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "Repozytorium zmieniło się w międzyczasie, więc commitu jeszcze nie ma. Przejrzyj je ponownie",

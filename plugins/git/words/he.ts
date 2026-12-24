@@ -121,6 +121,8 @@ export const he = {
     "Commit {n} files": { one: "קומיט לקובץ אחד", two: "קומיט ל-{n} קבצים", other: "קומיט ל-{n} קבצים" },
     "Commit to “{branch}”": 'קומיט ל-"{branch}"',
     Commit: "קומיט",
+    "Ask {agent} what to write": "שאל את {agent} מה לכתוב",
+    "Back to what was there": "חזור למה שהיה כתוב",
     "Go on with the {work}": "המשך ב-{work}",
     "Commit and push": "קומיט ופוש",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -142,6 +144,8 @@ export const he = {
         other: "יש בו עוד {n} שינויים במקומות אחרים",
     },
     "A server has it already, and others may have built on it": "הוא כבר בשרת, וייתכן שאחרים המשיכו ממנו",
+    "{agent} reads what goes into the commit": "{agent} קורא מה נכנס לקומיט",
+    "{agent} has suggested nothing": "{agent} לא הציע דבר",
     "Write in a line what the commit does": "כתוב בשורה אחת מה הקומיט עושה",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "המאגר השתנה בינתיים, ולכן עדיין אין קומיט. בדוק אותו שוב",

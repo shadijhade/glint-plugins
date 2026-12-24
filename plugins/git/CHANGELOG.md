@@ -1,3 +1,7 @@
+## 1.3.0
+
+- Your own agent, such as Claude Code, can suggest what to write about a commit
+
 ## 1.2.0
 
 - “Who wrote this” shows the lines as code: they keep their indentation, and all letters are as wide

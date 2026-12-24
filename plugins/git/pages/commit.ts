@@ -1,12 +1,13 @@
 // The page on which a commit is made: what goes into it, and what is written about it.
 
-import { ui, type Call, type Content, type Filled, type Page } from "glint";
+import { agents, ui, type Agent, type Call, type Content, type Filled, type Page } from "glint";
 import { push, remotesOf } from "../branches.ts";
 import { ask } from "../git.ts";
 import { showOutcome, type Outcome } from "../outcome.ts";
 import { chosenFiles, nameOf, written, type Repository } from "../repository.ts";
 import { commitTicked, goOn, withMarks } from "../staging.ts";
 import { statusOf, type Change, type Status } from "../status.ts";
+import { suggest, type Message } from "../suggest.ts";
 import { sayWork, workIn, type Work } from "../under-way.ts";
 import { say } from "../words.ts";
 import { startChoice, type Choice } from "./choice.ts";
@@ -22,12 +23,6 @@ interface State {
     isOnServer: boolean;
 }
 
-/** What is written about a commit: a line, and what else there is to say. */
-interface Message {
-    title: string;
-    more: string;
-}
-
 /** A commit that is being made. */
 interface Draft {
     repository: Repository;
@@ -40,6 +35,10 @@ interface Draft {
     message: Message;
     /** What the person had written before the message of the last commit took its place. */
     typed: Message;
+    /** The agents that can suggest one, what one of them has suggested last, and what it took the place of. */
+    agents: Agent[];
+    suggested?: Message;
+    replaced?: Message;
     /** Whether it takes the place of the last commit. */
     isAmended: boolean;
     outcomes: Outcome[];
@@ -48,15 +47,17 @@ interface Draft {
 /** Shows what has changed at what the person chose, and commits what they tick of it. */
 export async function commit(page: Call): Promise<void> {
     const { repository, paths } = await chosenFiles(page.items);
+    const [state, found] = await Promise.all([read(repository), agents.found()]);
     const message = { title: "", more: "" };
     const draft: Draft = {
         repository,
         paths,
         isWhole: false,
-        state: await read(repository),
+        state,
         choice: startChoice(repository),
         message,
         typed: message,
+        agents: found,
         isAmended: false,
         outcomes: [],
     };
@@ -79,7 +80,19 @@ function view(page: Call, draft: Draft): Page {
         status.branch ? say("Commit to “{branch}”", { branch: status.branch }) : say("Commit"),
         outcomes.map(showOutcome),
         notesOn(draft),
-        !isBound && form(draft),
+        !isBound && [
+            fields(draft),
+            // The first is the one that was asked last. The others stand beside it by their names alone.
+            draft.agents.map((agent, at) =>
+                ui.button(
+                    at === 0 ? say("Ask {agent} what to write", { agent: agent.name }) : agent.name,
+                    withTicks(() => askAgent(page, draft, agent)),
+                    { icon: at === 0 ? "sparkles" : undefined, off },
+                ),
+            ),
+            draft.replaced && ui.button(say("Back to what was there"), () => takeBack(draft), { icon: "undo-2" }),
+            switches(draft),
+        ],
         choice.show(),
         work && isBound
             ? ui.button(
@@ -135,37 +148,69 @@ function notesOn({ state: { status, work, isBound }, choice: { listing } }: Draf
     ];
 }
 
-function form(draft: Draft): Content {
-    const { message, isAmended, isWhole, state, choice } = draft;
-    const { elsewhere } = choice.listing;
+function fields(draft: Draft): Content {
+    const { title, more } = draft.message;
     const write = (written: Partial<Message>) => void (draft.message = { ...draft.message, ...written });
     return [
-        ui.input(say("What it does, in a line"), message.title, { id: "title", change: (title) => write({ title }) }),
-        ui.input(say("More about it"), message.more, { id: "more", lines: 3, change: (more) => write({ more }) }),
-        ui.columns(
-            (isWhole || elsewhere > 0) &&
-                ui.switch(say("All of the repository"), isWhole, {
-                    hint: isWhole ? undefined : say("{n} more changes are elsewhere in it", { n: elsewhere }),
-                    change: (isOn) => {
-                        draft.isWhole = isOn;
-                        return listAnew(draft);
-                    },
-                }),
-            state.status.commit !== undefined &&
-                ui.switch(say("Change the last commit"), isAmended, {
-                    off: state.isOnServer,
-                    hint: state.isOnServer
-                        ? say("A server has it already, and others may have built on it")
-                        : undefined,
-                    change: (isOn) => amend(draft, isOn),
-                }),
-        ),
+        ui.input(say("What it does, in a line"), title, { id: "title", change: (title) => write({ title }) }),
+        ui.input(say("More about it"), more, { id: "more", lines: 3, change: (more) => write({ more }) }),
     ];
+}
+
+function switches(draft: Draft): Content {
+    const { isAmended, isWhole, state, choice } = draft;
+    const { elsewhere } = choice.listing;
+    return ui.columns(
+        (isWhole || elsewhere > 0) &&
+            ui.switch(say("All of the repository"), isWhole, {
+                hint: isWhole ? undefined : say("{n} more changes are elsewhere in it", { n: elsewhere }),
+                change: (isOn) => {
+                    draft.isWhole = isOn;
+                    return listAnew(draft);
+                },
+            }),
+        state.status.commit !== undefined &&
+            ui.switch(say("Change the last commit"), isAmended, {
+                off: state.isOnServer,
+                hint: state.isOnServer ? say("A server has it already, and others may have built on it") : undefined,
+                change: (isOn) => amend(draft, isOn),
+            }),
+    );
+}
+
+/** Has an agent write the message. What the person has written stays there until it does. */
+async function askAgent(page: Call, draft: Draft, { id, name }: Agent): Promise<void> {
+    const { repository, state, choice, isAmended, message, suggested } = draft;
+    const isSuggested = message === suggested;
+    await page.progress(say("{agent} reads what goes into the commit", { agent: name }));
+    const said = await suggest(id, {
+        repository,
+        status: state.status,
+        changes: [...choice.ticked],
+        isAmended,
+        message,
+        isSuggested,
+        write(written) {
+            if (!isSuggested && (message.title || message.more)) draft.replaced = message;
+            draft.message = written;
+            draft.suggested = written;
+        },
+    });
+    const isWritten = draft.suggested !== suggested;
+    const note = said || say("{agent} has suggested nothing", { agent: name });
+    draft.outcomes = isWritten ? [] : [{ tone: "info", note }];
+}
+
+/** Brings back what stood there before an agent wrote something else. */
+function takeBack(draft: Draft): void {
+    draft.message = draft.replaced ?? draft.message;
+    draft.replaced = undefined;
 }
 
 /** Fills in the message of the last commit, or what the person had written before. */
 async function amend(draft: Draft, isOn: boolean): Promise<void> {
     draft.isAmended = isOn;
+    draft.replaced = undefined;
     if (!isOn) {
         draft.message = draft.typed;
         return;
@@ -201,7 +246,7 @@ async function make(page: Call, draft: Draft, isPushed: boolean): Promise<void> 
     const outcomes: Outcome[] = [{ tone: "good", note }];
     if (isPushed) {
         // The person can stop the push, and then the page has to know of the commit.
-        Object.assign(draft, { outcomes, isAmended: false, message: { title: "", more: "" } });
+        Object.assign(draft, { outcomes, isAmended: false, message: { title: "", more: "" }, replaced: undefined });
         await listAnew(draft);
         outcomes.push(await push(page, repository, status, remotes));
     }

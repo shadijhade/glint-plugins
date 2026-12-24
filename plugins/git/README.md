@@ -8,7 +8,8 @@ commits there are to push (↑) and to pull (↓).
 Right-click files, or the empty space of a folder, and choose:
 
 - **Commit…** Tick what goes into the commit, and open a file to see what is different in it. What you have staged stays
-  as you staged it, also when that is only a part of a file.
+  as you staged it, also when that is only a part of a file. If you have an agent on your PC, such as Claude Code, it can
+  suggest what to write.
 - **History…** The commits of a file, a folder or the whole repository. A file is followed under the names it had before,
   and can be saved as it was then.
 - **What changed…** What is different in files since the last commit, and what of it is staged.
@@ -24,3 +25,5 @@ Good to know:
 - A pull only takes over what is new. When both sides have gone on, the page says how to join them in a terminal.
 - Conflicts are listed, but you resolve them in an editor. After that, “Commit…” goes on with the merge or rebase.
 - Nothing is ever pushed by force.
+- An agent works only when you ask it, and with your own account there. It sees what you have ticked, how your last
+  commits are described, and nothing else. What is in files such as “.env” is never shown to it.

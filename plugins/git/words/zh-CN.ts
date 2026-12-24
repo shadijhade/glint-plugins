@@ -116,6 +116,8 @@ export const zhCN = {
     "Commit {n} files": "提交 {n} 个文件",
     "Commit to “{branch}”": "提交到“{branch}”",
     Commit: "提交",
+    "Ask {agent} what to write": "让 {agent} 建议写什么",
+    "Back to what was there": "恢复原来的内容",
     "Go on with the {work}": "继续 {work}",
     "Commit and push": "提交并推送",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -129,6 +131,8 @@ export const zhCN = {
     "All of the repository": "整个仓库",
     "{n} more changes are elsewhere in it": "其他位置还有 {n} 处更改",
     "A server has it already, and others may have built on it": "它已在服务器上，其他人可能已基于它继续工作",
+    "{agent} reads what goes into the commit": "{agent} 正在阅读要提交的内容",
+    "{agent} has suggested nothing": "{agent} 没有给出建议",
     "Write in a line what the commit does": "请用一行写明此提交做了什么",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "仓库在此期间发生了变化，因此尚未提交。请再看一遍",

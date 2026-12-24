@@ -119,6 +119,8 @@ export const de = {
     "Commit {n} files": { one: "{n} Datei committen", other: "{n} Dateien committen" },
     "Commit to “{branch}”": "In „{branch}“ committen",
     Commit: "Commit",
+    "Ask {agent} what to write": "{agent} fragen, was hier stehen soll",
+    "Back to what was there": "Zurück zu dem, was da stand",
     "Go on with the {work}": "Mit „{work}“ weitermachen",
     "Commit and push": "Committen und pushen",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -140,6 +142,8 @@ export const de = {
     },
     "A server has it already, and others may have built on it":
         "Er ist schon auf einem Server, und andere haben vielleicht darauf aufgebaut",
+    "{agent} reads what goes into the commit": "{agent} liest, was in den Commit kommt",
+    "{agent} has suggested nothing": "{agent} hat nichts vorgeschlagen",
     "Write in a line what the commit does": "Schreiben Sie in einer Zeile, was der Commit tut",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "Das Repository hat sich inzwischen geändert, deshalb gibt es noch keinen Commit. Sehen Sie es sich noch einmal an",

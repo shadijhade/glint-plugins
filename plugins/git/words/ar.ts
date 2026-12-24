@@ -154,6 +154,8 @@ export const ar = {
     },
     "Commit to “{branch}”": "إيداع في «{branch}»",
     Commit: "إيداع",
+    "Ask {agent} what to write": "سؤال {agent} عمّا يُكتب",
+    "Back to what was there": "العودة إلى ما كان مكتوبًا",
     "Go on with the {work}": "متابعة {work}",
     "Commit and push": "إيداع ودفع",
     "No branch is checked out, so none will have this commit. Make one in “Branches…” first":
@@ -179,6 +181,8 @@ export const ar = {
         other: "يوجد {n} تغيير آخر في أماكن أخرى منه",
     },
     "A server has it already, and others may have built on it": "هو على خادم بالفعل، وربما بنى آخرون عليه",
+    "{agent} reads what goes into the commit": "يقرأ {agent} ما يدخل في الإيداع",
+    "{agent} has suggested nothing": "لم يقترح {agent} شيئًا",
     "Write in a line what the commit does": "اكتب في سطر ما يفعله الإيداع",
     "The repository has changed since, so there is no commit yet. Look at it again":
         "تغيّر المستودع في هذه الأثناء، لذا لم يُنشأ إيداع بعد. راجعه مرة أخرى",
