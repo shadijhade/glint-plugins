@@ -95,7 +95,7 @@ function table(commits: Commit[], open: (commit: Commit) => unknown, hadOtherNam
             { title: say("Commit"), value: titleOf },
             { title: say("By"), value: "who" },
             { title: say("When"), value: "when", kind: "date" },
-            { title: say("ID"), value: ({ hash }) => short(hash) },
+            { title: say("ID"), value: ({ hash }) => short(hash), kind: "code" },
             ...(hadOtherNames
                 ? [{ title: say("Its name then"), value: ({ path = "" }: Commit) => written(path) }]
                 : []),

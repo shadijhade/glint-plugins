@@ -137,7 +137,7 @@ test("a commit shows its message, its files and what it changed in them", async 
         By: "Bea (bea@example.com)",
         When: { date: (START + DAY) * 1000 },
         "Branches and tags": "v1",
-        ID: RENAMED,
+        ID: { code: RENAMED },
     });
     const change = { chip: "renamed", tone: "info" };
     assert.deepEqual(page.rows, [["docs\\it's new.txt (was docs\\größe.txt)", change, 1, 1]]);

@@ -67,6 +67,7 @@ test("the lines of a file stand under the commits that they come from", async ()
         [4, "four"],
     ]);
     const [{ table }] = page.blocks;
+    assert.equal(table.columns[1].kind, "code");
     assert.deepEqual(
         table.groups.map(([row, head]: [number, string]) => [row, head.replace(/ on .+/, "")]),
         [

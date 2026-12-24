@@ -65,9 +65,9 @@ function about(commit: WholeCommit): Content {
         [say("Committed by"), committer === who ? null : committer],
         // It is another date when the commit was made anew somewhere else, as in a rebase.
         [say("Committed"), committed.getTime() === when.getTime() ? null : committed],
-        [say("Joins"), parents.length > 1 ? parents.map(short).join(", ") : null],
+        [say("Joins"), parents.length > 1 ? { code: parents.map(short).join(", ") } : null],
         [say("Branches and tags"), names.join(", ") || null],
-        [say("ID"), hash],
+        [say("ID"), { code: hash }],
     ];
     return [ui.text`**${title}**`, more && ui.code(more), ui.facts(facts)];
 }

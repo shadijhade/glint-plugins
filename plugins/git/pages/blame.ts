@@ -60,7 +60,7 @@ async function showLines(page: Showing, repository: Repository, item: Item, path
             ui.table(
                 [
                     { title: say("Line"), value: "number", kind: "number" },
-                    { title: say("Text"), value: "text" },
+                    { title: say("Text"), value: "text", kind: "code" },
                 ],
                 lines,
                 { group: headOf, open },
