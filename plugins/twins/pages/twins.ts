@@ -112,9 +112,7 @@ function view(state: State, call: Call) {
         removed && shownRemoved(removed),
         shownSearch(search),
         shownResult(search),
-        search.copies.length > 0
-            ? ui.columns(ruleField(state), filterFields(state, call))
-            : filterFields(state, call),
+        search.copies.length > 0 ? ui.columns(ruleField(state), filterFields(state, call)) : filterFields(state, call),
         groups.length > 0 && [
             tableOf(groups, state, call),
             warning(groups, state.choices),

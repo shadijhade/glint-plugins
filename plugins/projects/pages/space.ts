@@ -72,7 +72,7 @@ export function showSpace(page: Showing, known: () => Known, before?: Before): v
                 table(`gone ${gone}`, spares, ticked),
             ],
             isAll && !spares.length && say("There is nothing here that the tools of a project could make again."),
-            before && ui.button(say("Back"), before.back),
+            before && ui.button(say("Back"), before.back, { icon: "arrow-left", keys: "Escape" }),
             spares.length > 0 &&
                 ui.button(freeing(ticked), recycle, { main: true, off: !ticked.length, icon: "recycle" }),
         );

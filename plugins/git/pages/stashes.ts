@@ -119,7 +119,7 @@ async function showStash(page: Showing, repository: Repository, stash: Stash, ba
                 [say("After the commit"), short(base)],
             ]),
             files.show(),
-            ui.button(say("Back"), back),
+            ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
             ui.button(say("Drop"), async () => showStashes(page, repository, await drop(repository, stash), stash), {
                 danger: true,
             }),

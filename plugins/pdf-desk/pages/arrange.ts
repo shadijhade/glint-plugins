@@ -74,7 +74,11 @@ export async function arrange({ items, progress, notify }: Call): Promise<View> 
             return ui.page(
                 say("Page {number} of “{name}”", { number: `${page.number}`, name: page.pdf.item }),
                 ui.picture(pictureOf(large, LARGE)),
-                ui.button(say("Back"), () => void (large = undefined), { main: true }),
+                ui.button(say("Back"), () => void (large = undefined), {
+                    main: true,
+                    icon: "arrow-left",
+                    keys: "Escape",
+                }),
             );
         }
         const off = !ticked.length;

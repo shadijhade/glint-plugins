@@ -39,7 +39,7 @@ export async function showCommit(page: Showing, visit: Visit): Promise<void> {
             say("Commit {name}", { name: short(hash) }),
             about(commit),
             files.show(),
-            ui.button(say("Back"), back),
+            ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
             file && [
                 ui.button(say("Save it as it was then"), () => save(page, repository, commit, file)),
                 ui.button(say("What has changed since"), () =>
@@ -79,7 +79,8 @@ async function showSince(page: Showing, { repository, back }: Visit, commit: Who
     const since = isDeletedBy(commit, file)
         ? ofChange({ group: "new", kind: "new", path: now })
         : sinceCommit(commit.hash, then, now);
-    page.show(ui.page(title, await showDifferences(repository, since), ui.button(say("Back"), back)));
+    const goBack = ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" });
+    page.show(ui.page(title, await showDifferences(repository, since), goBack));
 }
 
 function isDeletedBy({ files }: WholeCommit, { then }: Traced): boolean {

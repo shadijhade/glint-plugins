@@ -37,7 +37,10 @@ export async function facts({ items, progress, copy }: Call): Promise<View> {
     if (!photos.length && !failures.size) throw noPhotos(items);
 
     let opened: Opened | undefined;
-    const back = ui.button(say("Back to all photos"), () => void (opened = undefined), { icon: "arrow-left" });
+    const back = ui.button(say("Back to all photos"), () => void (opened = undefined), {
+        icon: "arrow-left",
+        keys: "Escape",
+    });
     const choose = async ({ item }: Listed) => void (opened = await open(item));
     return () =>
         opened

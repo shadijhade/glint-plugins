@@ -49,6 +49,6 @@ function rest(desk: Desk, whole: Transfer): () => Page {
                 },
                 { main: true },
             ),
-            ui.button(say("Back"), desk.goBack),
+            ui.button(say("Back"), desk.goBack, { icon: "arrow-left", keys: "Escape" }),
         );
 }

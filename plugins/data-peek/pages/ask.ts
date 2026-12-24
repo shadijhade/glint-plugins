@@ -64,7 +64,12 @@ export async function ask(call: Call): Promise<void> {
 
     show(() => [
         earlierField(earlier, question, answer),
-        ui.input(say("Question"), question, { id: "question", lines: 5, hint: say("Ctrl+Enter asks it") }),
+        ui.input(say("Question"), question, {
+            id: "question",
+            lines: 5,
+            code: true,
+            hint: say("Ctrl+Enter asks it"),
+        }),
         answered && [
             answerOf(answered),
             formatField(say("Save as"), format, (to) => void (format = to)),

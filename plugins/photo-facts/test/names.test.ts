@@ -223,12 +223,13 @@ test("in the empty space of a folder, all of its own photos are named", async ()
         "C:\\Photos\\._a.jpg": { data: "of a Mac", isHidden: true },
         "C:\\Photos\\list.txt": "a.jpg",
         "C:\\Photos\\Old\\b.jpg": PHOTO,
+        "C:\\b.xmp": "text",
     };
     const glint = await start(files);
     const page = await glint.run("Name by date…", "C:\\Photos");
     assert.deepEqual([page.rows, page.texts], [[["a.jpg", "2026-05-03 07.14.09.jpg"]], []]);
-    await assert.rejects(glint.run("Name by date…", "C:\\Photos\\list.txt"), {
-        message: "“list.txt” isn't a photo that can be read here",
+    await assert.rejects(glint.run("Name by date…", "C:\\b.xmp"), {
+        message: "“b.xmp” isn't a photo that can be read here",
     });
 });
 

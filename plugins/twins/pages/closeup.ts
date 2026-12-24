@@ -37,6 +37,6 @@ export function closeUp(photo: Photo, group: readonly Photo[], choices: Choices,
             say("“{one}” and “{other}”, one over the other", { one: one.file, other: other.file }),
         ),
         ui.columns(about(one), about(other)),
-        ui.button(say("Back"), back, { main: true, icon: "arrow-left" }),
+        ui.button(say("Back"), back, { main: true, icon: "arrow-left", keys: "Escape" }),
     );
 }

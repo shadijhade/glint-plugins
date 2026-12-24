@@ -44,7 +44,7 @@ export async function look(desk: Desk, folder: Folder, file: Entry, signal: Abor
                 },
                 { icon: "download" },
             ),
-            ui.button(say("Back"), desk.goBack),
+            ui.button(say("Back"), desk.goBack, { icon: "arrow-left", keys: "Escape" }),
         ),
     );
 }

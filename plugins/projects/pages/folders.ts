@@ -30,7 +30,7 @@ export async function showFolders(page: Showing, { list, back, changed }: About)
                 all,
                 { pick: "many", picked: ticked, change: (now) => void (ticked = now) },
             ),
-            ui.button(say("Back"), back),
+            ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
             ui.button(say("Remove from the list"), takeAway, { off: !ticked.length }),
             ui.button(say("Add a folder…"), () => add(changed), { main: true, icon: "folder-plus" }),
         ),

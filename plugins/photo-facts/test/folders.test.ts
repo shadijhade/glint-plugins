@@ -113,12 +113,12 @@ test("photos from several folders are told apart by the folders that they are in
 });
 
 test("nothing is moved when the person doesn't agree, or when there is no photo", async () => {
-    const glint = await start({ "C:\\a.jpg": PHOTO, "C:\\b.txt": "text" }, () => false);
+    const glint = await start({ "C:\\a.jpg": PHOTO, "C:\\b.xmp": "text" }, () => false);
     const page = await glint.run("Sort into folders…", "C:\\a.jpg");
     await page.press("Move 1 file");
-    assert.deepEqual([glint.paths, page.isOpen, page.notices], [["C:\\a.jpg", "C:\\b.txt"], true, []]);
-    await assert.rejects(glint.run("Sort into folders…", "C:\\b.txt"), {
-        message: "“b.txt” isn't a photo that can be read here",
+    assert.deepEqual([glint.paths, page.isOpen, page.notices], [["C:\\a.jpg", "C:\\b.xmp"], true, []]);
+    await assert.rejects(glint.run("Sort into folders…", "C:\\b.xmp"), {
+        message: "“b.xmp” isn't a photo that can be read here",
     });
 });
 

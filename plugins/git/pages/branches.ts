@@ -87,7 +87,7 @@ export async function branches({ items, ...page }: Call): Promise<void> {
             say("New branch"),
             ui.input(say("Name"), "", { id: "name", placeholder: "fix/parser" }),
             starts.length > 1 && ui.choice(say("Begins at"), "HEAD", starts, { id: "start" }),
-            ui.button(say("Back"), back),
+            ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
             ui.button(
                 say("Make it and switch to it"),
                 does(({ fields: { name, start = "HEAD" } }) => make(repository, name, start)),

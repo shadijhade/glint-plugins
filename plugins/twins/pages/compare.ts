@@ -29,8 +29,7 @@ interface State {
 }
 
 export async function compare(call: Call): Promise<View> {
-    const [one, other, ...more] = call.items;
-    if (more.length > 0) throw new Error(say("Choose two folders, or only one and pick the other"));
+    const [one, other] = call.items;
     let state: State | undefined;
     const begin = async (other: Item) => void (state = await stateOf([one, other], call));
     if (other) await begin(other);

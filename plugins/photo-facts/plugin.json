@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Photo Facts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Shows when, where and how photos were taken, takes that out, sets wrong clocks right, and names and sorts photos by date",
   "author": "Glint",
   "license": "MIT",

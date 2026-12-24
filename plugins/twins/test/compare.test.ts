@@ -211,8 +211,7 @@ test("a folder that can be reached in two ways isn't taken for a backup of itsel
     await assert.rejects(glint.run(COMPARE, PC, "X:\\Photos"), /Both are the same folder/);
 });
 
-test("folders that lie in each other can't be compared, and neither can three", async () => {
+test("folders that lie in each other can't be compared", async () => {
     const glint = await startTwins({ files });
     await assert.rejects(glint.run(COMPARE, PC, "C:\\Photos\\2025"), /One of these folders is in the other/);
-    await assert.rejects(glint.run(COMPARE, PC, STICK, "C:\\Photos\\2025"), /Choose two folders/);
 });

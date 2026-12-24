@@ -64,7 +64,7 @@ const stopButton = (work: Work) =>
 
 function whatNext(desk: Desk, work: Work, left: Step[]): Content {
     return [
-        ui.button(say("Back"), desk.goBack, { main: left.length === 0, icon: "arrow-left" }),
+        ui.button(say("Back"), desk.goBack, { main: left.length === 0, icon: "arrow-left", keys: "Escape" }),
         work.steps.some(({ hasTerms }) => hasTerms) &&
             ui.button(say("Agree to the terms and try again"), () => desk.start(again(work, true)), { icon: "check" }),
         left.length > 0 && ui.button(say("Try the rest again"), () => desk.start(left), { icon: "rotate-ccw" }),

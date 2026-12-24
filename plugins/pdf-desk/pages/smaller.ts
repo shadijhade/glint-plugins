@@ -82,7 +82,7 @@ export async function smaller({ items, progress, notify }: Call): Promise<View> 
             all.length === 1 ? barsOf(all[0]) : tableOf(all),
             all.length > worthIt.length && ui.note(say("A file that gets hardly any smaller this way isn't written")),
             look && [say("How the largest picture was, and how it will be:"), ui.compare(...look)],
-            ui.button(say("Back"), () => void (made = undefined), { icon: "arrow-left" }),
+            ui.button(say("Back"), () => void (made = undefined), { icon: "arrow-left", keys: "Escape" }),
             ui.button(say("Save"), () => save(worthIt), {
                 main: true,
                 closes: true,

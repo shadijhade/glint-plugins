@@ -44,7 +44,7 @@ function page(desk: Desk, program: Program, about: About): Page {
         about.links.length > 0 && ui.text(about.links.map(([name, address]) => `[${name}](<${address}>)`).join(" · ")),
         about.notes && ui.code(about.notes),
         about.news && [ui.text(`## ${say("What is new")}`), ui.text(withBreaks(about.news))],
-        ui.button(say("Back"), desk.goBack, { icon: "arrow-left" }),
+        ui.button(say("Back"), desk.goBack, { icon: "arrow-left", keys: "Escape" }),
         here && ui.button(say("Remove…"), () => desk.turnTo(removalOf(desk, here, about.folder)), { icon: "trash-2" }),
         here?.newer && [skipButton(desk, here), updateButton(desk, here)],
         !here && ui.button(say("Install"), () => desk.start([installing(program)]), { main: true, icon: "download" }),
@@ -94,7 +94,7 @@ function removalOf(desk: Desk, program: Program, folder?: string): () => Page {
                           ? say("Windows removes it with all that it has saved for itself.")
                           : say("Its own uninstaller does this, and can ask you something. What it saved often stays."),
                   ),
-            ui.button(say("Back"), desk.goBack, { icon: "arrow-left" }),
+            ui.button(say("Back"), desk.goBack, { icon: "arrow-left", keys: "Escape" }),
             ui.button(say("Remove"), () => desk.start([removing(program, purges)]), { danger: true, icon: "trash-2" }),
         );
 }

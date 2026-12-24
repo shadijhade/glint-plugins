@@ -215,6 +215,8 @@ function shownGroup(group: Photo[], number: number, state: State): Content {
             picture: ({ file }) => file.picture().fit(TILE),
             title: ({ file }) => file.name,
             detail,
+            // They are alike, so they have one shape.
+            ratio: Math.max(1, best.width / best.height),
             pick: "many",
             picked: group.filter(({ file }) => isTicked(file, files, state.choices)),
             change: (picked) => decide([files], state.choices, filesOf(picked)),

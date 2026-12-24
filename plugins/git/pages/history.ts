@@ -68,7 +68,7 @@ export async function showHistory(page: Showing, { title, repository, commits, f
                       table(filtered(known, wanted), open, file && known.some(({ path }) => path !== file.now)),
                   ]
                 : ui.note(say("No commit has it yet")),
-            back && ui.button(say("Back"), back),
+            back && ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
         );
 
     // Later on the person can have opened a commit, and then that is what is drawn again.
