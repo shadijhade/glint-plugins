@@ -1,0 +1,192 @@
+{
+  "since": "2026-12-24T08:42:51.058Z",
+  "owner": 85060487,
+  "releases": [
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Mail Desk",
+        "version": "1.0.0",
+        "description": "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "documents",
+          "order"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Look through mail…",
+            "call": "look",
+            "scope": "both",
+            "kinds": "any",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "mbox",
+              "mbx",
+              "p7m"
+            ],
+            "icon": "mails"
+          },
+          {
+            "label": "Save attachments…",
+            "call": "save",
+            "scope": "both",
+            "kinds": "any",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "mbox",
+              "mbx",
+              "p7m",
+              "dat"
+            ],
+            "icon": "paperclip"
+          },
+          {
+            "label": "Convert…",
+            "call": "convert",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "mbox",
+              "mbx",
+              "vcf",
+              "ics"
+            ],
+            "icon": "file-output"
+          },
+          {
+            "label": "Name by date and sender…",
+            "call": "names",
+            "scope": "both",
+            "kinds": "any",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft"
+            ],
+            "icon": "calendar-clock"
+          }
+        ],
+        "previews": [
+          {
+            "label": "Message",
+            "call": "message",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "p7m"
+            ]
+          },
+          {
+            "label": "Mailbox",
+            "call": "mailbox",
+            "types": [
+              "mbox",
+              "mbx"
+            ]
+          },
+          {
+            "label": "Contacts",
+            "call": "contacts",
+            "types": [
+              "vcf"
+            ]
+          },
+          {
+            "label": "Calendar",
+            "call": "calendar",
+            "types": [
+              "ics"
+            ]
+          }
+        ],
+        "columns": [
+          {
+            "label": "Subject",
+            "call": "subject",
+            "kind": "text",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "From",
+            "call": "from",
+            "kind": "text",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "To",
+            "call": "to",
+            "kind": "text",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "Sent",
+            "call": "sent",
+            "kind": "date",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "Attachments",
+            "call": "attachments",
+            "kind": "number",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read the mail you choose"
+          },
+          {
+            "read": "shown",
+            "why": "To fill the columns for the mail in the folder that is open"
+          },
+          {
+            "write": "beside",
+            "why": "To put attachments and converted files next to the mail"
+          },
+          {
+            "plan": true,
+            "why": "To rename messages by date and sender once you agree"
+          }
+        ]
+      },
+      "date": "2026-12-24T08:42:51.058Z",
+      "size": 138032,
+      "sha256": "7c141f02318161dd0a7c13fa6c86da2f1e7e9ccc02686b3f02dbea32dd10ec34"
+    }
+  ]
+}
