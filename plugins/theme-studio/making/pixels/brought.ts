@@ -55,14 +55,19 @@ export function padFrom(picture: Pixels, size: number): Pad | undefined {
     const colors = mainColors(picture, COLORS).map(({ color }) => color);
     const cell = Math.max(part.wide, part.high) / size;
     const [left, top] = [part.left - (size * cell - part.wide) / 2, part.top - (size * cell - part.high) / 2];
-    return padOf(size, (x, y) => {
-        const [color, seen] = colorOfPart(picture, {
-            left: left + x * cell,
-            top: top + y * cell,
+    const parts = Array.from({ length: size * size }, (_, at) =>
+        colorOfPart(picture, {
+            left: left + (at % size) * cell,
+            top: top + Math.floor(at / size) * cell,
             wide: cell,
             high: cell,
-        });
-        if (seen < HALF) return undefined;
+        }),
+    );
+    // No cell is half full in a picture of thin lines.
+    const least = Math.min(HALF, Math.max(...parts.map(([, seen]) => seen)) / 2);
+    return padOf(size, (x, y) => {
+        const [color, seen] = parts[y * size + x];
+        if (seen < least) return undefined;
         const far = colors.map((other) => distance(color, other));
         return colors[far.indexOf(Math.min(...far))];
     });

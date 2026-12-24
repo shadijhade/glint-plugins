@@ -2,13 +2,14 @@
 
 import { type Block, type Content, files, type Item, looks, type Theme, ui } from "glint";
 import { colorsIn } from "../making/pasted.ts";
+import { schemeIn } from "../making/schemes.ts";
 import { say } from "../words.ts";
 import { type Colored, fromColors, onBothSides, takesPictures } from "./of-picture.ts";
 import { type Choice, windows } from "./of-theme.ts";
 import type { Side, Studio } from "./studio.ts";
 
 /** What the names of the files end in that a theme is read from. */
-const THEMES = ["json", "yaml", "yml"];
+const THEMES = ["json", "yaml", "yml", "toml", "conf", "itermcolors", "css", "gpl"];
 
 /** Has the page take the file of a theme that is dropped on it. */
 export const takesThemes = (studio: Studio): Block =>
@@ -26,7 +27,7 @@ export function ofPaste(studio: Studio, file?: Item): Side {
     let colored: Colored | undefined;
 
     async function read(pasted: string, name: string): Promise<void> {
-        const theme = await themeIn(pasted, name);
+        const theme = await themeIn(pasted, name || undefined);
         const colors = colorsIn(pasted);
         if (theme) found = ofFound(theme);
         else if (colors.length === 0) found = undefined;
@@ -86,5 +87,8 @@ export function ofPaste(studio: Studio, file?: Item): Side {
 }
 
 /** The theme that a text is, or nothing if it can't be read as one. */
-const themeIn = (text: string, name: string): Promise<Theme | undefined> =>
-    looks.read(text.trim().replace(/,$/, ""), name || say("Pasted")).catch(() => undefined);
+async function themeIn(text: string, name = say("Pasted")): Promise<Theme | undefined> {
+    const read = (text: string) => looks.read(text, name).catch(() => undefined);
+    const scheme = schemeIn(text, name);
+    return (await read(text.trim().replace(/,$/, ""))) ?? (scheme ? await read(scheme) : undefined);
+}

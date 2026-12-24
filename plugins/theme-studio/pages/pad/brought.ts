@@ -22,12 +22,17 @@ async function toPad(desk: Desk, item: Item): Promise<void> {
     await desk.begins(newDrawing("picture", pad));
 }
 
+/** How large a drawing can be that Glint takes. */
+const MOST_BYTES = 64 * 1024;
+
 /** The drawing in a file as a theme can have it: Glint takes nothing of it but its shapes. */
 async function shapesOf(item: Item): Promise<string> {
+    if (item.size > MOST_BYTES) throw new Error(`${item.name}: ${say("Drawings of 64 KB at the most")}`);
     const drawings = { drawing: await item.text() };
-    const read = await looks.read(JSON.stringify(withStyle(plain(), { drawings })));
+    // Glint reads no theme without a name.
+    const read = await looks.read(JSON.stringify(withStyle(plain("drawing"), { drawings })));
     const shapes: string | undefined = styleOf(read).drawings?.drawing;
-    if (!shapes) throw new Error(say("There are no shapes in it that Glint can draw"));
+    if (!shapes) throw new Error(`${item.name}: ${say("There are no shapes in it that Glint can draw")}`);
     return shapes;
 }
 

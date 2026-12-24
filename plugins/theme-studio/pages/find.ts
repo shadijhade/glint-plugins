@@ -101,7 +101,8 @@ export function find(studio: Studio): Side {
             return ui.text(say("Nothing matches that"));
         }
         return [
-            opens.map(({ label, icon, opens }) => ui.button(label, opens, { icon })),
+            // In a column they stay where they are, also while nothing comes after them.
+            opens.length > 0 && ui.columns([opens.map(({ label, icon, opens }) => ui.button(label, opens, { icon }))]),
             windows(say("Effects"), "effects", shines),
             windows(say("Drawings"), "drawings", draws),
             all.length > 0 && [

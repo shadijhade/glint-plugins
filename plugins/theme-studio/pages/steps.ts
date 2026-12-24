@@ -5,10 +5,14 @@ import { app, type Content, format, looks, ui } from "glint";
 import type { Moment } from "../making/history.ts";
 import { barAt, ribbonOf } from "../making/ribbon.ts";
 import { say } from "../words.ts";
+import { bytesOf } from "./shelf.ts";
 import type { Side, Studio } from "./studio.ts";
 
 /** How many looks there are to see at first, and how many more each time. */
 const MANY = 12;
+
+/** How many bytes they can have together: a page has 8 MB at most, and those that are compared are on it once more. */
+const MOST = 6 << 20;
 
 export function steps({ work }: Studio): Side {
     const time = new Intl.DateTimeFormat(app.region, { hour: "numeric", minute: "2-digit", numberingSystem: "latn" });
@@ -37,7 +41,7 @@ export function steps({ work }: Studio): Side {
         // Two of the same name are told apart by when they were there.
         const [one, other] = [was, now].map((one) => (was.label === now.label ? whenWas(one) : one.label));
         const words = say("From “{one}” to “{other}”", { one, other });
-        return [ui.compare(seen(was), seen(now), words), ui.text(words)];
+        return [ui.compare(seen(was), seen(now), words), ui.plain(words)];
     }
 
     /** The ribbon: who draws over it goes through all looks. */
@@ -87,6 +91,9 @@ export function steps({ work }: Studio): Side {
                 ];
             }
             const [kept, others] = [all.filter(({ isKept }) => isKept), all.filter(({ isKept }) => !isKept)];
+            let left = MOST;
+            const fits = (moment: Moment) => (left -= bytesOf(moment)) >= 0;
+            const [best, latest] = [kept.filter(fits), others.slice(0, many).filter(fits)];
             return [
                 comparing(now),
                 ribbon(),
@@ -97,13 +104,14 @@ export function steps({ work }: Studio): Side {
                     icon: "columns-2",
                     off: base === now.id,
                 }),
-                kept.length > 0 && [ui.text(`### ${say("Kept")}`), tiles("kept", kept, now)],
+                kept.length > 0 && [ui.text(`### ${say("Kept")}`), tiles("kept", best, now)],
                 kept.length > 0 && others.length > 0 && ui.text(`### ${say("All others")}`),
-                tiles("steps", others.slice(0, many), now),
-                others.length > many && [
-                    ui.button(say("Earlier ones"), () => void (many += MANY), { icon: "chevron-down" }),
-                    ui.text(say("After 100 looks the oldest ones go, but never the first one or those you keep")),
-                ],
+                tiles("steps", latest, now),
+                others.length > many &&
+                    latest.length === many && [
+                        ui.button(say("Earlier ones"), () => void (many += MANY), { icon: "chevron-down" }),
+                        ui.text(say("After 100 looks the oldest ones go, but never the first one or those you keep")),
+                    ],
             ];
         },
     };

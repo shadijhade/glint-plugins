@@ -3,7 +3,7 @@
 
 import { looks, store, type Theme } from "glint";
 import { madeFor } from "../making/fits.ts";
-import { isSame, textOfLook } from "../making/theme.ts";
+import { isSame, type Seen, textOfLook } from "../making/theme.ts";
 import { namesFor } from "./names.ts";
 import type { Work } from "./work.ts";
 
@@ -39,11 +39,16 @@ const textOf = (theme: Theme): string => {
 /** `saved` as it is on the window of `theme`: one that says nothing of what is behind it leaves that as it is. */
 const on = (saved: Theme, { backdrop }: Theme): Theme => ({ ...saved, backdrop: saved.backdrop ?? backdrop });
 
+/** The side that `theme` says it is made for. */
+const sideOf = ({ mode }: Theme): Words["side"] => (mode === "light" || mode === "dark" ? mode : "both");
+
 const isCalled = (theme: Theme, name: string): boolean => theme.name.toLowerCase() === name.trim().toLowerCase();
 
 export class Said {
     /** The theme of somebody else that the look was before it was changed. */
     origin?: Origin;
+    /** The names of the themes that the gallery has, as far as Glint knows them. */
+    taken: readonly string[] = [];
     readonly #work: Work;
     /** What the person has said, by the name that the look came with. */
     readonly #own = new Map<string, Partial<Words>>();
@@ -75,6 +80,14 @@ export class Said {
         return { ...this.#work.theme, ...said, ...(side !== "both" && { mode: side }) };
     }
 
+    /** The side that is shown where there is room for one only, the colors of it, and those of the other one. */
+    get shown(): { isDark: boolean; seen: Seen; other: Seen } {
+        const { side } = this.words;
+        const { light, dark } = this.#work.sides;
+        const isDark = side === "both" ? this.#work.isDark : side === "dark";
+        return isDark ? { isDark, seen: dark, other: light } : { isDark, seen: light, other: dark };
+    }
+
     /** The saved theme that has its name. */
     get namesake(): Theme | undefined {
         return this.#saved.find((theme) => isCalled(theme, this.words.name));
@@ -88,19 +101,23 @@ export class Said {
 
     /** Gets ready what there is to say of the look that there is now. */
     async opens(): Promise<void> {
-        const [saved, own] = await Promise.all([looks.saved(), store.get<string>(AUTHOR)]);
+        const [saved, shared, own] = await Promise.all([looks.saved(), looks.shared(), store.get<string>(AUTHOR)]);
         this.#saved = saved;
+        this.taken = shared.map(({ name }) => name);
         this.origin = undefined;
         const { theme, sides } = this.#work;
         const { name, author = "", about = "", tags = [] } = theme;
-        const same = saved.find((one) => one.name === name && isSame({ ...on(one, theme), mode: undefined }, theme));
+        // A look can come with the name of before it was saved, as a child of the garden does that is taken again.
+        const isIt = (one: Theme) => isSame({ ...on(one, theme), mode: undefined }, theme);
+        const same = saved.find((one) => one.name === name && isIt(one)) ?? saved.find(isIt);
         if (same) {
-            const { mode } = same;
-            this.#usual = { name, author, about, tags, side: mode === "light" || mode === "dark" ? mode : "both" };
+            const { name, author = "", about = "", tags = [] } = same;
+            this.#usual = { name, author, about, tags, side: sideOf(same) };
             this.origin = this.#origins.get(name);
             return;
         }
-        const side = madeFor(theme, sides) ?? "both";
+        const before = saved.find((one) => name && isCalled(one, name));
+        const side = before ? sideOf(before) : (madeFor(theme, sides) ?? "both");
         this.#usual = { name, author: author || (own ?? ""), about, tags, side };
         if (author && author !== own) {
             this.origin = { name, author };
@@ -136,7 +153,11 @@ export class Said {
 
     /** Saves it beside the theme that has its name already, with a number behind its own. */
     async saveBeside(): Promise<void> {
-        const stem = [...this.words.name.trim().replace(/ \d+$/, "")].slice(0, STEM).join("").trim();
+        const name = this.words.name.trim();
+        // The number of a copy makes way for the next one. One that the person gave, as in "Route 66", stays.
+        const before = name.replace(/ \d+$/, "");
+        const isCopy = this.#saved.some((theme) => isCalled(theme, before));
+        const stem = [...(isCopy ? before : name)].slice(0, STEM).join("").trim();
         let number = 2;
         while (this.#saved.some((theme) => isCalled(theme, `${stem} ${number}`))) number += 1;
         await this.say({ name: `${stem} ${number}` });

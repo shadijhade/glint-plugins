@@ -50,6 +50,30 @@ test("the other side is seen, and stays when something is taken back", async () 
     assert.equal(glint.look.isDark, false);
 });
 
+test("a Glint that goes with Windows still does so after its other side was seen", async () => {
+    const { glint, page } = await begun({ theme: { ...RED, mode: "system" } }, "colors");
+    await page.press("See it in the dark");
+    assert.equal(glint.look.theme.mode, undefined);
+    assert.equal(glint.look.isDark, true);
+    await page.press("See it in the light");
+    assert.equal(glint.look.theme.mode, "system");
+});
+
+test("the look before a theme for the dark comes back as it was, with what is behind the window", async () => {
+    const { glint, page } = await begun({ theme: { ...RED, backdrop: "mica" } }, "files");
+    const round = withStyle(RED, { corners: "round" });
+    await glint.wear({ ...round, backdrop: "solid", name: "Harbor", mode: "dark" }, true);
+    await page.press("Undo");
+    assert.equal(glint.look.isDark, false);
+    assert.equal(glint.look.theme.backdrop, "mica");
+});
+
+test("what changes nothing is no step", async () => {
+    const { page } = await begun({}, "colors");
+    await page.press("Swap their colors");
+    await assert.rejects(page.press("Undo"));
+});
+
 test("a part of the window that is pressed shows its options", async () => {
     const points = [null, { label: "Tabs", options: ["corners-tabs", "tabs"] }];
     const { page } = await begun({ points }, "files");

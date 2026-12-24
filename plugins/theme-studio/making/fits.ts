@@ -34,7 +34,7 @@ const isPink = ({ l, c, h }: Lch): boolean => l > 0.6 && c > 0.08 && (h > 320 ||
 const OLD_FONTS = /georgia|cambria|palatino|sitka|constantia|antiqua|garamond|times/i;
 
 /** The tags that themes are looked for with, in the words that all themes have, and what speaks for each. */
-const TAGS: Readonly<Record<string, (look: Look) => Signs>> = {
+const SIGNS_OF: Readonly<Record<string, (look: Look) => Signs>> = {
     light: ({ isDark }) => [[!isDark, 2]],
     dark: ({ isDark }) => [[isDark, 2]],
     calm: ({ window, accent, is }) => [
@@ -99,12 +99,16 @@ const TAGS: Readonly<Record<string, (look: Look) => Signs>> = {
     ],
 };
 
+/** All of these tags. */
+export const TAGS: readonly string[] = Object.keys(SIGNS_OF);
+
 /** From how many points on a tag goes with a look. */
 const FITS = 0.6;
 
-/** A tag, and whether it goes with a look. */
+/** A tag, how much speaks for it, and whether it goes with a look. */
 export interface Tag {
     readonly tag: string;
+    readonly points: number;
     readonly fits: boolean;
 }
 
@@ -121,13 +125,13 @@ export function tagsFor(theme: Theme, isDark: boolean, seen: Seen): Tag[] {
         hasStickers: style.stickers?.length > 0,
         is: (key, values) => values.split(" ").includes(style[key] ?? OPTIONS[key].usual),
     };
-    return Object.entries(TAGS)
+    return Object.entries(SIGNS_OF)
         .map(([tag, signsOf]) => ({
             tag,
             points: signsOf(look).reduce((sum, [isThere, points]) => sum + (isThere ? points : 0), 0),
         }))
         .sort((one, other) => other.points - one.points)
-        .map(({ tag, points }) => ({ tag, fits: points >= FITS }));
+        .map(({ tag, points }) => ({ tag, points, fits: points >= FITS }));
 }
 
 /** What a side has to be for the theme to be made for it: it has its own colors, and what is on it can be seen. */

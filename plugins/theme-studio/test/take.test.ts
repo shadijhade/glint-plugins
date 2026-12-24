@@ -49,6 +49,19 @@ test("an editor has code that can be read, and a window of the theme's colors", 
     }
 });
 
+test("code that is selected can still be read, though an editor leaves it in its colors", () => {
+    for (let seed = 1; seed <= 60; seed += 1) {
+        const isDark = seed % 2 > 0;
+        const any = anyTheme(seed, isDark);
+        const loud = withColors(any, isDark, { selection: seenOf(any, isDark).text });
+        const { colors, tokenColors } = JSON.parse(written("vscode", loud, isDark));
+        const ground = colors["editor.selectionBackground"];
+        assert.notEqual(ground, colors["editor.background"]);
+        assert.ok(contrast(colors["editor.foreground"], ground) >= 4.5, `seed ${seed}`);
+        for (const { settings } of tokenColors) assert.ok(contrast(settings.foreground, ground) >= 2.9, `seed ${seed}`);
+    }
+});
+
 test("a style sheet has the light and the dark, or the only one there is", () => {
     const both = withColors(withColors(plain("Tide"), false, { window: "#d0e8f0 to #ffffff" }), true, {
         window: "#04141f",

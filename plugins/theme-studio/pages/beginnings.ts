@@ -2,11 +2,13 @@
 
 import { files } from "glint";
 import { say } from "../words.ts";
+import { arms } from "./arms.ts";
 import { hour } from "./hour.ts";
 import { ofPaste } from "./of-paste.ts";
 import { ofColor, ofWallpaper, openPicture, PICTURES } from "./of-picture.ts";
 import { ofTheme } from "./of-theme.ts";
 import type { Side, Studio } from "./studio.ts";
+import { taste } from "./taste.ts";
 
 /** One of them. */
 interface Beginning {
@@ -34,6 +36,8 @@ export const BEGINNINGS: readonly Beginning[] = [
     page("wallpaper", () => say("The wallpaper"), ofWallpaper),
     page("pipette", () => say("One color"), ofColor),
     page("sunset", () => say("An hour of the day"), hour),
+    page("scale", () => say("This or that?"), taste),
+    page("shield", () => say("A coat of arms"), arms),
     page("library", () => say("A theme"), ofTheme),
     page("clipboard-paste", () => say("Something copied"), ofPaste),
 ];

@@ -95,7 +95,7 @@ const INKS = ["black", "red", "green", "yellow", "blue", "purple", "cyan", "whit
 function terminal(text: string): string {
     const of = named(text);
     // What Windows Terminal calls purple is magenta elsewhere, and bright colors stand in a table of their own there.
-    const color = (name: string) => (/magenta/.test(text) && name === "purple" ? of("magenta") : of(name));
+    const color = (name: string) => (/^magenta = /m.test(text) && name === "purple" ? of("magenta") : of(name));
     const [ground, ink] = [of("background"), of("foreground")];
     const blocks = INKS.map((name, at) => box(14 + at * 22, 176, 22, 12, 0, filled(color(name))));
     return (
@@ -181,8 +181,10 @@ function editor(file: string): string {
     );
 }
 
-function notes(text: string): string {
-    const of = named(text);
+function notes(text: string, { sheet }: Seen): string {
+    // A file for both has the light side first, and the other one is seen here in the dark.
+    const sides = text.split(/^(?=\.theme-)/m);
+    const of = named(sides.find((side) => side.includes(`--background-primary: ${sheet};`)) ?? text);
     const [ink, quiet, side] = ["text-normal", "text-muted", "nav-item-color"].map(of);
     const rows = [58, 44, 62, 36, 50, 40].map((wide, at) => {
         return bar(16, 46 + at * 18, wide, at === 1 ? of("nav-item-color-active") : side, 0.6);

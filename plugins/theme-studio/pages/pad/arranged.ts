@@ -83,7 +83,13 @@ export type Way = (typeof WAYS)[number];
 /** `theme` with `signs` put on in this way, in the place of the stickers that were on the same ground. */
 export function arranged(theme: Theme, way: Way, signs: Signs, seed: number): Theme {
     const made = way.put(dice(seed), signs).map((sticker) => ({ ...sticker, on: way.on }));
-    return withStyle(theme, { stickers: [...othersThan(theme, way), ...made].slice(0, MOST_STICKERS) });
+    const { head } = styleOf(theme);
+    // A small head has no room for a sticker.
+    const isInTheWay = way.on === "head" && (head === "small" || head === "hidden");
+    return withStyle(theme, {
+        head: isInTheWay ? undefined : head,
+        stickers: [...othersThan(theme, way), ...made].slice(0, MOST_STICKERS),
+    });
 }
 
 /** `theme` without the stickers on the ground of this way. */

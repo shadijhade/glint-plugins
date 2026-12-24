@@ -1,13 +1,13 @@
 // The part of the tab "Stickers" with several stickers at once: small windows of the look with them on, to choose from.
 
-import { type Content, looks, ui } from "glint";
+import { type Content, looks, type Stay, ui } from "glint";
 import { newSeed } from "../../making/chance.ts";
 import { isSame, styleOf, type Theme, withStyle } from "../../making/theme.ts";
 import { say } from "../../words.ts";
 import type { Work } from "../work.ts";
 import { arranged, cleared, type Signs, signsByChance, type Way, WAYS } from "./arranged.ts";
 import type { Desk } from "./desk.ts";
-import { type Drawing, having, swept } from "./uses.ts";
+import { type Drawing, having, MOST_STICKERS, swept } from "./uses.ts";
 
 /** How large a small window is beside the one that somebody works in. */
 const SMALL = 0.6;
@@ -38,9 +38,22 @@ const signsOf = ({ name, pad }: Drawing): Signs => ({
 });
 
 /** The small windows, and what they are made of. `put` has the look be what is made of it. */
-export function several(work: Work, put: (make: (theme: Theme) => Theme) => Promise<void>): (desk: Desk) => Content {
+export function several(
+    work: Work,
+    put: (make: (theme: Theme) => Theme) => Promise<void>,
+    { notify }: Stay,
+): (desk: Desk) => Content {
     let seed = newSeed();
     let isOwn = false;
+
+    /** Has the look be what is made of it, and says so when not all stickers have room. */
+    async function fills(make: (theme: Theme) => Theme): Promise<void> {
+        await put(make);
+        // It is no error: that would come again with each press, for as long as the tile is ticked.
+        const { stickers = [] } = styleOf(work.theme);
+        if (stickers.length === MOST_STICKERS) notify(say("There is room for {n} stickers", { n: MOST_STICKERS }));
+    }
+
     return ({ board: { drawing } }) => {
         const made = (theme: Theme, way: Way): Theme => {
             const own = seed + WAYS.indexOf(way);
@@ -68,8 +81,8 @@ export function several(work: Work, put: (make: (theme: Theme) => Theme) => Prom
                 picture: ({ look }) => looks.picture(small(look), { isDark: work.isDark }),
                 // A press on the one that is there takes it away. The second of two presses leaves it.
                 change: ([one]) =>
-                    (one || on) && put((theme) => (one ? made(theme, one.way) : swept(cleared(theme, on.way)))),
-                open: ({ way }) => put((theme) => made(theme, way)),
+                    one ? fills((theme) => made(theme, one.way)) : on && put((theme) => swept(cleared(theme, on.way))),
+                open: ({ way }) => fills((theme) => made(theme, way)),
             }),
             ui.button(say("Others"), () => void (seed = newSeed()), { icon: "dices" }),
         ];

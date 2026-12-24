@@ -1,7 +1,7 @@
 // The colors of a theme for other programs: the text of a file for each of them, ready to be put where it belongs.
 
 import { inkOn } from "./check.ts";
-import { changed, colorsOf, eachOf, fillOf, middle, mixed, readable, rgbOf } from "./color.ts";
+import { changed, colorsOf, contrast, eachOf, fillOf, middle, mixed, readable, rgbOf } from "./color.ts";
 import { FILLS, type Palette, paletteOf, type Seen, SIGNS, type Theme } from "./theme.ts";
 
 /** A program that a theme can be taken along to. */
@@ -10,8 +10,8 @@ export interface Form {
     label: string;
     /** What the file is called there, which can also stand after the name of the theme. */
     file: string;
-    /** The file for `theme`, of which all colors of one side are `seen`. */
-    write(theme: Theme, seen: Seen, isDark: boolean): string;
+    /** The file for `theme`, of which all colors of one side are `seen`, and all of the `other` one too if they are known. */
+    write(theme: Theme, seen: Seen, isDark: boolean, other?: Seen): string;
 }
 
 /** The programs and formats that a theme can be taken along to. */
@@ -69,6 +69,21 @@ const titleOf = (theme: Theme): string =>
 
 /** `color` as something so light or dark that a word in it is read on the files. */
 const asText = (color: string, { sheet }: Seen): string => readable(middle(color), [sheet]);
+
+/** Whether all that is written on the files can be read on `ground`: other programs write it in the same colors there. */
+const reads = (ground: string, seen: Seen): boolean =>
+    contrast(seen.text, ground) >= 4.5 &&
+    ["quiet", "accent", ...SIGNS].every((key) => contrast(asText(seen[key], seen), ground) >= 3);
+
+/** As much of the selection's color as leaves what is selected readable, for programs that write that as before. */
+function behind(seen: Seen): string {
+    const color = middle(seen.selection);
+    const steps = Array.from({ length: 22 }, (_, at) => mixed(seen.sheet, color, 1 - at / 24));
+    return steps.find((ground) => reads(ground, seen)) ?? mixed(seen.sheet, color, 0.12);
+}
+
+/** The ground of fields and of code: the cards' own, unless words need another color there. */
+const fieldOf = (seen: Seen): string => (reads(seen.card, seen) ? seen.card : mixed(seen.sheet, seen.text, 0.05));
 
 /** `color` a step further from the ground that it is on. */
 const stronger = (color: string, isDark: boolean, step = 0.07): string =>
@@ -158,7 +173,7 @@ function forBase16(theme: Theme, seen: Seen, isDark: boolean): string {
     const colors = [
         sheet,
         mixed(sheet, text, 0.07),
-        middle(seen.selection),
+        behind(seen),
         readable(mixed(quiet, sheet, 0.2), [sheet]),
         asText(quiet, seen),
         text,
@@ -215,7 +230,7 @@ function windowOfCode(seen: Seen, isDark: boolean): Record<string, string> {
         "widget.border": line,
         "textLink.foreground": asText(accent, seen),
         "textLink.activeForeground": stronger(asText(accent, seen), isDark),
-        "textCodeBlock.background": seen.card,
+        "textCodeBlock.background": fieldOf(seen),
         "button.background": accent,
         "button.foreground": on(accent, seen),
         "button.hoverBackground": stronger(accent, isDark, 0.04),
@@ -224,13 +239,13 @@ function windowOfCode(seen: Seen, isDark: boolean): Record<string, string> {
         "badge.background": accent,
         "badge.foreground": on(accent, seen),
         "progressBar.background": accent,
-        "input.background": seen.card,
+        "input.background": fieldOf(seen),
         "input.foreground": text,
         "input.border": line,
         "input.placeholderForeground": quiet,
         "inputOption.activeBorder": accent,
         "inputOption.activeBackground": faint(accent, 0.25),
-        "checkbox.background": seen.card,
+        "checkbox.background": fieldOf(seen),
         "checkbox.border": line,
         "dropdown.background": panel,
         "dropdown.foreground": on(panel, seen),
@@ -240,7 +255,7 @@ function windowOfCode(seen: Seen, isDark: boolean): Record<string, string> {
         "scrollbarSlider.activeBackground": faint(text, 0.34),
         "list.activeSelectionBackground": selection,
         "list.activeSelectionForeground": on(selection, seen),
-        "list.inactiveSelectionBackground": faint(selection, 0.6),
+        "list.inactiveSelectionBackground": faint(text, 0.12),
         "list.hoverBackground": hovered,
         "list.highlightForeground": asText(accent, seen),
         "tree.indentGuidesStroke": line,
@@ -326,8 +341,8 @@ function editorOfCode(seen: Seen, isDark: boolean): Record<string, string> {
         "editorCursor.foreground": accent,
         "editorLineNumber.foreground": mixed(quiet, sheet, 0.3),
         "editorLineNumber.activeForeground": text,
-        "editor.selectionBackground": selection,
-        "editor.inactiveSelectionBackground": faint(selection, 0.6),
+        "editor.selectionBackground": behind(seen),
+        "editor.inactiveSelectionBackground": faint(behind(seen), 0.6),
         "editor.selectionHighlightBackground": faint(accent, 0.18),
         "editor.wordHighlightBackground": faint(accent, 0.14),
         "editor.wordHighlightStrongBackground": faint(accent, 0.22),
@@ -364,7 +379,7 @@ function editorOfCode(seen: Seen, isDark: boolean): Record<string, string> {
         "editorHoverWidget.border": line,
         "minimap.background": sheet,
         "peekView.border": accent,
-        "peekViewEditor.background": seen.card,
+        "peekViewEditor.background": fieldOf(seen),
         "peekViewResult.background": panel,
         "editorStickyScroll.background": sheet,
         "editorOverviewRuler.border": isDark ? faint(text, 0) : line,
@@ -382,7 +397,7 @@ function terminalOfCode(seen: Seen, isDark: boolean): Record<string, string> {
     return {
         "terminal.background": seen.sheet,
         "terminal.foreground": seen.text,
-        "terminal.selectionBackground": middle(seen.selection),
+        "terminal.selectionBackground": behind(seen),
         "terminalCursor.foreground": middle(seen.accent),
         ...Object.fromEntries(all),
     };
@@ -426,9 +441,9 @@ const tokensOfCode = (seen: Seen) =>
 // ---------------------------------------------------------------------------------------------------- Style sheets
 
 /** The colors of each side that `theme` is seen on. Of the side that isn't `seen` they are as near as can be told. */
-function sidesOf(theme: Theme, seen: Seen, isDark: boolean): { isDark: boolean; seen: Seen }[] {
+function sidesOf(theme: Theme, seen: Seen, isDark: boolean, known?: Seen): { isDark: boolean; seen: Seen }[] {
     if (theme.mode === "light" || theme.mode === "dark") return [{ isDark, seen }];
-    const other = { isDark: !isDark, seen: otherOf(paletteOf(theme, !isDark), seen, !isDark) };
+    const other = { isDark: !isDark, seen: known ?? otherOf(paletteOf(theme, !isDark), seen, !isDark) };
     return isDark ? [other, { isDark, seen }] : [{ isDark, seen }, other];
 }
 
@@ -460,8 +475,8 @@ function otherOf(named: Palette, seen: Seen, isDark: boolean): Seen {
 /** A text as it can stand in a comment of a style sheet. */
 const comment = (text: string): string => `/* ${text.replaceAll("*/", "* /")} */`;
 
-function forCss(theme: Theme, seen: Seen, isDark: boolean): string {
-    const sides = sidesOf(theme, seen, isDark);
+function forCss(theme: Theme, seen: Seen, isDark: boolean, other?: Seen): string {
+    const sides = sidesOf(theme, seen, isDark, other);
     const both = (pick: (seen: Seen) => string) => {
         const colors = sides.map((side) => pick(side.seen));
         return colors.length > 1 && colors[0] !== colors[1] ? `light-dark(${colors.join(", ")})` : colors[0];
@@ -469,7 +484,7 @@ function forCss(theme: Theme, seen: Seen, isDark: boolean): string {
     const lines = COLORS.flatMap(([key]) => {
         const same = ["window", "sheet"].find((ground) => sides.every((side) => side.seen[ground] === side.seen[key]));
         if (same && same !== key) return [`--${key}: var(--${same});`];
-        const one = `--${key}: ${both((seen) => middle(seen[key]))};`;
+        const one = `--${key}: ${both((seen) => (key === "selection" ? behind(seen) : middle(seen[key])))};`;
         const from = sides.map((side) => fillOf(side.seen[key])).find(({ to }) => to);
         if (!from) return [one];
         return [
@@ -488,8 +503,8 @@ function forCss(theme: Theme, seen: Seen, isDark: boolean): string {
     ].join("\n");
 }
 
-function forObsidian(theme: Theme, seen: Seen, isDark: boolean): string {
-    const blocks = sidesOf(theme, seen, isDark).map((side) => {
+function forObsidian(theme: Theme, seen: Seen, isDark: boolean, other?: Seen): string {
+    const blocks = sidesOf(theme, seen, isDark, other).map((side) => {
         const lines = Object.entries(obsidianOf(side.seen, side.isDark)).map(
             ([key, value]) => `    --${key}: ${value};`,
         );
@@ -500,7 +515,8 @@ function forObsidian(theme: Theme, seen: Seen, isDark: boolean): string {
 
 /** What Obsidian calls the colors of its window. */
 function obsidianOf(seen: Seen, isDark: boolean): Record<string, string> {
-    const { sheet, panel, card, text, quiet, line } = seen;
+    const { sheet, panel, text, quiet, line } = seen;
+    const card = fieldOf(seen);
     const [accent, selection, sidebar, title, status] = ["accent", "selection", "sidebar", "title", "toolbar"].map(
         (key) => middle(seen[key]),
     );
@@ -526,7 +542,7 @@ function obsidianOf(seen: Seen, isDark: boolean): Record<string, string> {
         "text-accent": asText(accent, seen),
         "text-accent-hover": stronger(asText(accent, seen), isDark),
         "text-on-accent": on(accent, seen),
-        "text-selection": faint(selection, 0.8),
+        "text-selection": faint(behind(seen), 0.8),
         "text-highlight-bg": faint(seen.yellow, 0.35),
         "interactive-normal": card,
         "interactive-hover": mixed(sheet, text, 0.1),

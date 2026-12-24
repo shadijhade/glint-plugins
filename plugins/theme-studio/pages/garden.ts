@@ -4,7 +4,7 @@
 import { ui } from "glint";
 import { newSeed } from "../making/chance.ts";
 import { children } from "../making/garden.ts";
-import { type Part, PARTS, type Theme } from "../making/theme.ts";
+import { type Part, PARTS, paletteOf, type Theme } from "../making/theme.ts";
 import { say } from "../words.ts";
 import { type Look, mixing, second, windowOf } from "./mixing.ts";
 import { named } from "./names.ts";
@@ -88,7 +88,10 @@ export function garden(studio: Studio): Side {
     }
 
     async function wear(theme: Theme, at: number, generation: number): Promise<void> {
-        if (theme !== line.on) await work.change(say("Generation {n}", { n: generation }), () => theme);
+        // A look that has colors for one side only is seen on that one, also after a child that is for the other.
+        const [isDark, ...other] = [false, true].filter((isDark) => Object.keys(paletteOf(theme, isDark)).length > 0);
+        const how = other.length > 0 ? {} : { isDark };
+        if (theme !== line.on) await work.change(say("Generation {n}", { n: generation }), () => theme, how);
         show({ ...line, at, on: theme });
     }
 

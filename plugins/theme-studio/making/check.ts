@@ -236,8 +236,12 @@ const REACHES = /\son\w+\s*=|(?:href\s*=|url\()\s*["']?\s*[^"'#\s]/i;
 
 const bytesOf = (text: string): number => new TextEncoder().encode(text).length;
 
-/** What a theme needs or is better for having when others get it, and whether that is there. */
-export function ready(theme: Theme, seen: { light: Seen; dark: Seen }): Point[] {
+/**
+ * What a theme needs or is better for having when others get it, and whether that is there. `taken` are the names of the
+ * themes that the gallery has already.
+ */
+export function ready(theme: Theme, seen: { light: Seen; dark: Seen }, taken: readonly string[] = []): Point[] {
+    const isIt = (name: string) => name.trim().toLowerCase() === theme.name.trim().toLowerCase();
     const point = (id: string, label: string, isDone: boolean, isNeeded = false): Point => {
         return { id, label, isDone, isNeeded };
     };
@@ -247,7 +251,7 @@ export function ready(theme: Theme, seen: { light: Seen; dark: Seen }): Point[] 
     const isLight = bytesOf(drawings.join("")) <= DRAWINGS;
     const isSmall = bytesOf(JSON.stringify(theme, null, 2)) <= WHOLE;
     return [
-        point("name", "A name of its own", !["", "glint"].includes(theme.name.trim().toLowerCase()), true),
+        point("name", "A name of its own", !["", "Glint", ...taken].some(isIt), true),
         point("look", "A look that isn't Glint's own", !isUsual(theme), true),
         point("author", "Who made it", Boolean(theme.author?.trim())),
         point("about", "A line about it", Boolean(theme.about?.trim())),
@@ -292,7 +296,8 @@ function areWordsFine({ name, author = "", about = "", tags = [] }: Theme): bool
 /** Whether it looks as Glint does, as it says nothing or only what is so anyway. */
 function isUsual(theme: Theme): boolean {
     const said = Object.entries(styleOf(theme)).filter(([key, value]) => value !== OPTIONS[key]?.usual);
-    return isSame({ ...theme, mode: undefined, style: Object.fromEntries(said) }, plain());
+    const backdrop = theme.backdrop === "mica" ? undefined : theme.backdrop;
+    return isSame({ ...theme, mode: undefined, backdrop, style: Object.fromEntries(said) }, plain());
 }
 
 /** Whether it has its colors on each side that it is seen on, or has none at all. */

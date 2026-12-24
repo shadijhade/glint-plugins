@@ -77,6 +77,41 @@ test("a look that has the name of another theme can stay beside it", async () =>
     assert.ok(page.buttons.includes("Saved") && !page.buttons.includes("Keep both"));
 });
 
+test("a number that belongs to the name stays in it", async () => {
+    const saved = [{ ...SAND, name: "Route 66" }];
+    const { glint, page } = await begun({ theme: { ...SEA, name: "Route 66" }, saved }, "finish");
+    await page.press("Keep both");
+    assert.deepEqual(
+        glint.look.saved.map(({ name }) => name),
+        ["Route 66", "Route 66 2"],
+    );
+});
+
+test("a saved look stays the same theme while its effect is changed", async () => {
+    const { glint, page } = await begun({ theme: SEA }, "effects");
+    await page.list("effects").tick(0);
+    await page.tab("Save and share");
+    await page.fill("Name", "Neon Night");
+    await page.press("Save");
+    await page.tab("Effects");
+    await page.fill("at-dusk", 60);
+    await page.tab("Save and share");
+    assert.equal(page.fields.Name, "Neon Night");
+    await page.press("Save");
+    assert.deepEqual(
+        glint.look.saved.map(({ name }) => name),
+        ["Neon Night"],
+    );
+});
+
+test("a name that the gallery has already isn't offered to everyone", async () => {
+    const { page } = await begun({ theme: SEA, shared: [{ ...SAND, name: "Orbit" }] }, "finish");
+    await page.fill("Name", "orbit");
+    await assert.rejects(page.press("Offer it to everyone"));
+    await page.fill("Name", "Orbiter");
+    await page.press("Offer it to everyone");
+});
+
 test("the theme of somebody else gets another name, and the person's own", async () => {
     const { glint, page } = await begun({ theme: { ...SEA, name: "Harbor", author: "Grace" } }, "finish");
     assert.notEqual(page.fields.Name, "Harbor");

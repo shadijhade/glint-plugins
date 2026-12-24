@@ -45,7 +45,9 @@ export function drawn({ work, given }: Studio, easel: Easel, first: Made): Side 
 
     return {
         async opens() {
-            made = easel.in(work.theme, made.use, work.isDark) ?? made;
+            // After "Undo" there can be a drawing of another maker, and the page is called after this one.
+            const on = easel.in(work.theme, made.use, work.isDark);
+            if (on?.maker === made.maker) made = on;
             await drawCalmly();
         },
         blocks: () => [

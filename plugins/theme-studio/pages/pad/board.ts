@@ -52,11 +52,13 @@ export class Board {
 
     /** Goes on with a line. It comes in pieces: the first `begins` it, and the last `ends` it, which can be empty. */
     draws(places: readonly Place[], { begins, ends }: { begins: boolean; ends: boolean }): void {
-        if (begins && places.length > 0) this.#line = { from: this.#here, first: places[0], last: places[0] };
+        // What begins it doesn't come when a button's function still ran then.
+        const isFirst = places.length > 0 && (begins || !this.#line);
+        if (isFirst) this.#line = { from: this.#here, first: places[0], last: places[0] };
         const line = this.#line;
         if (!line) return;
         if (places.length > 0) {
-            this.#here = { ...this.#here, pad: this.#drawn(line, places, begins) };
+            this.#here = { ...this.#here, pad: this.#drawn(line, places, isFirst) };
             line.last = places[places.length - 1];
         }
         if (!ends) return;

@@ -3,13 +3,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isSame, styleOf, withStyle } from "../making/theme.ts";
-import { begun } from "./begun.ts";
+import { begun, listOf } from "./begun.ts";
 
 /** The page of a drawing for the window. `drawing` is what the window has of it. */
 async function opened() {
     const { glint, page } = await begun({}, "background");
     const before = glint.look.theme;
-    await page.list("makers-scene").tick(0);
+    await listOf(page, "makers-scene").tick(0);
     return { glint, page, before, drawing: () => styleOf(glint.look.theme).drawings?.scene };
 }
 
@@ -22,6 +22,15 @@ test("the drawing follows its sliders, and a drag is one step", async () => {
     await page.press("Undo");
     assert.equal(drawing(), first);
     assert.equal(page.fields[id], value);
+});
+
+test("its page is still called after it once the drawing before it is back", async () => {
+    const { page } = await opened();
+    await page.press("Back");
+    await listOf(page, "makers-scene").tick(1);
+    const { title } = page;
+    await page.press("Undo");
+    assert.equal(page.title, title);
 });
 
 test("another drawing keeps what the sliders say, and one of the others can be had", async () => {

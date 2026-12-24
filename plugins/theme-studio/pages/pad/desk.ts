@@ -29,7 +29,7 @@ const RESTS = 3;
 
 /** A creature by chance, in colors of the look that can be told apart. */
 export const creature = (work: Work): Drawing =>
-    newDrawing("creature", chanceSign(newSeed(), inksByChance(inkColors(work.seen))));
+    newDrawing("creature", chanceSign(newSeed(), inksByChance(inkColors(work))));
 
 export class Desk {
     readonly board: Board;

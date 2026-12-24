@@ -18,6 +18,8 @@ export interface Moment {
     readonly joins?: string;
     /** Whether the person wants to have it kept. */
     readonly isKept?: boolean;
+    /** The one that "Undo" came from when it last led here. */
+    readonly onward?: number;
 }
 
 /** All of them, from the oldest to the newest. */
@@ -55,9 +57,9 @@ export function firstIn(history: History): Moment {
 /** The one that "Undo" leads to. */
 export const before = (history: History): Moment | undefined => withId(history, hereIn(history).from);
 
-/** The one that "Redo" leads to: the newest that was made from the one that is seen. */
+/** The one that "Redo" leads to: the one that "Undo" came from, or the newest that was made from the one that is seen. */
 export const after = (history: History): Moment | undefined =>
-    history.moments.findLast(({ from }) => from === history.here);
+    withId(history, hereIn(history).onward) ?? history.moments.findLast(({ from }) => from === history.here);
 
 /** `history` with a change of what is seen. One that goes on with the change before takes its place. */
 export function added(history: History, change: Change): History {
@@ -84,8 +86,11 @@ export function withHere(history: History, change: Partial<Omit<Moment, "id" | "
 }
 
 /** `history` where the moment with this `id` is seen. */
-export const wentTo = (history: History, id: number): History =>
-    withId(history, id) ? { ...history, here: id } : history;
+export function wentTo(history: History, id: number): History {
+    if (!withId(history, id)) return history;
+    const there = { ...history, here: id };
+    return hereIn(history).from === id ? withHere(there, { onward: history.here }) : there;
+}
 
 /** `history` where the moment with this `id` is kept, or no longer. */
 export function keeping(history: History, id: number, isKept: boolean): History {

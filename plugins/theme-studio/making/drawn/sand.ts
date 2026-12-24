@@ -123,7 +123,7 @@ function garden({ seed, values }: How, room: Room, places: readonly Point[], wav
     const stones = places.slice(0, values.stones).flatMap((place, nth) => {
         const stone = stoneOf(dice(`${seed} stone ${nth}`), place, scale);
         if (!isTile) return [stone];
-        const far = Math.max(stone.long + reach, 230 * scale);
+        const far = Math.max(stone.long + reach + gap * 2.5, 230 * scale);
         return repeated(stone.x, stone.y, far, wide, high).map(([x, y]) => ({ ...stone, x, y }));
     });
     const away: Field = (x, y) => awayFrom(stones, x, y, gap * 2.5);

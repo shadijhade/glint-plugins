@@ -142,8 +142,10 @@ function canMeet(one: Look, other: Look): boolean {
 /** The child that comes of a bud. One gene moves more than the others, for each child another one. */
 function grown(bud: Bud): Theme {
     const { look, parents, nth, wild, free, throws, orders } = bud;
-    const isAble = ({ parts, from = 0 }: Gene) => parts.some((part) => free.includes(part)) && wild >= from;
-    const able = orders.genes.filter((name) => isAble(GENES[name]));
+    const named = orders.genes.filter((name) => GENES[name].parts.some((part) => free.includes(part)));
+    const tame = named.filter((name) => wild >= (GENES[name].from ?? 0));
+    // Where only what is for wild ones may change, that moves in the tame ones too, but less.
+    const able = tame.length > 0 ? tame : named;
     if (able.length === 0) return look.theme;
     const first = able[nth % able.length];
     const much = 0.12 + 0.88 * Math.sqrt(wild);

@@ -1,8 +1,9 @@
 // The paint box of the pad: what one can draw in, and what color each of those has in the look that there is.
 
-import { distance, fillOf, isDark, middle, mixed } from "../../making/color.ts";
+import { colorsOf, distance, fillOf, isDark, middle, mixed, readable } from "../../making/color.ts";
 import type { Ink, Pad } from "../../making/pixels.ts";
-import type { Seen } from "../../making/theme.ts";
+import { paletteOf } from "../../making/theme.ts";
+import type { Work } from "../work.ts";
 import { freeBeside, onDrawn, onPicture, WIDE } from "./beside.ts";
 
 /** What always stands in the paint box. What has a "@" is a color of the look, and changes with it. */
@@ -30,7 +31,7 @@ const INKS: readonly { ink: Ink; label: string }[] = [
 const OUTLINE: Ink = "#1e1a2b";
 
 /** How many stand side by side. */
-const ACROSS = 9;
+export const ACROSS = 9;
 
 /** How large the place of one is in the drawing of the paint box, and how much of that is free around it. */
 const PLACE = 70;
@@ -39,10 +40,10 @@ const FREE = 5;
 /** Which of the inks in the paint box is the person's own. The others that are on the pad stand behind it. */
 export const OWN = INKS.length;
 
-/** What is in the paint box: what always is, the person's `own` color, and what else there is on the pad. */
-export function inksFor(pad: Pad, own: Ink): { ink: Ink; label: string }[] {
+/** What is in the paint box: what always is, the person's `own` color, what else is on the pad, and what is `chosen`. */
+export function inksFor(pad: Pad, own: Ink, chosen: Ink): { ink: Ink; label: string }[] {
     const known = new Set([...INKS.map(({ ink }) => ink), own]);
-    const others = new Set(pad.cells.filter((ink) => ink && !known.has(ink)) as Ink[]);
+    const others = new Set([...pad.cells, chosen].filter((ink) => ink && !known.has(ink)) as Ink[]);
     return [
         ...INKS,
         { ink: own, label: "Your own color" },
@@ -50,13 +51,27 @@ export function inksFor(pad: Pad, own: Ink): { ink: Ink; label: string }[] {
     ];
 }
 
-/** What color each ink has where the window is in the colors `seen`. */
-export function inkColors(seen: Seen): (ink: Ink) => string {
-    const second = () => fillOf(seen.accent).to ?? fillOf(seen.glow ?? "").to ?? seen.folder;
+/** What color Glint gives each ink where the window has the look of `work`. */
+export function inkColors({
+    theme,
+    isDark: isDarkSide,
+    seen,
+}: Pick<Work, "theme" | "isDark" | "seen">): (ink: Ink) => string {
+    const own = paletteOf(theme, isDarkSide);
+    const [accent, glow] = [fillOf(seen.accent), fillOf(own.glow ?? "")];
+    // The highlight is read on all grounds, where the look names one of them or a highlight.
+    const isTurned = isDark(middle(seen.window)) !== isDark(seen.sheet);
+    const grounds = [...(isTurned ? [] : colorsOf(seen.window)), seen.sheet, seen.panel];
+    const isOwn = ["accent", "window", "sheet", "panel", "text", "quiet"].some((key) => own[key]);
+    const all: Readonly<Record<string, string>> = {
+        ...seen,
+        accent: isOwn ? readable(accent.from, grounds) : accent.from,
+        second: accent.to ?? glow.to ?? own.glow ?? seen.folder,
+    };
     return (ink) => {
         if (!ink.startsWith("@")) return ink;
         const [role, part] = ink.slice(1).split("-");
-        const color = middle((role === "second" ? second() : seen[role]) ?? seen.text);
+        const color = middle(all[role] ?? seen.text);
         return part ? mixed(middle(seen.window), color, Number(part) / 100) : color;
     };
 }
@@ -83,6 +98,16 @@ export function placeOf(number: number, count: number): { across: number; down: 
 export function numberAt(across: number, down: number, count: number): number {
     const at = (part: number, of: number) => Math.min(of - 1, Math.floor(part * of));
     return Math.min(count - 1, at(down, rowsFor(count)) * ACROSS + at(onDrawn(across), ACROSS));
+}
+
+/** The number of the ink where the handle goes `from` one. A key moves it by a column, which is less than a row is high. */
+export function numberFrom(from: number, across: number, down: number, count: number): number {
+    const here = placeOf(from, count);
+    const steps = Math.abs(down - here.down) / here.step;
+    const isKey =
+        across === here.across && (down === 0 || down === 1 || [1, 5].some((far) => Math.abs(steps - far) < 1e-6));
+    const next = from + Math.sign(down - here.down) * ACROSS;
+    return isKey && next >= 0 && next < count ? next : numberAt(across, down, count);
 }
 
 /** The picture of the paint box. What changes with the look is round in it, and what stays as it is has corners. */

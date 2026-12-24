@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startGlint } from "glint/test";
 import plugin from "../main.ts";
-import { plain, styleOf, withStyle } from "../making/theme.ts";
+import { isSame, plain, styleOf, withStyle } from "../making/theme.ts";
+import { WAYS } from "../pages/pad/arranged.ts";
 import manifest from "../plugin.json" with { type: "json" };
 import { begun } from "./begun.ts";
 
@@ -90,6 +91,30 @@ test("several are put on with one press, and taken away with the next", async ()
         await page.list("ways").untick(2);
         assert.equal(stickers().length, 1);
     }
+});
+
+test("a small head becomes a usual one for the stickers in it", async () => {
+    const { glint, page } = await begun({ theme: withStyle(plain(), { head: "small" }) }, "stickers");
+    const way = WAYS.findIndex(({ on }) => on === "head");
+    await page.list("ways").tick(way);
+    const { head, stickers } = styleOf(glint.look.theme);
+    assert.equal(head, undefined);
+    assert.ok(stickers.length > 0);
+});
+
+test("the person hears of it when no more stickers or drawings have room", async () => {
+    const sticker = { draw: "heart", on: "panel" };
+    const many = withStyle(plain(), { stickers: Array.from({ length: 22 }, () => sticker) });
+    const full = await begun({ theme: many }, "stickers");
+    await full.page.list("ways").tick(WAYS.findIndex(({ on }) => on === "files"));
+    assert.equal(styleOf(full.glint.look.theme).stickers.length, 24);
+    assert.deepEqual(full.page.notices, ["There is room for 24 stickers"]);
+    const drawings = Object.fromEntries(Array.from({ length: 64 }, (_, at) => [`drawing-${at}`, "<svg/>"]));
+    const theme = withStyle(plain(), { drawings });
+    const { glint, page } = await begun({ theme }, "stickers");
+    await page.press("Stick it on");
+    assert.ok(isSame(glint.look.theme, theme));
+    assert.deepEqual(page.notices, ["There is no room for more drawings"]);
 });
 
 test("a picture is on the pad in cells, and a drawing is stuck on as it is", async () => {

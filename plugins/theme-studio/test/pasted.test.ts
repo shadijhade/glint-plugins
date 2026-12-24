@@ -30,6 +30,11 @@ test("colors are found as CSS writes them", () => {
     assert.deepEqual(colorsOf("oklch(1 0 0) oklch(0% none 40deg)"), ["#ffffff", "#000000"]);
 });
 
+test("colors are found in a palette of GIMP", () => {
+    const palette = "GIMP Palette\nName: Harbor 2026\nColumns: 3\n# 12 of them\n 38  70  83\tDeep\n233 196 106 Sand\n";
+    assert.deepEqual(colorsOf(palette), ["#264653", "#e9c46a"]);
+});
+
 test("a color that comes often counts for more, and all shares are one whole", () => {
     const [first, second] = colorsIn("#264653 #e9c46a #e9c46a #e9c46a");
     assert.ok(second.share > first.share);

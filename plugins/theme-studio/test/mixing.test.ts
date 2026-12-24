@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { differs, isSame, plain, styleOf, withColors, withStyle } from "../making/theme.ts";
-import { begun } from "./begun.ts";
+import { begun, listOf } from "./begun.ts";
 
 const RED = withStyle(withColors(plain(), false, { accent: "#c81e1e" }), { corners: "round", scene: "dunes" });
 const SEA = { ...withStyle(withColors(plain(), false, { window: "#cfe6f0" }), { scene: "sea" }), name: "Sea" };
@@ -15,7 +15,7 @@ async function withSea() {
     const { glint, page } = await begun({ theme: RED, saved: [SEA, WOOD] }, "garden");
     await page.press("Mix with another look");
     await page.tab("Yours");
-    await page.list("second own").tick(0);
+    await listOf(page, "second own").tick(0);
     return { glint, page };
 }
 
@@ -52,7 +52,7 @@ test("each of the two looks can be had as a whole", async () => {
 test("another second look is mixed into the same first one", async () => {
     const { glint, page } = await withSea();
     await page.press("Mix with another look");
-    await page.list("second own").tick(1);
+    await listOf(page, "second own").tick(1);
     assert.deepEqual(
         page.list("both").tiles.map(({ title }) => title),
         ["This one", "Wood"],

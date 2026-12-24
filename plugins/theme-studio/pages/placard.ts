@@ -7,13 +7,13 @@ import { put } from "./put.ts";
 import type { Said } from "./said.ts";
 import type { Side, Studio } from "./studio.ts";
 
-export function placard({ work, given }: Studio, said: Said): Side {
+export function placard({ given }: Studio, said: Said): Side {
     let shape: Shape = "wide";
 
     function drawn(): string {
         const { author } = said.words;
         const by = author.trim() && say("by {name}", { name: author.trim() });
-        return poster(said.theme, work.seen, shape, { by, made: say("Made in Glint") });
+        return poster(said.theme, said.shown.seen, shape, { by, made: say("Made in Glint") });
     }
 
     return {

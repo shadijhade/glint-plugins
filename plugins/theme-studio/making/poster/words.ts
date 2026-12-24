@@ -126,8 +126,10 @@ function heightOf(text: string, font = "Segoe UI"): [rise: number, drop: number]
     if (SQUARE.test(text) || PICTURE.test(text)) return [0.86, PICTURE.test(text) ? 0.18 : 0.1];
     if (isFromRight(text)) return [0.76, 0.3];
     const { high = 0.71 } = measureOf(font);
+    // A mark over a large letter stands above all others.
+    const mark = /\p{Lu}[\u0300-\u030c]/u.test(text.normalize("NFD")) ? 0.26 : 0;
     // Where none of them goes up over the others, all are low.
-    return [/^[acegm-su-z\s]+$/.test(text) ? high * 0.72 : high, 0];
+    return [/^[acegm-su-z\s]+$/.test(text) ? high * 0.72 : high + mark, 0];
 }
 
 /** What a text has to fit into: how wide and how high that is, how large it is at most, and on how many lines. */
@@ -156,7 +158,17 @@ export function fitted(text: string, { font, weight = 400, wide, high, most, lin
 
 /** `text` on as few lines as it can be, none wider than `wide`, and all of them about as long as each other. */
 export function wrapped(text: string, size: number, wide: number, font?: string): string[] {
-    const [words, between] = SQUARE.test(text) ? [[...text], ""] : [text.split(/\s+/), " "];
+    // A word that is wider than a line, such as an address, goes on on the next one.
+    const pieces = (word: string) => {
+        const all = [""];
+        for (const letter of word) {
+            const longer = all[all.length - 1] + letter;
+            if (longer !== letter && wideOf(longer, font) * size > wide) all.push(letter);
+            else all[all.length - 1] = longer;
+        }
+        return all;
+    };
+    const [words, between] = SQUARE.test(text) ? [[...text], ""] : [text.split(/\s+/).flatMap(pieces), " "];
     const within = (most: number) =>
         words.reduce<string[]>((lines, word) => {
             const longer = `${lines.at(-1)}${between}${word}`;

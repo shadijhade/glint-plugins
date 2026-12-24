@@ -20,14 +20,15 @@ const PLACES: Readonly<Record<string, () => string>> = {
     tokens: () => say("Open it with a plugin that reads design tokens"),
 };
 
-export function elsewhere({ work, given }: Studio, said: Said): Side {
+export function elsewhere({ given }: Studio, said: Said): Side {
     let form: Form = FORMS[0];
     return {
         blocks() {
-            const text = form.write(said.theme, work.seen, work.isDark);
+            const { isDark, seen, other } = said.shown;
+            const text = form.write(said.theme, seen, isDark, other);
             const label = say(form.label);
             return [
-                ui.picture(new TextEncoder().encode(screenOf(form.id, text, work.seen)), label),
+                ui.picture(new TextEncoder().encode(screenOf(form.id, text, seen)), label),
                 ui.choice(
                     say("Program"),
                     form.id,

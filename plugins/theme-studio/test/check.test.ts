@@ -67,6 +67,8 @@ const undone = (theme: Theme) =>
 
 test("the list says what a theme lacks before others get it", () => {
     assert.deepEqual(undone(plain()), ["name", "look", "author", "about", "tags"]);
+    // As Glint says how it looks when nobody has changed that.
+    assert.ok(undone({ ...plain(), mode: "system", backdrop: "mica" }).includes("look"));
     const colors = { window: "#101820", accent: "#ffb45a", folder: "#e89a3c" };
     const lamp = { ...withColors(plain("Lamp"), true, colors), author: "Ada", about: "A warm light.", tags: ["dark"] };
     assert.deepEqual(undone(lamp), ["sides"]);

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { differs, isSame, plain, withColors, withStyle } from "../making/theme.ts";
-import { begun } from "./begun.ts";
+import { begun, listOf } from "./begun.ts";
 
 const RED = withStyle(withColors(plain(), false, { accent: "#c81e1e" }), { corners: "round", scene: "dunes" });
 const SEA = { ...withStyle(withColors(plain(), false, { window: "#cfe6f0" }), { scene: "sea" }), name: "Sea" };
@@ -60,7 +60,7 @@ test("a saved theme is the second parent", async () => {
     const { glint, page } = await begun({ theme: RED, saved: [SEA] }, "garden");
     await page.press("A second parent");
     await page.tab("Yours");
-    await page.list("second own").tick(0);
+    await listOf(page, "second own").tick(0);
     assert.equal(page.openTab, "Garden");
     assert.ok(isSame(glint.look.theme, RED));
     assert.equal(page.list("parents").tiles.length, 2);

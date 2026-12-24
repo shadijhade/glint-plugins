@@ -26,6 +26,14 @@ test("what was ahead is still there after a change", () => {
     assert.equal(after(wentTo(history, 1))?.label, "Green");
 });
 
+test("one goes on to where one went back from, not to what is newest", () => {
+    let history = added(begun(change("First", 0)), change("Red", 10));
+    history = added(wentTo(history, 1), change("Green", 20));
+    history = wentTo(wentTo(history, 2), 1);
+    assert.equal(after(history)?.label, "Red");
+    assert.equal(after(wentTo(wentTo(history, 3), 1))?.label, "Green");
+});
+
 test("a drag is one change", () => {
     let history = begun(change("First", 0));
     for (const at of [100, 200, 1_500, 2_900]) history = added(history, change(`Turned ${at}`, at, "turn"));

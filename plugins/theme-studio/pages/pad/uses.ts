@@ -19,6 +19,7 @@ interface Sticker {
     readonly at?: string;
     readonly x?: number;
     readonly y?: number;
+    readonly size?: number;
 }
 
 /** What is on every folder, and what is in the title bar in place of Glint's own mark. */
@@ -55,7 +56,7 @@ const DRAWN = "drawn-";
 export const MOST_STICKERS = 24;
 
 /** Where a sticker is that says nothing of it. */
-const USUAL = { at: "bottom-end", x: 24, y: 24 };
+const USUAL = { at: "bottom-end", x: 24, y: 24, size: 120 };
 
 /** How large a drawing is that is stuck on, and how far one is from the next. */
 const HIGH = 128;
@@ -72,6 +73,19 @@ export const isFrom = ({ name }: Drawing, id: string): boolean => name.startsWit
 
 /** The drawings that `theme` has, by their names. */
 const drawingsOf = (theme: Theme): Readonly<Record<string, string>> => styleOf(theme).drawings ?? {};
+
+/**
+ * The drawing as a look has it. An icon and a pattern are known as one of its uses by the same text, and two drawings can
+ * look alike. So it says which one it is: its first path ends with moves to places of its own, where nothing is drawn.
+ */
+function textOf({ name, pad }: Drawing): string {
+    const number = Number.parseInt(name.slice(-4), 36) || 0;
+    const moves = number
+        .toString(8)
+        .padStart(8, "0")
+        .replace(/(.)(.)/g, "M$1 $2");
+    return svgOf(pad).replace("z'/>", `z${moves}'/>`);
+}
 
 /** What is drawn in `svg`, without the frame around it. */
 const shapesIn = (svg: string): string => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
@@ -116,10 +130,11 @@ export function isPattern(theme: Theme, name: string): boolean {
 export const isSign = (theme: Theme, sign: Sign, name: string): boolean => styleOf(theme)[sign] === `own:${name}`;
 
 /** `theme` with the drawing as it is on the pad, wherever it has it. The same theme if it has no other. */
-export function withDrawing(theme: Theme, { name, pad }: Drawing): Theme {
+export function withDrawing(theme: Theme, drawing: Drawing): Theme {
+    const { name, pad } = drawing;
     const before = padIn(theme, name);
     if (!(name in drawingsOf(theme)) || (before && isAlike(before, pad))) return theme;
-    const svg = svgOf(pad);
+    const svg = textOf(drawing);
     const drawings = { ...drawingsOf(theme), [name]: svg };
     for (const icon of iconsOf(theme, name)) drawings[icon] = svg;
     if (isPattern(theme, name)) drawings.pattern = tileOf(svg, pad.size);
@@ -128,9 +143,9 @@ export function withDrawing(theme: Theme, { name, pad }: Drawing): Theme {
 
 /** `theme` with the drawing among its own, for something that shows it. */
 export function having(theme: Theme, drawing: Drawing): Theme {
-    const { name, pad } = drawing;
+    const { name } = drawing;
     if (name in drawingsOf(theme)) return withDrawing(theme, drawing);
-    return withStyle(theme, { drawings: { ...drawingsOf(theme), [name]: svgOf(pad) } });
+    return withStyle(theme, { drawings: { ...drawingsOf(theme), [name]: textOf(drawing) } });
 }
 
 /** `theme` without the drawings of the pad that nothing shows any more. */
@@ -167,7 +182,7 @@ function withSticker(theme: Theme, name: string, size: number): Theme {
         y: USUAL.y + Math.floor(number / 4) * (size + APART),
     }));
     const isFree = ({ x, y }: { x: number; y: number }) =>
-        corner.every((one) => Math.abs(one.x - x) >= size || Math.abs(one.y - y) >= size);
+        corner.every((one) => x >= one.x + one.size || one.x >= x + size || y >= one.y + one.size || one.y >= y + size);
     const sticker = { draw: `own:${name}`, at: USUAL.at, ...(places.find(isFree) ?? places[0]), size };
     return swept(withStyle(theme, { stickers: [...stickers, sticker] }));
 }

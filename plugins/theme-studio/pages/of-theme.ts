@@ -34,6 +34,7 @@ export function windows<One extends Choice>(
     id: string,
     choices: readonly One[],
     wear: (choice: One) => unknown = (choice) => put(work, choice),
+    size: "medium" | "large" = "medium",
 ): Block {
     const { backdrop } = work.theme;
     // One that says nothing of what is behind the window leaves that as it is.
@@ -42,7 +43,7 @@ export function windows<One extends Choice>(
     const on = same.find(({ isDark }) => isDark === work.isDark) ?? same[0];
     return ui.tiles(choices, {
         id,
-        size: "medium",
+        size,
         pick: "one",
         picked: on ? [on] : [],
         picture: ({ theme, isDark }) => looks.picture(theme, { isDark }),

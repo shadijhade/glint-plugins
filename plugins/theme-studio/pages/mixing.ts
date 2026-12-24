@@ -32,6 +32,9 @@ interface Group {
     readonly themes: readonly Theme[];
 }
 
+/** How often one was chosen. The tiles are others then: Glint would show them as they were left, with the tick. */
+let times = 0;
+
 /** Looks to choose a second one from: those `near`, the person's own, those of others and new ones. `takes` gets it. */
 export function second(work: Work, near: readonly Theme[], takes: (look: Look) => Promise<void>): Side {
     let groups: Group[] = [];
@@ -61,12 +64,16 @@ export function second(work: Work, near: readonly Theme[], takes: (look: Look) =
                 ui.tabs(open, groups, (value) => void (open = value)),
                 open === "new" && ui.button(say("Others"), others, { icon: "dices" }),
                 ui.tiles(themes, {
-                    id: `second ${open}`,
+                    id: `second ${open} ${times}`,
                     size: "medium",
                     pick: "one",
                     picture: (theme) => windowOf(theme, work),
                     title: ({ name }) => name,
-                    change: async ([theme]) => theme && (await takes({ theme, sides: await sidesOf(theme) })),
+                    change: async ([theme]) => {
+                        if (!theme) return;
+                        times += 1;
+                        await takes({ theme, sides: await sidesOf(theme) });
+                    },
                 }),
             ];
         },

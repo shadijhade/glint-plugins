@@ -53,7 +53,9 @@ export function effects({ work }: Studio): Side {
         const { base, sides, alone } = layers();
         const each = on.map(({ effect, strength }) => ({ id: effect.id, strength }));
         const theme = await applied(base, each, (theme) => (theme === base ? sides : sidesOf(theme)));
-        await work.change(label, () => theme, { joins });
+        // A look that was saved with its effects goes on as that theme. Without any it is again what it was before them.
+        const words = ({ name, author, about, tags }: Theme) => (on.length > 0 ? { name, author, about, tags } : {});
+        await work.change(label, (now) => ({ ...theme, ...words(now) }), { joins });
         known.set(work.theme, { base, sides, on, alone });
     }
 

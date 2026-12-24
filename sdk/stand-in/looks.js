@@ -46,6 +46,8 @@ export class Looks {
      * has offered to everyone.
      */
     look;
+    /** Whether Windows is dark. A look can go with that. */
+    #isWindowsDark;
     #shared;
     #wallpaper;
     #options;
@@ -59,6 +61,7 @@ export class Looks {
         this.#may = may;
         theme ??= { glint: "theme", version: 1, name: "", style: {} };
         this.look = { theme, isDark, saved: [...saved], exported: [], offered: [] };
+        this.#isWindowsDark = isDark;
         this.#shared = shared;
         this.#wallpaper = wallpaper;
         this.#options = options;
@@ -72,7 +75,8 @@ export class Looks {
 
     wear({ theme, dark }) {
         this.#given();
-        Object.assign(this.look, { theme, isDark: dark ?? this.look.isDark });
+        const sides = { light: false, dark: true, system: this.#isWindowsDark };
+        Object.assign(this.look, { theme, isDark: dark ?? sides[theme.mode] ?? this.look.isDark });
     }
 
     colors({ theme, dark }) {
@@ -122,11 +126,12 @@ export class Looks {
         return this.#given(Array.from({ length: Math.min(count, 24) }, idea));
     }
 
-    read({ text, name = "" }) {
+    read({ text }) {
         this.#given();
         const read = JSON.parse(text);
         if (read?.glint !== "theme") throw new Error("That is no theme");
-        return { answer: { ...read, name: read.name || name } };
+        if (!read.name) throw new Error("The theme has no name");
+        return { answer: read };
     }
 
     write({ theme }) {

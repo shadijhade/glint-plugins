@@ -1,6 +1,6 @@
 // The studio itself: its tabs, the buttons below them, and what takes the place of a tab for a while.
 
-import { type Content, looks, type Page, type Stay, store, tidy, ui } from "glint";
+import { type Content, looks, type Page, type Stay, store, ui } from "glint";
 import { say } from "../words.ts";
 import { background } from "./background.ts";
 import { bars } from "./bars.ts";
@@ -86,8 +86,8 @@ export async function studio(
     covers?: (studio: Studio) => Promise<Over>,
 ): Promise<() => Page> {
     const shelf = new Shelf();
-    given.signal.addEventListener("abort", () => tidy(() => shelf.write()));
-    const [work, last] = await Promise.all([Work.begin(shelf), first ?? store.get(OPEN)]);
+    given.signal.addEventListener("abort", () => shelf.write());
+    const [work, last] = await Promise.all([Work.begin(shelf, given.notify), first ?? store.get(OPEN)]);
     const made = new Map<Tab, Side>();
     let tab: Tab = isTab(last) ? last : "start";
     /** What is in the place of the tab. The last of them is seen. */

@@ -40,7 +40,11 @@ export function background(studio: Studio): Side {
 
     const sliders = (made: Made) => studio.over(say(made.maker.label), drawn(studio, easel, made));
 
+    /** How often one of the wall was put on. The wall is another one then: Glint would show it as it was left, with the tick. */
+    let times = 0;
+
     async function put(made: Made): Promise<void> {
+        times += 1;
         await work.change(say(made.maker.label), (theme) => easel.put(theme, made));
         await sliders(made);
     }
@@ -67,14 +71,14 @@ export function background(studio: Studio): Side {
         return [
             on && ui.button(say("Adjust the drawing"), () => sliders(on), { icon: "sliders-horizontal" }),
             ui.tiles(wall, {
-                id: `makers-${use}`,
+                id: `makers-${use} ${times}`,
                 size: "medium",
                 pick: "one",
-                picked: wall.filter(({ made }) => made === on),
+                picked: wall.filter(({ made }) => made.maker === on?.maker),
                 picture: ({ picture }) => picture,
                 title: ({ made }) => say(made.maker.label),
                 change: ([one]) => one && put(one.made),
-                open: ({ made }) => (made === on ? sliders(made) : put(made)),
+                open: ({ made }) => (made.maker === on?.maker ? sliders(on) : put(made)),
             }),
             ui.button(hasAll ? say("Show fewer") : say("Show all"), () => ((hasAll = !hasAll), hang()), {
                 icon: hasAll ? "chevron-up" : "chevron-down",

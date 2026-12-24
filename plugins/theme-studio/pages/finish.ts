@@ -2,7 +2,7 @@
 
 import { type Content, looks, ui } from "glint";
 import { ready } from "../making/check.ts";
-import { MOST_TAGS, type Tag, tagsFor } from "../making/fits.ts";
+import { MOST_TAGS, tagsFor } from "../making/fits.ts";
 import { paletteOf } from "../making/theme.ts";
 import { say } from "../words.ts";
 import { asText } from "./as-text.ts";
@@ -19,7 +19,6 @@ const FEW = 6;
 export function finish(studio: Studio): Side {
     const { work, given } = studio;
     const said = new Said(work);
-    let tags: readonly Tag[] = [];
     let hasAllTags = false;
 
     const door = (label: string, icon: string, side: () => Side) =>
@@ -56,6 +55,8 @@ export function finish(studio: Studio): Side {
     /** The tags to press: those of the theme and those that go with it, and all others once the person asks for them. */
     function tagging(): Content {
         const chosen = said.words.tags;
+        const { isDark, seen } = said.shown;
+        const tags = tagsFor(work.theme, isDark, seen);
         const own = chosen.filter((tag) => !tags.some((one) => one.tag === tag));
         const usual = tags.filter(({ tag, fits }, at) => hasAllTags || (fits && at < FEW) || chosen.includes(tag));
         const all = [...own, ...usual.map(({ tag }) => tag)];
@@ -116,7 +117,7 @@ export function finish(studio: Studio): Side {
     }
 
     function sharing(): Content {
-        const missing = ready(said.theme, work.sides).filter(({ isDone }) => !isDone);
+        const missing = ready(said.theme, work.sides, said.taken).filter(({ isDone }) => !isDone);
         const needed = missing.filter(({ isNeeded }) => isNeeded);
         const [lead, points] =
             needed.length > 0
@@ -129,7 +130,10 @@ export function finish(studio: Studio): Side {
                 off: needed.length > 0,
             }),
             ui.button(say("Save its file"), () => looks.export(said.theme), { icon: "file-down" }),
-            ui.button(say("Copy its text"), async () => given.copy(await looks.write(said.theme)), { icon: "copy" }),
+            ui.button(say("Copy its text"), async () => given.copy(await looks.write(said.theme)), {
+                icon: "copy",
+                off: !said.words.name.trim(),
+            }),
             door(say("A poster of it"), "image", () => placard(studio, said)),
             door(say("For other programs"), "app-window", () => elsewhere(studio, said)),
             points.length > 0
@@ -139,10 +143,7 @@ export function finish(studio: Studio): Side {
     }
 
     return {
-        async opens() {
-            await said.opens();
-            tags = tagsFor(work.theme, work.isDark, work.seen);
-        },
+        opens: () => said.opens(),
         blocks(): Content {
             const { words, origin } = said;
             return [

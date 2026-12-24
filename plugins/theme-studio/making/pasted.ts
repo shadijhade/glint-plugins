@@ -18,6 +18,9 @@ const NUMBER = /none|(-?(?:\d+\.?\d*|\.\d+))(%|deg|turn|rad)?/gi;
 /** Six digits for each color, one behind another, as in "264653-2a9d8f-e9c46a" or "2646532a9d8fe9c46a". */
 const LISTED = /(?<![0-9a-z])[0-9a-f]{6}(?:[-,;\s_+]*[0-9a-f]{6})*(?![0-9a-z])/gi;
 
+/** A color in a palette of GIMP: three numbers from 0 to 255, and its name after them. */
+const COUNTED = /^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})(?!\S)/gm;
+
 /**
  * The colors in `text`, the first ones first: it is taken for the largest. A color that comes more often counts for more.
  * Digits without a sign before them are colors only where nothing is written as CSS has it.
@@ -27,9 +30,14 @@ export function colorsIn(text: string): Main[] {
         return digits ? digits.split(/[-,:]/).map(ofDigits) : [ofNumbers(name.toLowerCase(), numbers)];
     });
     const listed = [...text.matchAll(LISTED)].flatMap(([list]) => list.match(/[0-9a-f]{6}/gi) ?? []);
-    const all = written.some(Boolean) ? written : listed.map((digits) => `#${digits.toLowerCase()}`);
+    const counted = text.startsWith("GIMP Palette")
+        ? [...text.matchAll(COUNTED)].map(([, ...numbers]) => ofNumbers("rgb", numbers.join(" ")))
+        : [];
+    const [all] = [counted, written, listed.map((digits) => `#${digits.toLowerCase()}`)].filter((one) =>
+        one.some(Boolean),
+    );
     const often = new Map<string, number>();
-    for (const color of all) if (color) often.set(color, (often.get(color) ?? 0) + 1);
+    for (const color of all ?? []) if (color) often.set(color, (often.get(color) ?? 0) + 1);
     const others: [color: string, times: number][] = [];
     for (const [color, times] of often) {
         if (others.length === MOST) break;

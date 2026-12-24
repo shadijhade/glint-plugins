@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isSame, plain, styleOf, withStyle } from "../making/theme.ts";
 import { bare } from "../pages/background/small.ts";
-import { begun } from "./begun.ts";
+import { begun, listOf } from "./begun.ts";
 
 /** The studio with the second drawing for the window on it, and the tab behind the page of that drawing. */
 async function withDrawing() {
     const { glint, page } = await begun({}, "background");
-    await page.list("makers-scene").tick(1);
+    await listOf(page, "makers-scene").tick(1);
     const { title } = page;
     const drawing = styleOf(glint.look.theme).drawings?.scene;
     await page.press("Back");
@@ -21,13 +21,23 @@ test("a drawing goes on where it is for, and can be taken back", async () => {
     for (const [label, use] of Object.entries({ Window: "scene", Pattern: "pattern", Header: "head" })) {
         await page.tab(label);
         const before = glint.look.theme;
-        await page.list(`makers-${use}`).tick(0);
+        await listOf(page, `makers-${use}`).tick(0);
         assert.ok(styleOf(glint.look.theme).drawings?.[use]?.startsWith("<svg"), label);
         await page.press("Back");
-        assert.deepEqual(page.list(`makers-${use}`).ticked, [0], label);
+        assert.deepEqual(listOf(page, `makers-${use}`).ticked, [0], label);
         await page.press("Undo");
         assert.ok(isSame(glint.look.theme, before), label);
     }
+});
+
+test("a drawing that was taken back is not ticked any more, and no other press puts it on again", async () => {
+    const { glint, page } = await begun({}, "background");
+    await listOf(page, "makers-scene").tick(1);
+    await page.press("Undo");
+    await page.press("Back");
+    assert.deepEqual(listOf(page, "makers-scene").ticked, []);
+    await page.press("Show all");
+    assert.equal(styleOf(glint.look.theme).drawings, undefined);
 });
 
 test("the sliders of a drawing are there again for as long as it is on", async () => {
@@ -57,9 +67,9 @@ test("a tile shows what is behind the window, or behind the name where it is for
 
 test("there are more kinds of drawings than are seen at first", async () => {
     const { page } = await begun({}, "background");
-    const few = page.list("makers-scene").tiles.length;
+    const few = listOf(page, "makers-scene").tiles.length;
     await page.press("Show all");
-    assert.ok(page.list("makers-scene").tiles.length > few);
+    assert.ok(listOf(page, "makers-scene").tiles.length > few);
     await page.press("Show fewer");
-    assert.equal(page.list("makers-scene").tiles.length, few);
+    assert.equal(listOf(page, "makers-scene").tiles.length, few);
 });

@@ -8,7 +8,12 @@ once, and every step can be taken back.
 - A word or a mood, such as "rainy night" or "old maps". Six looks come up for it, and six others when you ask.
 - A picture, or your wallpaper. Drag the dot over the picture, and the window takes the color that is under it.
 - An hour of the day. Drag the sun through the sky, and the window goes from dawn to midnight with it.
-- One color, some colors from a text, or a theme for VS Code, Windows Terminal or base16.
+- **This or that?** Take the one of two looks that you like better. After a few times it knows your taste, and makes six
+  looks for it.
+- **A coat of arms.** Type a name, and see the shields that go with it: a lion, an owl, a ship. Each one dresses the
+  whole window, and a name always has the same ones.
+- One color, some colors from a text, or a theme for VS Code, base16 or a terminal: Windows Terminal, iTerm, Kitty,
+  Ghostty, Alacritty, WezTerm or foot.
 - Nothing at all: press **Surprise me**.
 
 **Make it yours**

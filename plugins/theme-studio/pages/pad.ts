@@ -18,7 +18,7 @@ import { say } from "../words.ts";
 import { freeBeside, onDrawn, WIDE } from "./pad/beside.ts";
 import type { Hand } from "./pad/board.ts";
 import type { Desk } from "./pad/desk.ts";
-import { boxOf, inkColors, inksFor, numberAt, OWN, placeOf } from "./pad/inks.ts";
+import { boxOf, inkColors, inksFor, numberFrom, OWN, placeOf } from "./pad/inks.ts";
 import { newDrawing } from "./pad/uses.ts";
 import type { Work } from "./work.ts";
 
@@ -37,10 +37,14 @@ const MIRROR_ICONS: Readonly<Record<Mirror, string>> = {
 };
 
 /** The pad itself, and what is needed with each stroke. */
-export function padToDraw({ seen, isDark }: Work, desk: Desk): Content {
+export function padToDraw(work: Work, desk: Desk): Content {
     const { board } = desk;
-    const colors = inkColors(seen);
-    const picture = pictureOf(board.pad, WIDE, colors, { isDark, mirror: board.mirror, free: freeBeside(WIDE) });
+    const colors = inkColors(work);
+    const picture = pictureOf(board.pad, WIDE, colors, {
+        isDark: work.isDark,
+        mirror: board.mirror,
+        free: freeBeside(WIDE),
+    });
     return [
         ui.picture(picture, say("The pad"), {
             id: "pad",
@@ -65,7 +69,7 @@ export function padToDraw({ seen, isDark }: Work, desk: Desk): Content {
 /** The colors to draw with. */
 function paintBox(desk: Desk, colors: (ink: string) => string): Content {
     const { board } = desk;
-    const inks = inksFor(board.pad, desk.own);
+    const inks = inksFor(board.pad, desk.own, board.ink);
     const at = desk.hasOwn
         ? OWN
         : Math.max(
@@ -83,14 +87,17 @@ function paintBox(desk: Desk, colors: (ink: string) => string): Content {
                 id: "inks",
                 handles: [{ ...placeOf(at, inks.length), label: say(inks[at].label), color: colors(inks[at].ink) }],
                 move: (_handle, across, down) => {
-                    const number = numberAt(across, down, inks.length);
+                    const number = numberFrom(at, across, down, inks.length);
                     [board.ink, desk.hasOwn] = [inks[number].ink, number === OWN];
                 },
             },
         ),
         desk.hasOwn &&
             ui.color(say("Your own color"), desk.own, {
-                change: (color) => void (desk.own = board.ink = color),
+                change: (color) => {
+                    desk.own = board.ink = color;
+                    return desk.keep();
+                },
             }),
     ];
 }

@@ -25,7 +25,7 @@ import {
 import { padSettings, padToDraw } from "./pad.ts";
 import type { Side, Studio } from "./studio.ts";
 
-export function stickers({ work }: Studio): Side {
+export function stickers({ work, given }: Studio): Side {
     let desk: Desk;
     /** The signs to begin with, each as it looks in the colors that there are. */
     let begins: (Begin & { picture: Uint8Array<ArrayBuffer> })[] = [];
@@ -37,12 +37,11 @@ export function stickers({ work }: Studio): Side {
         return work.change(label, make);
     };
 
-    const many = several(work, (make) => change(say("Stickers"), make));
+    const many = several(work, (make) => change(say("Stickers"), make), given);
 
     /** What the drawing can be for besides a sticker. A press puts it there, and the next one takes it away again. */
     function uses(): Content {
-        const { drawing } = desk.board;
-        const { name } = drawing;
+        const { name } = desk.board.drawing;
         const { theme } = work;
         const use = (label: string, icon: string, isThere: boolean, put: (theme: Theme, isOn: boolean) => Theme) =>
             ui.button(label, () => change(label, (theme) => put(theme, !isThere)), { icon: isThere ? "check" : icon });
@@ -50,27 +49,30 @@ export function stickers({ work }: Studio): Side {
         return [
             ui.text(`### ${say("Use it for more")}`),
             use(say("On all folders"), "folder", isSign(theme, "folderSign", name), (theme, isOn) =>
-                withSign(theme, "folderSign", drawing, isOn),
+                withSign(theme, "folderSign", desk.board.drawing, isOn),
             ),
             use(say("In the title bar"), "panel-top", isSign(theme, "emblem", name), (theme, isOn) =>
-                withSign(theme, "emblem", drawing, isOn),
+                withSign(theme, "emblem", desk.board.drawing, isOn),
             ),
             use(say("As a pattern"), "grid-3x3", isPattern(theme, name), (theme, isOn) =>
-                withPattern(theme, drawing, isOn),
+                withPattern(theme, desk.board.drawing, isOn),
             ),
             ui.choice(
                 say("As the icon of"),
                 iconIn(theme, name) ?? "",
                 [{ value: "", label: say("Nothing") }, ...icons],
-                { change: (icon) => change(say("Icon"), (theme) => withIcon(theme, drawing, icon || undefined)) },
+                {
+                    change: (icon) =>
+                        change(say("Icon"), (theme) => withIcon(theme, desk.board.drawing, icon || undefined)),
+                },
             ),
         ];
     }
 
-    /** The other drawings of the look. One that is pressed is on the pad again. */
+    /** The drawings of the look, with the one on the pad ticked. Another one that is pressed is on it again. */
     function others(): Content {
-        const colors = inkColors(work.seen);
-        const all = drawingsForPad(work.theme).filter(({ name }) => name !== desk.board.drawing.name);
+        const colors = inkColors(work);
+        const all = drawingsForPad(work.theme);
         return (
             all.length > 0 && [
                 ui.text(`### ${say("Drawn for this look")}`),
@@ -78,10 +80,11 @@ export function stickers({ work }: Studio): Side {
                     id: "drawn",
                     size: "small",
                     pick: "one",
-                    picked: [],
+                    // Glint would keep the tick where it was, on another drawing, which the next press then puts on the pad.
+                    picked: all.filter(({ name }) => name === desk.board.drawing.name),
                     title: () => say("Go on with this one"),
                     picture: ({ pad }) => seenAlone(pad, colors),
-                    change: ([one]) => one && desk.begins(one),
+                    change: ([one]) => one && one.name !== desk.board.drawing.name && desk.begins(one),
                 }),
             ]
         );
@@ -109,7 +112,7 @@ export function stickers({ work }: Studio): Side {
         async opens() {
             desk ??= await Desk.begin(work);
             desk.catchUp();
-            const colors = inkColors(work.seen);
+            const colors = inkColors(work);
             begins = BEGINS.map((begin) => ({ ...begin, picture: seenAlone(begin.pad, colors) }));
         },
         blocks() {

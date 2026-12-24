@@ -2,7 +2,7 @@
     "$schema": "../../sdk/plugin.schema.json",
     "glint": "1.0",
     "name": "Theme Studio",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Makes themes for Glint: colors from a wheel, a picture or a word, scenes and patterns that it draws, and themes that you breed",
     "author": "Glint",
     "license": "MIT",

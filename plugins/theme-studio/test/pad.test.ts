@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BEGINS, emptyPad, isAlike, type Pad, padIn, resized, svgOf } from "../making/pixels.ts";
 import { styleOf } from "../making/theme.ts";
+import { ACROSS, numberFrom, OWN, placeOf } from "../pages/pad/inks.ts";
 import { begun } from "./begun.ts";
 
 type Glint = Awaited<ReturnType<typeof begun>>["glint"];
@@ -34,6 +35,35 @@ test("a line has no gaps, and is taken back as one stroke", async () => {
     assert.ok(isAlike(kept(glint), drawn));
 });
 
+test("a line is there though its beginning did not come", async () => {
+    const { glint, page } = await begun({}, "stickers");
+    await page.press("Begin another one");
+    await page.draw(DIAGONAL, { begins: false });
+    assert.ok(kept(glint).cells.some(Boolean));
+    await page.press("Undo a stroke");
+    assert.ok(kept(glint).cells.every((ink) => !ink));
+});
+
+test("each key goes from one color of the paint box to the next", () => {
+    const count = 20;
+    for (let number = 0; number < count; number += 1) {
+        const { across, down, step } = placeOf(number, count);
+        const below = numberFrom(number, across, Math.min(1, down + step), count);
+        assert.equal(below, number + ACROSS < count ? number + ACROSS : number);
+        const above = numberFrom(number, across, Math.max(0, down - step), count);
+        assert.equal(above, number >= ACROSS ? number - ACROSS : number);
+    }
+});
+
+test("a color of one's own is there again the next time", async () => {
+    const { glint, page } = await begun({}, "stickers");
+    const { across, down } = placeOf(OWN, OWN + 1);
+    await page.move(0, across, down);
+    await page.fill("Your own color", "#123456");
+    await page.close();
+    assert.match(JSON.stringify(glint.stored.get("pad")), /#123456/);
+});
+
 test("what is on the pad is there again the next time", async () => {
     const { glint, page } = await begun({}, "stickers");
     await page.draw(DIAGONAL);
@@ -41,7 +71,7 @@ test("what is on the pad is there again the next time", async () => {
     const again = await glint.place("Theme Studio");
     await again.press("Stick it on");
     const [svg] = Object.values<string>(styleOf(glint.look.theme).drawings);
-    assert.equal(svg, svgOf(drawn));
+    assert.ok(isAlike(padIn(svg) ?? assert.fail(svg), drawn));
 });
 
 test("a drawing can be read again from what a look has of it, and from what Glint makes of that", () => {

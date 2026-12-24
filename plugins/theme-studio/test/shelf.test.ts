@@ -51,6 +51,20 @@ test("a look that came from elsewhere begins anew, and the others are still ther
     assert.equal(glint.look.theme.style?.light?.accent, "#1c7f8a");
 });
 
+test("a look is known again by whatever side is seen, with its name and who made it", async () => {
+    const { glint, page } = await begun({}, "files");
+    await glint.wear({ ...REEF, author: "Ada" });
+    await page.close();
+    // Glint has no name for what isn't a theme just as it is, and says which side its own option has.
+    await glint.wear({ ...REEF, name: "", mode: "dark" }, true);
+    const again = await glint.place("Theme Studio");
+    await again.tab("Save and share");
+    const fields = again.blocks.flatMap(({ form }) => form ?? []);
+    assert.equal(fields.find(({ id }) => id === "Made by")?.hint, "It began as “Reef” by Ada");
+    await again.press("Undo");
+    assert.equal(glint.look.theme.style?.light?.accent, undefined);
+});
+
 test("where there isn't room for all, the oldest aren't there the next time", async () => {
     const { glint, page } = await begun({}, "files");
     const shapes = `<svg xmlns="http://www.w3.org/2000/svg">${'<path d="M0 0h1"/>'.repeat(3_000)}</svg>`;
