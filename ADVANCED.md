@@ -429,8 +429,9 @@ test("it speaks German", async () => {
 
 - **Nothing to show, still at work, and failed** are three different pages. Say each.
 - **Undo** for what the person makes on a page: never change a value in place, keep the ones before in a list, and give a button
-  `keys: "Ctrl+Z"`. While the cursor is in a field, these keys only undo what was typed there. The first field has the cursor when
-  the page opens, and keeps it after a button was pressed. So the button has to be in sight, and no text may promise the keys alone.
+  `keys: "Ctrl+Z"`. While the cursor is in a field, these keys take back what the person did last: what they typed there, or else
+  what they pressed on the page. `Ctrl+Y` does the same for a button that has it. Turn the button `off` while there is nothing to
+  take back: the field has the keys for its typing then.
 - **`ui.text` and texts by themselves are Markdown, `ui.note` and `ui.plain` aren't.** Put names of files into Markdown only as a
   template: ``ui.text`**${name}**` ``.
 - **`open`, `reveal`, `copy`** and what asks the person work ten times in one function at most. Reveal one of a hundred files, not all.
@@ -572,7 +573,7 @@ An agent asks the person to do this, and gives them a list of what to press and 
 - Light and dark, and a narrow window
 - Another language, if it has some. Arabic and Hebrew are read from the right
 - The preview in the narrow pane as well as in Quick Look: what matters most is in sight in both
-- `Ctrl+Z` and other keys of your buttons. In a field, `Ctrl+Z` undoes the typing only, so press the button for it as well
+- `Ctrl+Z` and other keys of your buttons, also while the cursor is in a field: after a press, and after more typing
 - **Log** on the plugin's page: there is nothing in it but errors with words for the person
 
 ## 10. When it is done
