@@ -144,6 +144,7 @@ export const es = {
     "Below a size": "Por debajo de un tamaño",
     "By quality": "Por calidad",
     Below: "Por debajo de",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB":
         "Muchos chats admiten 10 MB, y la mayoría de los correos, 20 MB",
     "H.264, plays everywhere": "H.264, se reproduce en todas partes",

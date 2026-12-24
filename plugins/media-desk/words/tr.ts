@@ -141,6 +141,7 @@ export const tr = {
     "Below a size": "Bir boyutun altında",
     "By quality": "Kaliteye göre",
     Below: "Şundan küçük",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB": "Birçok sohbet uygulaması 10 MB, çoğu e-posta 20 MB kabul eder",
     "H.264, plays everywhere": "H.264, her yerde oynar",
     "H.265, smaller": "H.265, daha küçük",

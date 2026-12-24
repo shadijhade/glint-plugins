@@ -176,6 +176,7 @@ export const pl = {
     "Below a size": "Poniżej rozmiaru",
     "By quality": "Według jakości",
     Below: "Poniżej",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB": "Wiele czatów przyjmuje 10 MB, a większość poczty 20 MB",
     "H.264, plays everywhere": "H.264, działa wszędzie",
     "H.265, smaller": "H.265, mniejszy",

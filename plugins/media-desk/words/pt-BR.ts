@@ -142,6 +142,7 @@ export const ptBR = {
     "Below a size": "Abaixo de um tamanho",
     "By quality": "Por qualidade",
     Below: "Abaixo de",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB":
         "Muitos chats aceitam 10 MB, e a maioria dos e-mails aceita 20 MB",
     "H.264, plays everywhere": "H.264, toca em qualquer lugar",

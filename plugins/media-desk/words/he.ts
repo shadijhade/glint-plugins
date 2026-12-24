@@ -148,6 +148,7 @@ export const he = {
     "Below a size": "מתחת לגודל מסוים",
     "By quality": "לפי איכות",
     Below: "מתחת ל-",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB": "הרבה צ'אטים מקבלים 10 MB, ורוב שירותי הדואר 20 MB",
     "H.264, plays everywhere": "H.264, מתנגן בכל מקום",
     "H.265, smaller": "H.265, קטן יותר",

@@ -183,6 +183,7 @@ export const ar = {
     "Below a size": "أقل من حجم معيّن",
     "By quality": "حسب الجودة",
     Below: "أقل من",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB": "يقبل كثير من تطبيقات الدردشة 10 MB، ويقبل معظم البريد 20 MB",
     "H.264, plays everywhere": "H.264، يعمل في كل مكان",
     "H.265, smaller": "H.265، أصغر",

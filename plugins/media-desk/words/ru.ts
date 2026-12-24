@@ -176,6 +176,7 @@ export const ru = {
     "Below a size": "Не больше заданного размера",
     "By quality": "По качеству",
     Below: "Меньше",
+    MB: "МБ",
     "Many chats take 10 MB, and most mail takes 20 MB": "Многие чаты принимают 10 МБ, а почта обычно 20 МБ",
     "H.264, plays everywhere": "H.264, воспроизводится везде",
     "H.265, smaller": "H.265, меньше",

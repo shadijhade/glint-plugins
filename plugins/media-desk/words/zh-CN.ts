@@ -137,6 +137,7 @@ export const zhCN = {
     "Below a size": "限制大小",
     "By quality": "按质量",
     Below: "小于",
+    MB: "MB",
     "Many chats take 10 MB, and most mail takes 20 MB": "许多聊天软件允许 10 MB，多数邮箱允许 20 MB",
     "H.264, plays everywhere": "H.264，随处可播放",
     "H.265, smaller": "H.265，更小",

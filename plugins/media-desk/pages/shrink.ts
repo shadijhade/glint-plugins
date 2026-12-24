@@ -110,7 +110,7 @@ function aimFields(state: State): Content {
             : ui.number(say("Below"), megabytes, {
                   id: "megabytes",
                   min: 1,
-                  unit: "MB",
+                  unit: say("MB"),
                   hint: say("Many chats take 10 MB, and most mail takes 20 MB"),
                   change: (megabytes) => set(state, { megabytes: megabytes ?? USUAL.megabytes }),
               }),
