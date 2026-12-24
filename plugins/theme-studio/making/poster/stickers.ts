@@ -1,6 +1,7 @@
 // What a theme has stuck on its window, as far as a poster can have it: the theme's own drawings, and words.
 
 import { middle } from "../color.ts";
+import { hasRoom, keptClear } from "../kept.ts";
 import { drawingFor, placed, sizeOf } from "./drawings.ts";
 import { clipped, cornered, inkOf, type Look, n, type Room } from "./look.ts";
 import { say, wideOf } from "./words.ts";
@@ -21,6 +22,8 @@ interface Sticker {
     strength?: number;
     /** How wide its layer has to be for it to be there. */
     room?: number;
+    /** Whether the sidebar's rows end over it, or begin under it. */
+    keepsClear?: boolean;
 }
 
 /**
@@ -31,6 +34,16 @@ export function stickersOn(look: Look, layer: string, room: Room, ground: string
     // What goes out of a header is on that as well.
     return stuckOn(look, layer === "head" ? ["head", "breakout"] : [layer], room, room, { ground, scale });
 }
+
+/** How much of the top and of the foot of the sidebar nothing is on but a sticker. */
+export const clearIn = (look: Look, sidebar: Room): { top: number; foot: number } =>
+    keptClear((look.style.stickers ?? []).filter(isDrawn(look)), sidebar, ({ size = 120 }: Sticker) => size);
+
+/** Whether a poster has a sticker: it knows the theme's own drawings, and words. */
+const isDrawn =
+    (look: Look) =>
+    ({ draw = "" }: Sticker): boolean =>
+        draw.startsWith("words:") || (draw.startsWith("own:") && drawingFor(look, draw.slice(4)) !== undefined);
 
 /** What goes out over the top of the header, which is `room`: the part of it that is over that. */
 export function outOfHead(look: Look, room: Room, ground: string, scale: number): string {
@@ -57,7 +70,7 @@ function stuck(look: Look, one: Sticker, room: Room, { ground, scale }: Under): 
     const [x, y, size] = [one.x ?? 24, one.y ?? 24, one.size ?? 120].map((much) => much * scale);
     const [, kind, name = ""] = /^(own|words):(.*)$/s.exec(draw) ?? [];
     const drawing = kind === "own" ? drawingFor(look, name) : undefined;
-    if ((!drawing && kind !== "words") || room.wide < (one.room ?? 0)) return "";
+    if ((!drawing && kind !== "words") || !hasRoom(one, room, size)) return "";
     const font = look.theme.headFont;
     const [across, down] = drawing ? sizeOf(drawing) : [wideOf(name, font) * 0.8, 1];
     const wide = (size * across) / down;

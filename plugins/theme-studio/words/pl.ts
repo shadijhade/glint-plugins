@@ -908,6 +908,11 @@ export const pl = {
     "Make it": "Zrób to",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} korzysta z Twojego własnego konta. Widzi ten wygląd, Twoje słowa i to, co mu pokażesz, ale żadnych innych plików.",
+    "How long may it take?": "Jak długo może to trwać?",
+    "A few minutes": "Kilka minut",
+    "As long as it needs": "Ile będzie trzeba",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "Maluje ręcznie jasny i ciemny tryb. Może to potrwać pół godziny i zużywa więcej z limitu Twojego konta.",
     "Show it to your agent": "Pokaż swojemu agentowi",
     "Show it a picture…": "Pokaż mu obraz…",
     "Make it look like what I show you": "Niech wygląda jak to, co ci pokazuję",

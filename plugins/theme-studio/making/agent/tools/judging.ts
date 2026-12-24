@@ -6,6 +6,7 @@ import { styleOf, type Theme } from "../../theme.ts";
 import type { Bench } from "../bench.ts";
 import type { Answer, Sides, Tool } from "../desk.ts";
 import { namedBy } from "../names.ts";
+import { lost } from "../reading.ts";
 import { hard, listed, moved, SIDES, together } from "../said.ts";
 import { OWN } from "../values.ts";
 import { flag, takes } from "./schema.ts";
@@ -57,10 +58,12 @@ function mixedUp(sides: Sides): string[] {
 export const judging = (bench: Bench): Tool => ({
     name: "check_theme",
     about:
-        "Says what in the theme is hard to read, on both sides, with the colors and their contrast; which colors " +
-        "Glint shows otherwise than you wrote them; which signs some people can't tell apart; and what the theme " +
-        "still lacks. With `mend` it makes what is hard to read as light or as dark as it has to be, as one step, " +
-        "and leaves everything else. Call it before you finish, and after a change of colors.",
+        "Says what in the theme is hard to read, on both sides, with the colors and their contrast; which words " +
+        "have something of your drawings behind them that they are lost in, and where; which colors Glint shows " +
+        "otherwise than you wrote them; which signs some people can't tell apart; and what the theme still lacks. " +
+        "With `mend` it makes colors that are hard to read as light or as dark as they have to be, as one step, and " +
+        "leaves everything else: drawings you mend yourself. Call it before you finish, and after a change of " +
+        "colors or of what is behind words.",
     takes: takes({
         mend: flag(
             "Whether what is hard to read is to be mended. Without it, you only hear of it and mend it yourself.",
@@ -77,13 +80,19 @@ export const judging = (bench: Bench): Tool => ({
         }
         const { theme, sides } = work;
         const weak = hard(theme, sides);
+        const covered = await lost(bench.desk);
         const isMended = mend && before > weak.length;
         return {
             text: together(
                 isMended && `Mended: ${before - weak.length} of ${before}. Look at it again with \`see_theme\`.`,
-                weak.length === 0
+                weak.length + covered.length === 0
                     ? "All words, icons and folders can be seen well, in the light and in the dark."
                     : listed("Hard to read:", weak),
+                listed(
+                    "Hard to read where something is drawn behind it, as measured in the picture. Move that, make it " +
+                        "paler, or lay a soft shade of the ground over it there:",
+                    covered,
+                ),
                 listed(
                     "Glint shows these colors otherwise than you wrote them, as nothing could be read there:",
                     moved(theme, sides),

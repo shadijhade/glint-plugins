@@ -88,6 +88,22 @@ test("what the person wishes for is made step by step, and all of it is taken ba
     assert.deepEqual(glint.log, []);
 });
 
+test("an agent that may take as long as it needs hears so, and the person reads first what that means", async () => {
+    const { glint, page } = await opened(makes);
+    const long = /half an hour, and uses more of your account/;
+    assert.doesNotMatch(words(page), long);
+    await page.fill("How long may it take?", "all");
+    assert.match(words(page), long);
+    await wishes(page, "A harbor");
+    await page.until(isOver);
+    assert.match(glint.agents.asked[0].wish, /as long as you need[^.]*"masterpiece"/);
+    // What the person says next is about what there is, and no reason to begin all over.
+    await page.fill("What should be different?", "Warmer");
+    await page.press("Go on");
+    await page.until(isOver);
+    assert.doesNotMatch(glint.agents.asked[1].wish, /masterpiece/);
+});
+
 test("the pictures that the person shows go with the wish, and those that they have unticked don't", async () => {
     const names = ["bay.jpg", "wall.png", "hill.png", "lamp.jpg", "late.jpg"];
     const paths = names.map((name) => `C:\\Pictures\\${name}`);

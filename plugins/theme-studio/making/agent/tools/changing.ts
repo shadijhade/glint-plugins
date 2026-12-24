@@ -25,7 +25,7 @@ export const CHANGES = {
         `Glint has by itself.\n${allOptions()}.\nstickers: a list that takes the place of all that there are, each ` +
         `{ "draw": "own:moon", "on": "${LAYERS.join("|")}", "at": "${SPOTS.join("|")}", "x": 24, "y": 24, ` +
         '"size": 120, "turn": 0, "flip": false, "color": "accent", "strength": 100, ' +
-        `"moves": "${MOVES.join("|")}", "mirrors": true, "room": 0 }.\ndrawings: { "name": "<svg …>" }, for many ` +
+        `"moves": "${MOVES.join("|")}", "mirrors": true, "room": 0, "keepsClear": false }.\ndrawings: { "name": "<svg …>" }, for many ` +
         "small ones at once.",
     properties: Object.fromEntries(
         SIDES.map((side) => [

@@ -903,6 +903,11 @@ export const de = {
     "Make it": "Gestalten lassen",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} nutzt Ihr eigenes Konto. Zu sehen sind dort dieser Look, Ihre Worte und was Sie zeigen, aber keine anderen Dateien.",
+    "How long may it take?": "Wie lange darf es dauern?",
+    "A few minutes": "Ein paar Minuten",
+    "As long as it needs": "So lange es braucht",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "Die helle und die dunkle Version werden von Hand gemalt. Das kann eine halbe Stunde dauern und verbraucht mehr von Ihrem Konto.",
     "Show it to your agent": "Ihrem Agenten zeigen",
     "Show it a picture…": "Bild zeigen…",
     "Make it look like what I show you": "Es soll so aussehen wie das, was ich dir zeige",

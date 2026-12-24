@@ -20,6 +20,8 @@ once, and every step can be taken back.
 
 - Say what you want: "my window as a night train through the snow". Claude Code, Gemini CLI or opencode, whichever is on
   your PC, makes the theme while you watch, and another agent can be connected by hand.
+- Give it a few minutes, or as long as it needs: then it paints the light and the dark by hand, with all that belongs in
+  them.
 - Or show it a picture, and it makes something of its own with the same light and the same feeling.
 - It draws scenes, header pictures and folders of its own, looks at the window as you do, checks that all can be read,
   and shows you several looks to choose from when it isn't sure.

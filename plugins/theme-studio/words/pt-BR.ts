@@ -894,6 +894,11 @@ export const ptBR = {
     "Make it": "Criar",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} usa a sua própria conta. Vê este visual, as suas palavras e o que você mostrar, mas nenhum outro arquivo.",
+    "How long may it take?": "Quanto tempo pode levar?",
+    "A few minutes": "Alguns minutos",
+    "As long as it needs": "O tempo que precisar",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "Pinta à mão o modo claro e o escuro. Isso pode levar meia hora e gasta mais da sua conta.",
     "Show it to your agent": "Mostrar ao seu agente",
     "Show it a picture…": "Mostrar uma imagem a ele…",
     "Make it look like what I show you": "Deixe parecido com o que eu mostro a você",

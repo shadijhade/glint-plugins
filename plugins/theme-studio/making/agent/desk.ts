@@ -56,6 +56,13 @@ export interface Shown {
     readonly colors: readonly Main[];
 }
 
+/** A picture as pixels, each of them four bytes: red, green, blue and how solid it is. */
+export interface Pixels {
+    readonly data: ArrayLike<number>;
+    readonly width: number;
+    readonly height: number;
+}
+
 export interface Desk {
     readonly work: Hands;
     /** What the person shows the agent, from the first to the last. */
@@ -68,6 +75,8 @@ export interface Desk {
     ideas(wanted: Wanted): Promise<Theme[]>;
     /** A drawing as a PNG. */
     png(svg: string): Promise<Uint8Array>;
+    /** A drawing as pixels. */
+    pixels(svg: string): Promise<Pixels>;
     /**
      * Shows the person a few looks. The one that they take is put on, as a step of theirs. This says what they did as
      * soon as they did something, whenever that is.

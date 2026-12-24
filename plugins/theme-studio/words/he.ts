@@ -894,6 +894,11 @@ export const he = {
     "Make it": "צור",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} משתמש בחשבון שלך. הוא רואה את המראה הזה, את מה שכתבת ואת מה שהראית לו, ואף קובץ אחר.",
+    "How long may it take?": "כמה זמן זה יכול לקחת?",
+    "A few minutes": "כמה דקות",
+    "As long as it needs": "כמה שצריך",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "הוא מצייר ביד את המצב הבהיר ואת המצב הכהה. זה יכול לקחת חצי שעה, וצורך יותר מהמכסה של החשבון שלך.",
     "Show it to your agent": "הראה לסוכן שלך",
     "Show it a picture…": "הראה לו תמונה…",
     "Make it look like what I show you": "שייראה כמו מה שאני מראה לך",

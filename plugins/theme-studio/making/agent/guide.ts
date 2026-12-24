@@ -3,7 +3,9 @@
 import { colors } from "./guide/colors.ts";
 import { drawing } from "./guide/drawing.ts";
 import { example, night } from "./guide/example.ts";
+import { figures } from "./guide/figures.ts";
 import { icons } from "./guide/icons.ts";
+import { masterpiece } from "./guide/masterpiece.ts";
 import { options } from "./guide/options.ts";
 import { start } from "./guide/start.ts";
 import { stickers } from "./guide/stickers.ts";
@@ -26,6 +28,7 @@ export const GUIDE: Readonly<Record<string, Topic>> = {
         when: "before you draw behind the header or the window: what Glint takes, and where it is seen",
         text: drawing,
     },
+    figures: { when: "before you draw a person, an animal or a machine, wherever it goes", text: figures },
     icons: { when: "before you draw folders, files and places", text: icons },
     stickers: { when: "before you put something on the window, or make its emblem", text: stickers },
     example: {
@@ -33,4 +36,8 @@ export const GUIDE: Readonly<Record<string, Topic>> = {
         text: example,
     },
     example_night: { when: "the same for a theme of the night, with lamps, beams and depth", text: night },
+    masterpiece: {
+        when: "when the person wants the most that a theme can be, and gives you the time for it",
+        text: masterpiece,
+    },
 };

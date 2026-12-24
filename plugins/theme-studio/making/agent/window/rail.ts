@@ -7,7 +7,7 @@ import { GAP, rowOf, sheetRound, TITLE, weightsOf, wideIn, writeAt } from "./lay
 import { folderAt, placeAt, signAt } from "./pictures.ts";
 import { fourOf, lain, lineAt, lineRound, markedAt } from "./shapes.ts";
 import { cardIn } from "./sheet.ts";
-import { stuckIn } from "./stickers.ts";
+import { clearIn, stuckIn } from "./stickers.ts";
 import { readOn, type Tone } from "./tones.ts";
 
 const PLACES = [
@@ -61,10 +61,12 @@ export function railIn(frame: Frame, room: Room, air: (tone: Tone, room: Room) =
     return ground + stuckIn(frame, "sidebar", inner, tone) + insideOf(frame, inner, tone, isCard);
 }
 
-function insideOf(frame: Frame, { x, wide, y: top, high }: Room, tone: Tone, isCard: boolean): string {
+function insideOf(frame: Frame, room: Room, tone: Tone, isCard: boolean): string {
+    const clear = clearIn(frame, room);
+    const [x, wide, top] = [room.x, room.wide, room.y + clear.top];
     const { look, tones } = frame;
     const { style, seen } = look;
-    const [right, foot] = [x + wide, top + high - (isCard ? 0 : GAP)];
+    const [right, foot] = [x + wide, room.y + room.high - (clear.foot || (isCard ? 0 : GAP))];
     const [, medium, strong] = weightsOf(look);
     const row = rowOf(look, 34);
     const drawn: string[] = [];
@@ -114,10 +116,12 @@ function insideOf(frame: Frame, { x, wide, y: top, high }: Room, tone: Tone, isC
     });
     y += Math.ceil(PLACES.length / 2) * row + 8;
 
+    if (y + 22 + rowOf(look, 41) > foot) return drawn.join("");
     label("This PC", y + 9);
     y += 22;
     for (const [name, used] of DISKS) {
         const tall = rowOf(look, 41);
+        if (y + tall > foot) return drawn.join("");
         const middle = y + tall / 2 - 4;
         const [from, long, isFull] = [x + 60, wide - 78, used > 0.9];
         drawn.push(

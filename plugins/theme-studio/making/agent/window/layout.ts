@@ -97,6 +97,33 @@ const WEIGHTS: Readonly<Record<string, readonly [number, number, number]>> = {
 export const weightsOf = ({ theme }: Look): readonly [number, number, number] =>
     WEIGHTS[theme.textWeight ?? "regular"] ?? WEIGHTS.regular;
 
+/** Words of a window: what they are and in which part, the room of their letters, and their color. */
+export interface Written {
+    readonly text: string;
+    readonly part: string;
+    readonly room: Room;
+    readonly color: string;
+    readonly size: number;
+    readonly weight: number;
+}
+
+/** The words that are left out of a picture and only noted, by what is drawn once for it. */
+const UNSAID = new WeakMap<Look["defs"], { part: string; readonly words: Written[] }>();
+
+/** Has the words of a picture left out, and gives the list in which each is noted instead. */
+export function unsaid({ defs }: Look): readonly Written[] {
+    const noted = { part: "", words: [] };
+    UNSAID.set(defs, noted);
+    return noted.words;
+}
+
+/** Draws a part of the window. What words of it are noted belong to that. */
+export function partOf({ look }: Frame, part: string, draw: () => string): string {
+    const noted = UNSAID.get(look.defs);
+    if (noted) noted.part = part;
+    return draw();
+}
+
 /** How words are written: in this size and color, and in no more than this room. */
 interface Words {
     readonly size?: number;
@@ -123,5 +150,11 @@ export function writeAt(look: Look, text: string, x: number, y: number, words: W
             .trimEnd()}\u2026`;
         if (shown.length <= 2) break;
     }
-    return say(shown, x, y + size * 0.36, { size, color, weight, font, at });
+    const noted = UNSAID.get(look.defs);
+    if (!noted) return say(shown, x, y + size * 0.36, { size, color, weight, font, at });
+    const wide = wideIn(look, shown, size, weight, font);
+    const left = at === "middle" ? x - wide / 2 : at === "right" ? x - wide : x;
+    const letters = { x: left, y: y - size * 0.36, wide, high: size * 0.72 };
+    noted.words.push({ text: shown, part: noted.part, room: letters, color, size, weight });
+    return "";
 }

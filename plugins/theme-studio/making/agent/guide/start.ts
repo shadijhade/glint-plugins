@@ -36,7 +36,7 @@ Tell the person your idea in one sentence before you begin.
 ## Then in this order
 1. \`change_theme\` with see "window": the colors of both sides, shapes, fonts, light, header. This is most of what one
    sees, so get it right before you draw. Read the topics "colors" and "options" for it.
-2. \`draw\` "head". Read the topic "drawing" first.
+2. \`draw\` "head". Read the topic "drawing" first, and "figures" if there is a person, an animal or a machine in it.
 3. \`draw\` "folder", then the folders that have a place of their own (home, documents, downloads, pictures, music,
    videos), "file" and "place". Read the topic "icons" first.
 4. A scene behind the window or a pattern on it, if the idea needs one. Quiet: it is a ground.

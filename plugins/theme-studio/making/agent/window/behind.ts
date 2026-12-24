@@ -10,25 +10,52 @@ import { BLACK, type Tone } from "./tones.ts";
 
 /** In how many steps of light it is said how much of a veil there is. */
 const LIGHTS = 48;
-/** How much of a head its words are on: from its start, or from its middle to both sides, and how soft that ends. */
+/**
+ * How much of a head gives way to its words at the most: from its start, or from its middle to both sides, and how soft
+ * that ends.
+ */
 export const WORDS = { start: 0.66, center: 0.36, soft: 0.027 };
+
+/** The room of a head, and how much of its width gives way to its words: from its start, or from its middle to each side. */
+export interface Worded extends Room {
+    readonly far: number;
+}
+
+/** How much of a head gives way to words that go over such a share of it. Glint tells that in sixteenths. */
+export function farFor(isMiddle: boolean, share: number): number {
+    const beyond = 0.06;
+    return Math.min(isMiddle ? WORDS.center : WORDS.start, Math.ceil(share * 16) / 16 + beyond);
+}
+
+/** A line of words on a head, which what is stuck there gives way to. */
+export interface Line extends Room {
+    readonly color: string;
+}
+
+/** How well a line has to be read where something is stuck behind it, and how soft that ends beside it and over it. */
+const OVER = { least: 3.5, across: 0.08, down: 12 };
+/** How much of the air between a line and the edge of its head may be soft. */
+const OF_AIR = 0.66;
 
 /** The gray that gives so much light, from 0 to 1. */
 const grayOf = (much: number): number => (much <= 0.0031308 ? much * 12.92 : 1.055 * much ** (1 / 2.4) - 0.055);
 
+/** The color of words, and the contrast that they need. */
+type Said = readonly [color: string, least: number];
+
 /**
- * How much of a veil there is over what is so light, from the darkest to the lightest, for `text` and `quiet` to be
- * read on it. The further something is from the ground, the more it gives way. So a red stays red, and what is plainer
- * than the rest stays so.
+ * How much of a veil there is over what is so light, from the darkest to the lightest, for words to be read on it. The
+ * further something is from the ground, the more it gives way. So a red stays red, and what is plainer than the rest
+ * stays so.
  */
-function sharesOver(ground: string, text: string, quiet: string): { isLight: boolean; shares: number[] } {
+function sharesOver(ground: string, said: readonly Said[]): { isLight: boolean; shares: number[] } {
     const seen = light(ground);
-    const isLight = light(text) <= seen;
-    const roomFor = (color: string, least: number) => {
+    const isLight = light(said[0][0]) <= seen;
+    const roomFor = ([color, least]: Said) => {
         const much = light(color) + 0.05;
         return isLight ? seen + 0.05 - much * least : much / least - 0.05;
     };
-    const space = Math.max(0.001, Math.min(roomFor(text, 4.5), roomFor(quiet, 3)));
+    const space = Math.max(0.001, Math.min(...said.map(roomFor)));
     const most = isLight ? space : Math.max(space, seen);
     const free = isLight ? 0.45 * most : Math.max(0.45 * most, Math.min(seen, 0.85 * most));
     const rest = Math.max(most - free, 1e-6);
@@ -45,18 +72,57 @@ function sharesOver(ground: string, text: string, quiet: string): { isLight: boo
     return { isLight, shares };
 }
 
+/** Where something gives way: all of a room, or a part of it, and how soft that ends at its sides and over it. */
+interface Veil {
+    readonly ground: string;
+    readonly said: readonly Said[];
+    readonly room: Room;
+    readonly part?: Room & { readonly soft: readonly [across: number, down: number] };
+}
+
 /** `drawn` on this `ground`, where it gives way to words in the colors of `tone`: all over the window, or in a head. */
-export function veiled(frame: Frame, drawn: string, id: string, ground: string, tone: Tone, head?: Room): string {
-    const { look, wide, high } = frame;
-    const { isLight, shares } = sharesOver(ground, tone.text, tone.quiet);
-    const room = head ?? { x: 0, y: 0, wide, high };
-    const [from, to] = look.style.headAlign === "center" ? [0.5 - WORDS.center, 0.5 + WORDS.center] : [-1, WORDS.start];
-    const soft = room.wide * WORDS.soft;
-    // What is softened takes in what is beside it, so there has to be more before the start of the head than is seen.
-    const more = head ? soft * 3 : 0;
-    const words = head
-        ? `<feFlood x="${n(room.x + room.wide * from)}" width="${n(room.wide * (to - from))}"/>` +
-          `<feGaussianBlur x="0" width="${n(wide)}" stdDeviation="${n(soft)} 0"/>` +
+export function veiled(frame: Frame, drawn: string, id: string, ground: string, tone: Tone, head?: Worded): string {
+    const said = [
+        [tone.text, 4.5],
+        [tone.quiet, 3],
+    ] as const;
+    if (!head)
+        return veil(frame, drawn, id, { ground, said, room: { x: 0, y: 0, wide: frame.wide, high: frame.high } });
+    const { x, wide, far } = head;
+    const [from, to] = frame.look.style.headAlign === "center" ? [0.5 - far, 0.5 + far] : [-1, far];
+    const part = { ...head, x: x + wide * from, wide: wide * (to - from), soft: [wide * WORDS.soft, 0] } as const;
+    return veil(frame, drawn, id, { ground, said, room: head, part });
+}
+
+/** `drawn` on the `room` of a head, which has the colors of `tone`: it gives way to each of these `lines`, and nowhere else. */
+export function underLines(frame: Frame, drawn: string, tone: Tone, room: Room, lines: readonly Line[]): string {
+    return lines.reduce((seen, line, nth) => {
+        const air = (most: number, before: number, after: number) => {
+            return Math.max(0, Math.min(most, before * OF_AIR, after * OF_AIR));
+        };
+        const [before, after] = [line.x - room.x, room.x + room.wide - line.x - line.wide];
+        const [over, under] = [line.y - room.y, room.y + room.high - line.y - line.high];
+        const [across, down] = [air(room.wide * OVER.across, before, after), air(OVER.down, over, under)];
+        const part = {
+            x: line.x - across / 2,
+            y: line.y - down / 2,
+            wide: line.wide + across,
+            high: line.high + down,
+            soft: [across / 4, down / 4],
+        } as const;
+        return veil(frame, seen, `line-${nth}`, { ground: tone.ground, said: [[line.color, OVER.least]], room, part });
+    }, drawn);
+}
+
+/** `drawn`, where it gives way as a veil says. */
+function veil({ look, wide, high }: Frame, drawn: string, id: string, { ground, said, room, part }: Veil): string {
+    const { isLight, shares } = sharesOver(ground, said);
+    const [across, down] = part?.soft ?? [0, 0];
+    // What is softened takes in what is beside it, so there has to be more before the start of the room than is seen.
+    const more = across * 3;
+    const words = part
+        ? `<feFlood x="${n(part.x)}" y="${n(part.y)}" width="${n(part.wide)}" height="${n(part.high)}"/>` +
+          `<feGaussianBlur x="0" y="0" width="${n(wide)}" height="${n(high)}" stdDeviation="${n(across)} ${n(down)}"/>` +
           `<feComposite in2="much" operator="in" result="much"/>`
         : "";
     const at = `x="${n(room.x - more)}" y="${n(room.y)}" width="${n(room.wide + more)}" height="${n(room.high)}"`;
@@ -114,7 +180,7 @@ function sceneOf(frame: Frame): string | undefined {
 }
 
 /** The scene over all of a room, and the part `above` of what there is no room for is cut off at its top. */
-export function sceneIn(frame: Frame, tone: Tone, room: Room, above: number, head?: Room): string {
+export function sceneIn(frame: Frame, tone: Tone, room: Room, above: number, head?: Worded): string {
     const scene = sceneOf(frame);
     if (!scene) return "";
     const [wide, high] = sizeOf(scene);

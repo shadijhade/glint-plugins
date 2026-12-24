@@ -877,6 +877,11 @@ export const zhCN = {
     "Make it": "开始制作",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} 使用你自己的账号。它能看到这个外观、你写的话和你给它看的图片，看不到其他文件。",
+    "How long may it take?": "可以花多长时间？",
+    "A few minutes": "几分钟",
+    "As long as it needs": "需要多久就多久",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "它会亲手绘制浅色和深色两种模式。这可能需要半小时，也会消耗你账号更多的额度。",
     "Show it to your agent": "给你的智能体看",
     "Show it a picture…": "给它看一张图片…",
     "Make it look like what I show you": "做成像我给你看的这样",

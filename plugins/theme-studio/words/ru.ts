@@ -906,6 +906,11 @@ export const ru = {
     "Make it": "Сделать",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} использует вашу собственную учётную запись. Там видны этот облик, ваши слова и то, что вы покажете, но не другие файлы.",
+    "How long may it take?": "Сколько времени можно потратить?",
+    "A few minutes": "Несколько минут",
+    "As long as it needs": "Сколько потребуется",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "Светлый и тёмный режимы рисуются вручную. Это может занять полчаса и расходует больше лимита вашей учётной записи.",
     "Show it to your agent": "Показать вашему агенту",
     "Show it a picture…": "Показать ему изображение…",
     "Make it look like what I show you": "Сделай похожим на то, что я тебе показываю",

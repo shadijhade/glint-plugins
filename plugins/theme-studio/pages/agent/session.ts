@@ -55,6 +55,8 @@ export class Session {
     /** What the person is writing, and whom they have chosen for it. */
     wish = "";
     chosen?: string;
+    /** How long it may take: a few minutes, or all the time that it needs. */
+    time: "few" | "all" = "few";
     /** The pictures that they have brought for it, and those that go with it. */
     brought: readonly Shown[] = [];
     picked: readonly Shown[] = [];
@@ -142,6 +144,7 @@ export class Session {
             read: looks.read,
             ideas: looks.ideas,
             png: (svg) => pictureOf(new TextEncoder().encode(svg)).encode("png"),
+            pixels: (svg) => pictureOf(new TextEncoder().encode(svg)).pixels(),
             asks: (question, looks) => this.#ask(question, looks),
             done: () => this.#finish(),
             say,
@@ -233,6 +236,7 @@ export class Session {
             name: theme.name,
             before: talk.wishes,
             hasPictures: picked.length > 0,
+            isLong: this.time === "all",
         });
         const asked = agents.ask(agent.id, wish, { goesOn: talk.id });
         this.clear();

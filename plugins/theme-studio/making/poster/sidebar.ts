@@ -19,7 +19,7 @@ import {
 } from "./look.ts";
 import { bar, GAP, marked, markInk, tabBeside, tabIn, windowRound } from "./parts.ts";
 import { sign } from "./signs.ts";
-import { stickersOn } from "./stickers.ts";
+import { clearIn, stickersOn } from "./stickers.ts";
 
 /** The places in the sidebar, each with how long its name is. */
 const PLACES: readonly (readonly [place: Place, long: number])[] = [
@@ -58,9 +58,11 @@ export function sidebarOf(look: Look, room: Room, foot: number): string {
         [disksIn, 96, 86],
         [tagsIn, 34, 34],
     ];
-    let y = room.y + 12;
+    const clear = clearIn(look, inner);
+    const end = clear.foot ? Math.min(foot, inner.y + inner.high - clear.foot) : foot;
+    let y = room.y + 12 + clear.top;
     const drawn = parts.map(([part, high, least]) => {
-        const left = { ...inner, y, high: Math.min(high, foot - y) };
+        const left = { ...inner, y, high: Math.min(high, end - y) };
         y += high;
         return left.high < least ? "" : part(look, left, ground);
     });

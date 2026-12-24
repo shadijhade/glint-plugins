@@ -13,7 +13,7 @@ import { type Frame, frameOf, WINDOW } from "./frame.ts";
 import { behindGlass } from "./glass.ts";
 import { headIn } from "./head.ts";
 import { iconsIn, SHEET } from "./icons.ts";
-import { layoutOf, RAIL, sheetRound } from "./layout.ts";
+import { type Layout, layoutOf, partOf, RAIL, sheetRound, unsaid, type Written } from "./layout.ts";
 import { railIn } from "./rail.ts";
 import { severalIn } from "./several.ts";
 import { fourOf } from "./shapes.ts";
@@ -34,6 +34,21 @@ export interface Shown {
     readonly wide: number;
     readonly high: number;
     readonly hinted: readonly string[];
+}
+
+/** Words where they stand, and whether they are among those that stand back: dates, sizes, headings. */
+export interface Said extends Written {
+    readonly isQuiet: boolean;
+}
+
+/** A window without its words, as a picture of its own size, with where each of them stands. */
+export interface Unsaid {
+    readonly svg: string;
+    readonly wide: number;
+    readonly high: number;
+    readonly words: readonly Said[];
+    /** Where the header is. */
+    readonly head: Room;
 }
 
 const { wide: WIDE, high: HIGH } = WINDOW;
@@ -57,6 +72,23 @@ export function shownIn(theme: Theme, isDark: boolean, seen: Seen, view: View): 
     return pictured(frame, drawn, room, CLOSER);
 }
 
+/** The same window without its words, all of it, or as small as one with a preview beside the files has its header. */
+export function unsaidIn(theme: Theme, isDark: boolean, seen: Seen, isNarrow = false): Unsaid {
+    const wide = isNarrow ? NARROW : WIDE;
+    const frame = frameOf(theme, isDark, seen, wide, HIGH);
+    const noted = unsaid(frame.look);
+    // The film lies over the words as well, so it isn't among what is behind them.
+    const { drawn, head, layout } = windowIn(frame, false, "");
+    const { svg } = pictured(frame, drawn, { x: 0, y: 0, wide, high: HIGH }, 1);
+    // Of a file at the foot of the list only a part may be there.
+    const foot = layout.files.y + layout.files.high;
+    const quiet = new Set(Object.values(frame.tones).map((tone) => tone?.quiet));
+    const words = noted
+        .filter(({ part, room }) => part !== "the files" || room.y + room.high <= foot)
+        .map((one) => ({ ...one, isQuiet: quiet.has(one.color) }));
+    return { svg, wide, high: HIGH, words, head };
+}
+
 /** A few looks as small windows on one sheet, each with its number and its name. */
 export function sheetOf(looks: readonly { theme: Theme; isDark: boolean; seen: Seen }[]): Shown {
     const all = looks.map(({ theme, isDark, seen }) => ({
@@ -76,6 +108,13 @@ export function drawingIn(theme: Theme, sides: { light: Seen; dark: Seen }, name
 export const movedOn = (theme: Theme, isDark: boolean, seen: Seen): string[] =>
     movedIn(frameOf(theme, isDark, seen, WIDE, HIGH).look);
 
+/** A window that is drawn, and where its head and its parts are. */
+interface Drawn {
+    readonly drawn: string;
+    readonly head: Room;
+    readonly layout: Layout;
+}
+
 /** What is `drawn` within a room, so many times as large. */
 function pictured({ look, hinted }: Frame, drawn: string, room: Room, times: number): Shown {
     const [wide, high] = [Math.round(room.wide * times), Math.round(room.high * times)];
@@ -86,8 +125,8 @@ function pictured({ look, hinted }: Frame, drawn: string, room: Room, times: num
     return { svg, wide, high, hinted: [...hinted] };
 }
 
-/** All of a window, and where its head is. */
-function windowIn(frame: Frame, isTiled: boolean): { drawn: string; head: Room } {
+/** All of a window under its film, and where its parts and its head are. */
+function windowIn(frame: Frame, isTiled: boolean, film = filmIn(frame)): Drawn {
     const { look, tones, wide, high } = frame;
     const all = { x: 0, y: 0, wide, high };
     const layout = layoutOf(frame);
@@ -99,21 +138,22 @@ function windowIn(frame: Frame, isTiled: boolean): { drawn: string; head: Room }
     };
     const onIsland = (tone: Tone, room: Room) =>
         clipped(look, "island", cornered(room, fourOf(sheetRound(look))), air({ ...tone, id: "island" }));
-    const head = headIn(frame, files);
+    const head = { drawn: "", out: "", foot: files.y, room: files };
+    partOf(frame, "the header", () => Object.assign(head, headIn(frame, files)).drawn);
     const below = { ...files, y: head.foot, high: files.y + files.high - head.foot };
     const round = Math.min(8, roundOf(look, "Sheet", 8));
     const parts = [
-        railIn(frame, layout.rail, onIsland),
-        titleIn(frame),
-        sheetIn(frame, layout, air(tones.files)),
+        partOf(frame, "the sidebar", () => railIn(frame, layout.rail, onIsland)),
+        partOf(frame, "the title bar", () => titleIn(frame)),
+        partOf(frame, "the tabs", () => sheetIn(frame, layout, air(tones.files))),
         clipped(look, "head", cornered(sheet, corners), head.drawn),
-        (isTiled ? tilesIn : listIn)(frame, below),
+        partOf(frame, "the files", () => (isTiled ? tilesIn : listIn)(frame, below)),
         head.out,
-        toolbarIn(frame, layout, isTiled),
+        partOf(frame, "the toolbar", () => toolbarIn(frame, layout, isTiled)),
         stuckIn(frame, "top", all, tones.files),
-        filmIn(frame),
+        film,
     ];
     const behind = behindGlass(frame, backIn(frame) + stuckIn(frame, "window", all, tones.window));
     const inside = clipped(look, "all", cornered(all, fourOf(round)), behind + parts.join(""));
-    return { drawn: inside + edgeIn(frame, round), head: head.room };
+    return { drawn: inside + edgeIn(frame, round), head: head.room, layout };
 }

@@ -9,12 +9,14 @@ import { checked } from "../making/agent/drawing.ts";
 import { GUIDE } from "../making/agent/guide.ts";
 import { RAILWAY } from "../making/agent/guide/railway.ts";
 import { STATION } from "../making/agent/guide/station.ts";
+import type { Pixels } from "../making/agent/desk.ts";
 import { PROGRAMS } from "../making/agent/programs.ts";
 import { BESIDE, COLORS } from "../making/agent/values.ts";
-import { shownIn } from "../making/agent/window/index.ts";
+import { shownIn, unsaidIn } from "../making/agent/window/index.ts";
 import { MAKERS } from "../making/drawn/index.ts";
 import { added, begun, type History, hereIn, withHere, wentTo } from "../making/history.ts";
 import { OPTIONS } from "../making/options.ts";
+import type { Room } from "../making/poster/look.ts";
 import { isSame, paletteOf, plain, styleOf, type Theme, withColors, withStyle } from "../making/theme.ts";
 import { seenOf } from "./seen.ts";
 
@@ -61,8 +63,22 @@ class Hands {
     }
 }
 
+/** A picture of a window that is black all over, but for this room, which is white. */
+function black(white: Room = { x: 0, y: 0, wide: 0, high: 0 }): Pixels {
+    const [width, height] = [1040, 660];
+    const data = new Uint8Array(width * height * 4);
+    for (let y = white.y; y < white.y + white.high; y += 1) {
+        data.fill(255, (y * width + white.x) * 4, (y * width + white.x + white.wide) * 4);
+    }
+    return { data, width, height };
+}
+
 /** An agent's tools, the look that they change, and what the person is asked. */
-function begins(ideas: readonly Theme[] = [], png: Desk["png"] = () => Promise.resolve(new Uint8Array([1]))) {
+function begins(
+    ideas: readonly Theme[] = [],
+    png: Desk["png"] = () => Promise.resolve(new Uint8Array([1])),
+    pixels: Desk["pixels"] = () => Promise.resolve(black()),
+) {
     const work = new Hands();
     const pictures: Shown[] = [];
     const asked: { question: string; looks: readonly Look[]; answer(reply: Reply): void }[] = [];
@@ -74,6 +90,7 @@ function begins(ideas: readonly Theme[] = [], png: Desk["png"] = () => Promise.r
         read: (text) => Promise.resolve(JSON.parse(text)),
         ideas: () => Promise.resolve([...ideas]),
         png,
+        pixels,
         asks(question, looks) {
             const { promise, resolve } = Promise.withResolvers<Reply>();
             asked.push({ question, looks, answer: resolve });
@@ -190,6 +207,76 @@ test("a sticker moves as it says, and is seen only where there is room for it", 
     assert.equal(seen(), false);
     await says("change_theme", { changes: { stickers: stuck(300) }, step: "Near" });
     assert.equal(seen(), true);
+});
+
+test("what is stuck on a header turns paler under its two lines alone, and what goes by stays as it is", async () => {
+    const { says, work } = begins();
+    await says("draw", { name: "moon", svg: MOON, step: "A moon", for: "later" });
+    const veils = async (moves: string) => {
+        const stickers = [{ draw: "own:moon", on: "head", at: "top-start", x: 0, y: 0, size: 100, moves }];
+        await says("change_theme", { changes: { head: "huge", stickers }, step: "There" });
+        const { svg, words } = unsaidIn(work.theme, true, work.sides.dark);
+        const rooms = [...svg.matchAll(/<filter id="line-\d-veil".*?<\/filter>/g)].map(([veil]) => {
+            const [y, high] = [...(/<feFlood x="\S+" y="(\S+)" width="\S+" height="(\S+)"/.exec(veil) ?? [])]
+                .slice(1)
+                .map(Number);
+            return { y, high };
+        });
+        return { rooms, words: words.filter(({ part }) => part === "the header").map(({ room }) => room) };
+    };
+    const { rooms, words } = await veils("drifts");
+    assert.equal(rooms.length, 2);
+    // Each of them is over the letters of its line, and no higher than it takes to end softly.
+    for (const [nth, { y, high }] of rooms.entries()) {
+        assert.ok(y <= words[nth].y + 6 && y + high >= words[nth].y + words[nth].high - 6);
+        assert.ok(high <= words[nth].high + 24);
+    }
+    assert.deepEqual((await veils("passes")).rooms, []);
+});
+
+test("the sidebar's rows end over a sticker that nothing is to lie over, or begin under it", async () => {
+    const { says, work } = begins();
+    await says("draw", { name: "moon", svg: MOON, step: "A moon", for: "later" });
+    /** Where the first and the last words of the sidebar are, with a moon there that is so high. */
+    const rows = async (at: string, size: number, keepsClear: boolean) => {
+        const stickers = [{ draw: "own:moon", on: "sidebar", at, x: 0, y: 0, size, keepsClear }];
+        const said = await says("change_theme", { changes: { stickers }, step: "There" });
+        assert.doesNotMatch(said, /refuses/);
+        const { svg, words } = unsaidIn(work.theme, false, work.sides.light);
+        const inside = words.filter(({ part }) => part === "the sidebar").map(({ room }) => room);
+        const [first, last] = [inside[0].y, Math.max(...inside.map(({ y, high }) => y + high))];
+        return { first, last, isThere: svg.includes("on-sidebar") };
+    };
+    const [usual, foot, top] = [
+        await rows("bottom", 200, false),
+        await rows("bottom", 200, true),
+        await rows("top-start", 100, true),
+    ];
+    assert.ok(usual.last > 460 && foot.last <= 460 && usual.isThere && foot.isThere);
+    assert.equal(foot.first, usual.first);
+    assert.equal(top.first, usual.first + 100);
+    // Where it would need more than a third of the sidebar, it isn't there, and the rows are where they always are.
+    assert.deepEqual(await rows("bottom", 300, true), { ...usual, isThere: false });
+    const wrong = { stickers: [{ draw: "own:moon", on: "sidebar", keepsClear: "yes" }] };
+    assert.match(await says("change_theme", { changes: wrong, step: "No" }), /keepsClear: it is true or false/);
+});
+
+test("the check tells of words that are lost in what is drawn behind them, and where that is", async () => {
+    let white: Room | undefined;
+    const { says, work } = begins([], undefined, () => Promise.resolve(black(white)));
+    const head = "<svg viewBox='0 0 2000 100'><circle cx='900' cy='70' r='30' fill='@accent'/></svg>";
+    const dark = { window: "#101820", sheet: "#101820", text: "#f4f4f4" };
+    await says("change_theme", { changes: { dark, head: "large" }, step: "Night" });
+    await says("draw", { name: "head", svg: head, step: "A header" });
+    assert.doesNotMatch(await says("check_theme"), /drawn behind it/);
+    const { words, svg } = unsaidIn(work.theme, true, work.sides.dark);
+    const name = words.find(({ text, part }) => text === "Studio" && part === "the header");
+    assert.ok(name && !svg.includes("Studio"));
+    const [x, y, high] = [name.room.x, name.room.y, name.room.high].map(Math.round);
+    white = { x: x + 40, y: y - 2, wide: 30, high: high + 4 };
+    const said = await says("check_theme");
+    assert.match(said, /dark, the header: “Studio”: 1\.\d, and needs 3, at x \d+ to \d+ of the drawing “head”/);
+    assert.doesNotMatch(said, /can be seen well/);
 });
 
 test("what the person does meanwhile is told, and only the agent's own steps are taken back", async () => {

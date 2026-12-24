@@ -3,6 +3,7 @@
 import { MOST_TAGS, TAGS } from "../../fits.ts";
 import type { Bench } from "../bench.ts";
 import type { Answer, Look, Reply, Tool } from "../desk.ts";
+import { lost } from "../reading.ts";
 import { hard, listed, quotedAll, SIDES, type SideName, together } from "../said.ts";
 import { ANEW, CHANGES, tooMany } from "./changing.ts";
 import { list, oneOf, takes, text } from "./schema.ts";
@@ -151,9 +152,9 @@ export const finishing = (bench: Bench): Tool => ({
         "name",
         "about",
     ),
-    does({ name, about, tags = [] }: End): Promise<Answer> {
+    async does({ name, about, tags = [] }: End): Promise<Answer> {
         const wrong = wrongIn({ name, about, tags });
-        if (wrong.length > 0) return Promise.resolve({ text: listed("It isn't finished. Mend this:", wrong) });
+        if (wrong.length > 0) return { text: listed("It isn't finished. Mend this:", wrong) };
         const { work, done } = bench.desk;
         const { name: before, author } = work.theme;
         const words = { name: name.trim(), about: about.trim(), tags: tags.map((tag) => tag.trim().toLowerCase()) };
@@ -165,12 +166,14 @@ export const finishing = (bench: Bench): Tool => ({
                 ? `It began as “${before}” by ${author}. If much of that is still in it, call this again with a line ` +
                   "that says so."
                 : "";
-        const text = together(
-            `The theme is called ${quotedAll([words.name])} now, and the person can save it with one press. ` +
-                "Nothing is saved by you.",
-            from,
-            listed("Something is still hard to read, so mend it and finish again:", hard(work.theme, work.sides)),
-        );
-        return Promise.resolve({ text });
+        const weak = [...hard(work.theme, work.sides), ...(await lost(bench.desk))];
+        return {
+            text: together(
+                `The theme is called ${quotedAll([words.name])} now, and the person can save it with one press. ` +
+                    "Nothing is saved by you.",
+                from,
+                listed("Something is still hard to read, so mend it and finish again:", weak),
+            ),
+        };
     },
 });

@@ -28,7 +28,7 @@ export const NUMBERS: Readonly<Record<string, readonly [least: number, most: num
 const NAMED: Readonly<Record<string, readonly string[]>> = { at: SPOTS, on: LAYERS, moves: MOVES };
 
 /** All that a sticker can say, in words. */
-const ALL = "draw, at, on, x, y, size, turn, flip, color, strength, moves, mirrors and room";
+const ALL = "draw, at, on, x, y, size, turn, flip, color, strength, moves, mirrors, room and keepsClear";
 
 /** The colors that a sticker can have by their names. */
 const ROLES = INKS.filter((ink) => !["color", "light", "dark"].includes(ink));
@@ -41,7 +41,7 @@ function valueOf(key: string, value: unknown, drawings: readonly string[]): Read
         if (value === "" || Number.isNaN(number)) return { why: `it is a number from ${least} to ${most}` };
         return { value: Math.round(Math.min(most, Math.max(least, number))) };
     }
-    if (key === "flip" || key === "mirrors") {
+    if (["flip", "mirrors", "keepsClear"].includes(key)) {
         return typeof value === "boolean" ? { value } : { why: "it is true or false" };
     }
     const color = String(value).replace(/^@/, "");

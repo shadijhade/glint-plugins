@@ -53,6 +53,7 @@ const PLACE = takes({
     ),
     mirrors: flag("false for what has letters in it, so that it isn't turned round where one reads from the right."),
     room: numeric("room", "How wide the part of the window that it is on has to be for it to be there at all."),
+    keepsClear: flag("On the sidebar, at its top or its foot: true, and nothing is written over it."),
 });
 PLACE.description = "Where a sticker is. Without it, a new one is 120 high in the lower right corner.";
 

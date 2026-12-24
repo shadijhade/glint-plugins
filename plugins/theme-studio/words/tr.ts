@@ -899,6 +899,11 @@ export const tr = {
     "Make it": "Yap",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "{agent} sizin kendi hesabınızı kullanır. Bu görünümü, yazdıklarınızı ve ona gösterdiklerinizi görür, başka hiçbir dosyanızı görmez.",
+    "How long may it take?": "Ne kadar sürebilir?",
+    "A few minutes": "Birkaç dakika",
+    "As long as it needs": "Gerektiği kadar",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "Açık ve koyu modu elle çizer. Bu yarım saat sürebilir ve hesabınızdan daha fazlasını harcar.",
     "Show it to your agent": "Ajanınıza göster",
     "Show it a picture…": "Ona bir resim göster…",
     "Make it look like what I show you": "Sana gösterdiğime benzesin",

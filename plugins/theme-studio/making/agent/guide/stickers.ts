@@ -17,10 +17,13 @@ enough: a lamp that hangs into the header, a cat asleep on the lower edge, a sta
 something. A sticker in the middle of nowhere looks like an advertisement.
 
 ## Where there is room
-- The foot of the sidebar: "on": "sidebar", "at": "bottom", up to 200 wide and 150 high.
+- The foot of the sidebar: "on": "sidebar", "at": "bottom", up to 200 wide and 150 high. With "keepsClear": true the
+  rows end over it, so nothing is written on what stands there: do that for a figure or an animal. It is there only
+  while it needs no more than a third of the sidebar's height. A faint mark can go without it.
 - The right end of the header: "on": "head", "at": "top-end" to hang from its top (y 0) or "bottom-end" to stand on its
-  foot (y 0). It is behind the words. A "small" header has no room for one. With a drawing "head" of yours you don't
-  need any.
+  foot (y 0). It is behind the words, and right under them it is made paler, as far as it takes to read them. So a face
+  or a hand stands where no name comes, and \`room\` has it go before one does. A "small" header has no room for a
+  sticker. With a drawing "head" of yours you don't need any.
 - Out of the header: "on": "breakout", "at": "bottom-end". It stands in the header as with "head", and where it is
   higher than that it goes on over the tabs and the title bar: the ears of a cat, the mast of a ship, a hand that
   waves. This is what people remember of a theme. Keep it left of minimize, maximize and close (\`x\` 150 or more).

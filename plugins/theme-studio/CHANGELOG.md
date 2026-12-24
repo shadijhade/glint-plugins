@@ -1,3 +1,12 @@
+## 1.3.0
+
+- **Your agent** can take as long as it needs: then it paints the light and the dark by hand, with figures, folders and
+  lights that move, and looks at its work again and again
+- It measures which words a drawing makes hard to read, and where, and mends that before it is done
+- It knows how people, animals and machines are drawn, and how something is there by night alone
+- What it looks at is closer to Glint: a sticker on the header is paler right under its words, and one at the foot of
+  the sidebar can keep its place clear of them
+
 ## 1.2.0
 
 - **Your agent** makes a theme while you watch: say what you want to Claude Code, Gemini CLI, opencode or another one,

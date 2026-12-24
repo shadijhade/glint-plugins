@@ -24,7 +24,9 @@ export const NAMED =
     "a drawing's name has small letters, digits and -, begins with a letter, and is 40 long at the most";
 
 /** What to say of a drawing with which nothing is wrong here, and which Glint can't draw all the same. */
-export const UNDRAWN = "Glint can't draw it. Make it of plain shapes, and of fewer";
+export const UNDRAWN =
+    "Glint can't draw it, or there is nothing in it that one could see. Make it of plain shapes, and of fewer. What is " +
+    'to be there on one side alone has "-light" or "-dark" behind its name, and null for the name without that';
 
 /** What isn't changed here, and who does it. */
 const ELSEWHERE: Readonly<Record<string, string>> = {

@@ -2,7 +2,7 @@
 
 import { drawingFor, placed, sizeOf } from "../../poster/drawings.ts";
 import { box, clipped, cornered, disc, filled, painted, type Room, roundOf, shaded } from "../../poster/look.ts";
-import { sceneIn, veiled } from "./behind.ts";
+import { farFor, type Line, sceneIn, underLines, veiled, type Worded } from "./behind.ts";
 import { type Frame, lookIn } from "./frame.ts";
 import { kindOn } from "./hues.ts";
 import { behindHead, hasBanner, pillOf, sheetRound, weightsOf, wideIn, writeAt } from "./layout.ts";
@@ -81,40 +81,49 @@ export function headIn(frame: Frame, { x: from, y, wide }: Room): Head {
     const heft = Math.max(HEFT[style.headWeight], Math.min(700, HEFT[style.headWeight] + weight - 400));
     const font = theme.headFont ?? theme.font;
     // As large as such a head has it, or as there is room for all of it.
-    const share = isMiddle ? (cover === "scene" ? 0.58 : 0.8) : 0.62;
-    const space = (wide - (style.headPicture ? picture + 40 : 24)) * share;
+    const portion = isMiddle ? (cover === "scene" ? 0.58 : 0.8) : 0.62;
+    const space = (wide - (style.headPicture ? picture + 40 : 24)) * portion;
     const size = most <= 22 ? most : Math.max(22, most * Math.min(1, space / wideIn(look, name, most, heft, font)));
     const nameWide = wideIn(look, name, size, heft, font);
     const factsWide = wideIn(look, said, facts);
     const words = isSmall ? nameWide + 10 + factsWide : Math.max(nameWide, factsWide);
+    const before = style.headPicture ? picture + 27 : 0;
+    // A head that is one line has words all over it.
+    const share = isStacked ? words / 2 : 12 + before + words;
+    const head = { ...room, far: isSmall ? 2 : farFor(isStacked, share / room.wide) };
     const [start, end, top] = [room.x + 12, room.x + room.wide - 12, room.y + over];
     const middle = isStacked ? (start + end) / 2 : top + tall / 2;
+    const left = isMiddle && !isStacked ? Math.max(start, start + (end - start - before - words) / 2 - 12) : start;
+    // Where the name is written: its line is as high for all of them, whatever there is room for.
+    const at = isStacked ? middle - words / 2 : left + before;
+    const nameTop = isStacked ? top + (style.headPicture ? picture + 8 : 0) : middle - block / 2;
+    const letters = size * 0.9;
+    const lines = [
+        { x: at, y: nameTop + (line - letters) / 2, wide: words, high: letters, color: tone.text },
+        { x: at, y: nameTop + line, wide: words, high: facts + 4, color: tone.quiet },
+    ];
     const written = { size, color: tone.text, weight: heft, font };
     const quiet = { size: facts, color: tone.quiet };
     const pictured = (left: number, center: number) =>
         folderAt(frame, tone, left, center - picture / 2, picture) +
         signAt(frame, "chevron-down", left + picture + 9, center, tone.quiet, 12, 0.7);
 
-    const drawn = [behind(frame, cover, room, tone), isSmall ? "" : stuckIn(frame, "head", room, tone)];
+    const drawn = [behind(frame, cover, head, tone), isSmall ? "" : stuckUnder(frame, room, tone, lines)];
+    const second = nameTop + line + facts / 2 + 2;
     if (isStacked) {
-        const at = top + (style.headPicture ? picture + 8 : 0);
         drawn.push(
             style.headPicture ? pictured(middle - picture / 2, top + picture / 2 + 2) : "",
-            writeAt(look, name, middle, at + line / 2, { ...written, at: "middle" }),
-            writeAt(look, said, middle, at + line + facts / 2 + 2, { ...quiet, at: "middle" }),
-            style.headChips ? chipsIn(frame, start, end, at + block + 24, tone, true) : "",
+            writeAt(look, name, middle, nameTop + line / 2, { ...written, at: "middle" }),
+            writeAt(look, said, middle, second, { ...quiet, at: "middle" }),
+            style.headChips ? chipsIn(frame, start, end, nameTop + block + 24, tone, true) : "",
         );
     } else {
-        const before = style.headPicture ? picture + 27 : 0;
-        const left = isMiddle ? Math.max(start, start + (end - start - before - words) / 2 - 12) : start;
-        const at = left + before;
-        const first = isSmall ? middle : middle - block / 2 + line / 2;
         drawn.push(
             style.headPicture ? pictured(left, middle) : "",
-            writeAt(look, name, at, first, written),
+            writeAt(look, name, at, nameTop + line / 2, written),
             isSmall
                 ? writeAt(look, said, at + nameWide + 10, middle + 1.5, quiet)
-                : writeAt(look, said, at, middle - block / 2 + line + facts / 2 + 2, quiet),
+                : writeAt(look, said, at, second, quiet),
             style.headChips ? chipsIn(frame, at + words + 24, end, middle, tone, false) : "",
         );
     }
@@ -123,8 +132,15 @@ export function headIn(frame: Frame, { x: from, y, wide }: Room): Head {
     return { drawn: drawn.join(""), out, foot: room.y + high + below, room };
 }
 
+/** What is stuck on the head, which gives way to the `lines` that are written there. What goes by stays as it is. */
+function stuckUnder(frame: Frame, room: Room, tone: Tone, lines: readonly Line[]): string {
+    const stays = stuckIn(frame, "head", room, tone, ({ moves }) => moves !== "passes");
+    const passes = stuckIn(frame, "head", room, tone, ({ moves }) => moves === "passes");
+    return (stays && underLines(frame, stays, tone, room, lines)) + passes;
+}
+
 /** What is behind the head, over all of its room. */
-function behind(frame: Frame, cover: string, room: Room, tone: Tone): string {
+function behind(frame: Frame, cover: string, room: Worded, tone: Tone): string {
     const { look } = frame;
     const { x, y, wide, high } = room;
     if (cover === "block") return box(x, y, wide, high, 0, painted(look, tone.fill));

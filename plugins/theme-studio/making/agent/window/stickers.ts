@@ -2,6 +2,7 @@
 // with Glint only the place and the size are seen.
 
 import { colorsOf, middle } from "../../color.ts";
+import { hasRoom, keptClear } from "../../kept.ts";
 import { drawingFor, placed, sizeOf } from "../../poster/drawings.ts";
 import { clipped, cornered, lined, moved, n, path, type Room } from "../../poster/look.ts";
 import { say, wideOf } from "../../poster/words.ts";
@@ -81,39 +82,61 @@ const STUCK = {
     flip: false,
     color: "accent",
     strength: 100,
+    moves: "still",
     room: 0,
+    keepsClear: false,
 };
 
-/** All that is stuck on one layer of the window, which is in this room and has the colors of `tone`. */
-export function stuckIn(frame: Frame, layer: string, room: Room, tone: Tone): string {
+/** Whether a sticker is among those that are asked for. */
+type Which = (one: { readonly moves?: string }) => boolean;
+
+/** All that is stuck on one layer of the window, which is in this room and has the colors of `tone`: `which` of it. */
+export function stuckIn(frame: Frame, layer: string, room: Room, tone: Tone, which: Which = () => true): string {
     // What goes out of a header is on that as well.
-    return stuckOn(frame, layer === "head" ? ["head", "breakout"] : [layer], room, room, tone);
+    return stuckOn(frame, layer === "head" ? ["head", "breakout"] : [layer], room, room, tone, which);
+}
+
+/** How much of the top and of the foot of the sidebar nothing is on but a sticker. */
+export function clearIn(frame: Frame, sidebar: Room): { top: number; foot: number } {
+    const all: Partial<typeof STUCK>[] = frame.look.style.stickers ?? [];
+    return keptClear(all, sidebar, (one) => boxOf(frame, one)?.high ?? 0);
+}
+
+/** The box that holds all of a sticker once it is turned, and how far it is turned. Without anything to draw there is none. */
+function boxOf(frame: Frame, said: Partial<typeof STUCK>): { wide: number; high: number; turn: number } | undefined {
+    const { draw, size, turn } = { ...STUCK, ...said };
+    const motif = motifOf(draw);
+    if (!motif) return undefined;
+    const own = wideOfMotif(frame, motif, size);
+    if (["emoji", "words"].includes(motif.kind)) return { wide: own, high: size, turn: 0 };
+    const angle = (turn * Math.PI) / 180;
+    const [sin, cos] = [Math.abs(Math.sin(angle)), Math.abs(Math.cos(angle))];
+    return { wide: own * cos + size * sin, high: own * sin + size * cos, turn };
 }
 
 /** What goes out over the top of the header, which is `room`: the part of it that is over that. */
 export function outOfHead(frame: Frame, room: Room, tone: Tone): string {
-    return stuckOn(frame, ["breakout"], room, { ...room, y: 0, high: room.y }, tone);
+    return stuckOn(frame, ["breakout"], room, { ...room, y: 0, high: room.y }, tone, () => true);
 }
 
-/** The stickers on `layers` of the window, each in its place in `room`, and as much of them as there is within `seen`. */
-function stuckOn(frame: Frame, layers: readonly string[], room: Room, seen: Room, tone: Tone): string {
+/**
+ * `which` stickers there are on `layers` of the window, each in its place in `room`, and as much of them as there is
+ * within `seen`.
+ */
+function stuckOn(frame: Frame, layers: readonly string[], room: Room, seen: Room, tone: Tone, which: Which): string {
     const all: Partial<typeof STUCK>[] = frame.look.style.stickers ?? [];
-    const drawn = all.filter(({ on = STUCK.on }) => layers.includes(on)).map((one) => stuck(frame, one, room, tone));
+    const asked = all.filter((one) => layers.includes(one.on ?? STUCK.on) && which(one));
+    const drawn = asked.map((one) => stuck(frame, one, room, tone));
     if (!drawn.some(Boolean)) return "";
     const id = room === seen ? layers[0] : `over-${layers[0]}`;
     return clipped(frame.look, `on-${id}`, cornered(seen, [0, 0, 0, 0]), drawn.join(""));
 }
 
 function stuck(frame: Frame, said: Partial<typeof STUCK>, room: Room, tone: Tone): string {
-    const { draw, at, x, y, size, turn, flip, color, strength, room: least } = { ...STUCK, ...said };
-    const motif = motifOf(draw);
-    if (!motif || strength === 0 || room.wide < least) return "";
-    const isTurned = !["emoji", "words"].includes(motif.kind);
-    const angle = isTurned ? (turn * Math.PI) / 180 : 0;
-    const [sin, cos] = [Math.abs(Math.sin(angle)), Math.abs(Math.cos(angle))];
-    // The box that holds all of it once it is turned, and where that is.
-    const own = wideOfMotif(frame, motif, size);
-    const [wide, high] = [own * cos + size * sin, own * sin + size * cos];
+    const { draw, at, x, y, size, flip, color, strength } = { ...STUCK, ...said };
+    const [motif, box] = [motifOf(draw), boxOf(frame, said)];
+    if (!motif || !box || strength === 0 || !hasRoom(said, room, box.high)) return "";
+    const { wide, high, turn } = box;
     const left = room.x + along(room.wide, wide, x, at.endsWith("start"), at.endsWith("end"));
     const top = room.y + along(room.high, high, y, at.startsWith("top"), at.startsWith("bottom"));
     // What is far outside is left out, as a picture with it would have to be drawn in parts that are too large.
@@ -122,8 +145,9 @@ function stuck(frame: Frame, said: Partial<typeof STUCK>, room: Room, tone: Tone
     const [middleX, middleY] = [left + wide / 2, top + high / 2];
     const ink = colorIn(frame, tone, color);
     const drawn = motifAt(frame, tone, motif, { x: middleX, y: middleY, high: size, color: ink });
-    const turned = isTurned && turn ? `rotate(${n(turn)} ${n(middleX)} ${n(middleY)})` : "";
-    const flipped = isTurned && flip ? `translate(${n(middleX * 2)} 0) scale(-1 1)` : "";
+    const turned = turn ? `rotate(${n(turn)} ${n(middleX)} ${n(middleY)})` : "";
+    const isFlipped = flip && !["emoji", "words"].includes(motif.kind);
+    const flipped = isFlipped ? `translate(${n(middleX * 2)} 0) scale(-1 1)` : "";
     const move = turned || flipped ? ` transform="${turned}${flipped}"` : "";
     const pale = strength < 100 ? ` opacity="${strength / 100}"` : "";
     return move || pale ? `<g${pale}${move}>${drawn}</g>` : drawn;

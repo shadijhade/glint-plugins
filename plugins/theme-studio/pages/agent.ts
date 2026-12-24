@@ -83,6 +83,23 @@ export function agent(studio: Studio): Side {
             { change: (id) => void (session.chosen = id) },
         );
 
+    /** How long it may be at work, and what the longer way is good for. */
+    const time = (): Content => [
+        ui.choice(
+            say("How long may it take?"),
+            session.time,
+            [
+                { value: "few", label: say("A few minutes") },
+                { value: "all", label: say("As long as it needs") },
+            ],
+            { change: (time) => void (session.time = time) },
+        ),
+        session.time === "all" &&
+            ui.text(
+                say("It paints light and dark by hand. That can take half an hour, and uses more of your account."),
+            ),
+    ];
+
     function connecting(): Content {
         const label = say("Connect another agent");
         return ui.button(label, () => studio.over(label, connect(studio)), { icon: "plug" });
@@ -128,6 +145,7 @@ export function agent(studio: Studio): Side {
         apart(examples().map(({ name, wish }) => ui.button(name, () => void (session.wish = wish)))),
         pictures(),
         whom(),
+        time(),
         ui.button(say("Make it"), () => session.begin(), { main: true, icon: "sparkles", off: !session.hasWish }),
         connecting(),
         sees(),

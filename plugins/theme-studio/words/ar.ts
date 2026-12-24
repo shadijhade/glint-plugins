@@ -904,6 +904,11 @@ export const ar = {
     "Make it": "اصنعه",
     "{agent} uses your own account. It sees this look, your words and what you show it, and no other files.":
         "يستخدم {agent} حسابك الخاص. يرى هذا المظهر وكلماتك وما تعرضه عليه، ولا يرى أي ملفات أخرى.",
+    "How long may it take?": "كم من الوقت يمكن أن يستغرق؟",
+    "A few minutes": "بضع دقائق",
+    "As long as it needs": "ما يحتاج إليه من وقت",
+    "It paints light and dark by hand. That can take half an hour, and uses more of your account.":
+        "يرسم المظهرين الفاتح والداكن بيده. قد يستغرق ذلك نصف ساعة، ويستهلك المزيد من رصيد حسابك.",
     "Show it to your agent": "عرض الصورة على وكيلك",
     "Show it a picture…": "عرض صورة عليه…",
     "Make it look like what I show you": "اجعله يبدو مثل ما أعرضه عليك",

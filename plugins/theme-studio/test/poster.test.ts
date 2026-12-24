@@ -49,6 +49,18 @@ test("a poster has its size, is the same each time, and leaves the theme as it i
     assert.deepEqual(theme, before);
 });
 
+test("nothing on a poster lies over what the sidebar keeps clear, and that is never more than a third of it", () => {
+    const drawings = { moon: "<svg viewBox='0 0 9 9'><circle cx='4' cy='4' r='3' fill='#123456'/></svg>" };
+    const stuck = (size: number, keepsClear: boolean) => {
+        const moon = { draw: "own:moon", on: "sidebar", at: "bottom", x: 0, y: 0, size, keepsClear };
+        return drawn(withStyle(plain("Tide"), { drawings, stickers: [moon] }), "wide");
+    };
+    const shapes = (svg: string) => svg.match(/<(?:path|rect|circle|line)/g)?.length ?? 0;
+    assert.ok(shapes(stuck(110, true)) < shapes(stuck(110, false)));
+    assert.match(stuck(110, true), /#123456/);
+    assert.doesNotMatch(stuck(900, true), /#123456/);
+});
+
 test("a sticker that wants more room than there is isn't on a poster", () => {
     const drawings = { moon: "<svg viewBox='0 0 9 9'><circle cx='4' cy='4' r='3' fill='#123456'/></svg>" };
     const stuck = (room: number) =>

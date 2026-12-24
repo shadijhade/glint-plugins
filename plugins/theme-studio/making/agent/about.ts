@@ -44,14 +44,21 @@ export interface Around {
     readonly before?: readonly string[];
     /** Whether they show a picture with it, or several. */
     readonly hasPictures?: boolean;
+    /** Whether they give the agent as long as it needs. */
+    readonly isLong?: boolean;
 }
 
 /** What the agent does first where there is a picture to see. */
 const SEES = "They show you a picture with it: call see_picture before you choose anything. ";
 
+/** What the agent does with all the time that it gets. */
+const LONG =
+    'They give you as long as you need, and want the most that a theme can be: read the topic "masterpiece" right after ' +
+    '"start", and do all that it says. ';
+
 /** What the person wrote, as an agent gets it. */
 export function wishOf(words: string, around: Around): string {
-    const { language, isDark, goesOn, hasLook, name, before = [], hasPictures } = around;
+    const { language, isDark, goesOn, hasLook, name, before = [], hasPictures, isLong } = around;
     const sees = `They see its ${sideNamed(isDark)} side now.`;
     const shows = hasPictures ? SEES : "";
     if (goesOn) {
@@ -71,7 +78,7 @@ export function wishOf(words: string, around: Around): string {
             : "";
     return (
         `${words.trim()}\n\n---\nThis was written in Glint's Theme Studio by the person whose window it is. ` +
-        `${shows}${since}${on} ${sees} ` +
+        `${shows}${since}${on} ${sees} ${isLong ? LONG : ""}` +
         `Glint speaks ${spoken} to them: write in the language of their words, and give the theme a name in it. ` +
         'Work with the tools of the Theme Studio alone, and begin with read_guide "start".'
     );

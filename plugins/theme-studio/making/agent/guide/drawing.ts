@@ -74,7 +74,7 @@ little.
 "head-light" and "head-dark", "scene-dark", "folder-dark" and so on are for one side, as with any name: the sticker
 "own:lamp" is "lamp-dark" in the dark, or "lamp" where there is none. Draw the night as the same place: the same shapes in
 the same spots with lit windows, a moon, a beam of light, darker grounds. Give \`draw\` the first one as "head", and then
-"head-dark".
+"head-dark". What has "lamp-dark" alone and no "lamp" isn't there at all in the light.
 
 ## How it gets to be good
 1. Write down the boxes first: "ground y 74-100; engine x 1880-1976, y 17-72; four wagons to its left, each 80 wide, 6
