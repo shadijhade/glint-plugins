@@ -429,7 +429,8 @@ test("it speaks German", async () => {
 
 - **Nothing to show, still at work, and failed** are three different pages. Say each.
 - **Undo** for what the person makes on a page: never change a value in place, keep the ones before in a list, and give a button
-  `keys: "Ctrl+Z"`.
+  `keys: "Ctrl+Z"`. While the cursor is in a field, these keys only undo what was typed there. The first field has the cursor when
+  the page opens, and keeps it after a button was pressed. So the button has to be in sight, and no text may promise the keys alone.
 - **`ui.text` and texts by themselves are Markdown, `ui.note` and `ui.plain` aren't.** Put names of files into Markdown only as a
   template: ``ui.text`**${name}**` ``.
 - **`open`, `reveal`, `copy`** and what asks the person work ten times in one function at most. Reveal one of a hundred files, not all.
@@ -483,6 +484,8 @@ version of your plugin: keep a number with it that says how it is laid out, and 
 - **Never trust a length in a file.** Look whether it fits into what is left before you make an array of that size. Say a limit to
   `inflate` with `most`. A broken file ends in a sentence for the person, not in a `RangeError`.
 - **Previews are opened while somebody goes through a folder.** Show the first of it within a moment, then the rest with `show()`.
+- **The preview pane is narrow.** About three short columns of a table are in sight there, the others only after scrolling. Put what the
+  preview is for first, such as what is wrong with a line, and say the most important of it in a sentence above the table.
 - **Columns and marks run for every file in sight.** Read the first or last few KB of each. If the value needs all of the file, read
   only small ones, up to 2 MB or so, and give `null` for the others. Say that in the README.
 - **Let Glint do what it does faster:** `find` instead of `walk`, `hash` instead of reading, `picture()` instead of pixels.
@@ -568,7 +571,8 @@ An agent asks the person to do this, and gives them a list of what to press and 
 - A stop in the middle of the longest work
 - Light and dark, and a narrow window
 - Another language, if it has some. Arabic and Hebrew are read from the right
-- `Ctrl+Z` and other keys of your buttons, also while the cursor is in a field
+- The preview in the narrow pane as well as in Quick Look: what matters most is in sight in both
+- `Ctrl+Z` and other keys of your buttons. In a field, `Ctrl+Z` undoes the typing only, so press the button for it as well
 - **Log** on the plugin's page: there is nothing in it but errors with words for the person
 
 ## 10. When it is done
