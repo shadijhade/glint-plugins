@@ -24,3 +24,4 @@ Good to know:
 - A pull only takes over what is new. When both sides have gone on, the page says how to join them in a terminal.
 - Conflicts are listed, but you resolve them in an editor. After that, “Commit…” goes on with the merge or rebase.
 - Nothing is ever pushed by force.
+
