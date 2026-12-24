@@ -4,11 +4,21 @@ import { itemAt, Refused, type Item, type Place } from "glint";
 import type { Texture } from "../model/model.ts";
 import { say } from "../words.ts";
 
+/** The models that are read by themselves. */
+const alone = new WeakSet<Item>();
+
+/** The same `item`, but nothing is looked for beside it. For all models in a folder that would take too long. */
+export function byItself(item: Item): Item {
+    alone.add(item);
+    return item;
+}
+
 /**
  * The file that `item` calls `name`, or `null`. The name can be a path. One on another PC, or further away than in a
  * folder beside the model, is looked for where the model is.
  */
 export async function besideOf(item: Item, name: string): Promise<Item | null> {
+    if (alone.has(item)) return null;
     const steps = name.split(/[\\/]+/).filter((step) => step !== "" && step !== ".");
     const file = steps.at(-1);
     if (file === undefined || /[:*?"<>|]/.test(file)) return null;
@@ -17,7 +27,7 @@ export async function besideOf(item: Item, name: string): Promise<Item | null> {
     return near ?? allowedAt(item.beside(file));
 }
 
-/** What there is at a `place`. For a column only the model itself may be read, so there it is nothing. */
+/** What there is at a `place`. One that the plugin may not look at is as good as empty. */
 async function allowedAt(place: Place): Promise<Item | null> {
     try {
         return await itemAt(place);

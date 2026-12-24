@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Models",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them",
   "author": "Glint",
   "license": "MIT",
@@ -32,6 +32,10 @@
     }
   ],
   "previews": [{ "label": "Model", "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "model" }],
+  "thumbnails": [
+    { "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "thumbnail" },
+    { "types": ["gcode", "gco", "bgcode"], "call": "sliced" }
+  ],
   "columns": [
     { "label": "Dimensions", "kind": "text", "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "dimensions" },
     { "label": "Triangles", "kind": "number", "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "triangles" }
@@ -39,7 +43,7 @@
   "may": [
     { "read": "chosen", "why": "To read the models you choose" },
     { "read": "beside", "why": "To find the materials and pictures that a model names" },
-    { "read": "shown", "why": "To fill the columns for the models in a folder" },
+    { "read": "shown", "why": "To draw the thumbnails of the models in a folder and fill their columns" },
     { "write": "beside", "why": "To save new files next to the models" }
   ],
   "words": {
@@ -54,7 +58,7 @@
       "Triangles": "المثلثات",
       "To read the models you choose": "لقراءة النماذج التي تختارها",
       "To find the materials and pictures that a model names": "للعثور على المواد والصور التي يذكرها النموذج",
-      "To fill the columns for the models in a folder": "لملء أعمدة النماذج في المجلد",
+      "To draw the thumbnails of the models in a folder and fill their columns": "لرسم الصور المصغرة للنماذج في المجلد وملء أعمدتها",
       "To save new files next to the models": "لحفظ ملفات جديدة بجانب النماذج"
     },
     "de": {
@@ -68,7 +72,7 @@
       "Triangles": "Dreiecke",
       "To read the models you choose": "Um die Modelle zu lesen, die Sie auswählen",
       "To find the materials and pictures that a model names": "Um die Materialien und Bilder zu finden, die ein Modell nennt",
-      "To fill the columns for the models in a folder": "Um die Spalten für die Modelle in einem Ordner zu füllen",
+      "To draw the thumbnails of the models in a folder and fill their columns": "Um die Miniaturansichten der Modelle in einem Ordner zu zeichnen und ihre Spalten zu füllen",
       "To save new files next to the models": "Um neue Dateien neben den Modellen zu speichern"
     },
     "es": {
@@ -82,7 +86,7 @@
       "Triangles": "Triángulos",
       "To read the models you choose": "Para leer los modelos que elijas",
       "To find the materials and pictures that a model names": "Para encontrar los materiales y las imágenes que menciona un modelo",
-      "To fill the columns for the models in a folder": "Para rellenar las columnas de los modelos de una carpeta",
+      "To draw the thumbnails of the models in a folder and fill their columns": "Para dibujar las miniaturas de los modelos de una carpeta y rellenar sus columnas",
       "To save new files next to the models": "Para guardar archivos nuevos junto a los modelos"
     },
     "he": {
@@ -96,7 +100,7 @@
       "Triangles": "משולשים",
       "To read the models you choose": "כדי לקרוא את המודלים שתבחר",
       "To find the materials and pictures that a model names": "כדי למצוא את החומרים והתמונות שמודל מציין",
-      "To fill the columns for the models in a folder": "כדי למלא את העמודות עבור המודלים בתיקייה",
+      "To draw the thumbnails of the models in a folder and fill their columns": "כדי לצייר את התמונות הממוזערות של המודלים בתיקייה ולמלא את העמודות שלהם",
       "To save new files next to the models": "כדי לשמור קבצים חדשים לצד המודלים"
     },
     "pl": {
@@ -110,7 +114,7 @@
       "Triangles": "Trójkąty",
       "To read the models you choose": "Aby odczytywać modele, które wybierzesz",
       "To find the materials and pictures that a model names": "Aby znajdować materiały i obrazy, które wymienia model",
-      "To fill the columns for the models in a folder": "Aby wypełniać kolumny dla modeli w folderze",
+      "To draw the thumbnails of the models in a folder and fill their columns": "Aby rysować miniatury modeli w folderze i wypełniać ich kolumny",
       "To save new files next to the models": "Aby zapisywać nowe pliki obok modeli"
     },
     "pt-BR": {
@@ -124,7 +128,7 @@
       "Triangles": "Triângulos",
       "To read the models you choose": "Para ler os modelos que você escolher",
       "To find the materials and pictures that a model names": "Para encontrar os materiais e as imagens que um modelo cita",
-      "To fill the columns for the models in a folder": "Para preencher as colunas dos modelos de uma pasta",
+      "To draw the thumbnails of the models in a folder and fill their columns": "Para desenhar as miniaturas dos modelos de uma pasta e preencher as colunas deles",
       "To save new files next to the models": "Para salvar novos arquivos ao lado dos modelos"
     },
     "ru": {
@@ -138,7 +142,7 @@
       "Triangles": "Треугольники",
       "To read the models you choose": "Чтобы читать выбранные вами модели",
       "To find the materials and pictures that a model names": "Чтобы находить материалы и изображения, на которые ссылается модель",
-      "To fill the columns for the models in a folder": "Чтобы заполнять столбцы для моделей в папке",
+      "To draw the thumbnails of the models in a folder and fill their columns": "Чтобы рисовать эскизы моделей в папке и заполнять их столбцы",
       "To save new files next to the models": "Чтобы сохранять новые файлы рядом с моделями"
     },
     "tr": {
@@ -152,7 +156,7 @@
       "Triangles": "Üçgenler",
       "To read the models you choose": "Seçtiğiniz modelleri okumak için",
       "To find the materials and pictures that a model names": "Bir modelin adını verdiği malzemeleri ve resimleri bulmak için",
-      "To fill the columns for the models in a folder": "Bir klasördeki modellerin sütunlarını doldurmak için",
+      "To draw the thumbnails of the models in a folder and fill their columns": "Bir klasördeki modellerin küçük resimlerini çizmek ve sütunlarını doldurmak için",
       "To save new files next to the models": "Yeni dosyaları modellerin yanına kaydetmek için"
     },
     "zh-CN": {
@@ -166,7 +170,7 @@
       "Triangles": "三角面",
       "To read the models you choose": "用于读取你选择的模型",
       "To find the materials and pictures that a model names": "用于查找模型引用的材质和图片",
-      "To fill the columns for the models in a folder": "用于填充文件夹中模型的列",
+      "To draw the thumbnails of the models in a folder and fill their columns": "用于绘制文件夹中模型的缩略图并填充其列",
       "To save new files next to the models": "用于将新文件保存在模型旁边"
     }
   }

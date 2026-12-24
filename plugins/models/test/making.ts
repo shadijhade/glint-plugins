@@ -141,6 +141,31 @@ export function joined(...parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer>
     return bytes;
 }
 
+/** Numbers as bytes, the lowest first: two for each of the first list, and so on. */
+export const two = (...all: number[]) => new Uint8Array(new Uint16Array(all).buffer);
+export const four = (...all: number[]) => new Uint8Array(new Uint32Array(all).buffer);
+export const eight = (...all: number[]) => new Uint8Array(new BigUint64Array(all.map(BigInt)).buffer);
+
+/** Files in a ZIP, by their names there. */
+export type Packed = Record<string, string | Uint8Array>;
+
+/** A ZIP whose files aren't packed. `method` is what it says of how they are. */
+export function zipped(files: Packed, method = 0): Uint8Array<ArrayBuffer> {
+    let bytes = new Uint8Array(0);
+    let list = new Uint8Array(0);
+    for (const [name, file] of Object.entries(files)) {
+        const [title, data] = [name, file].map((one) =>
+            typeof one === "string" ? new TextEncoder().encode(one) : one,
+        );
+        // No options, how it is packed, no time and no date.
+        const about = joined(two(0, method, 0, 0), four(0, data.length, data.length), two(title.length, 0));
+        list = joined(list, four(0x02014b50), two(20, 20), about, two(0, 0, 0), four(0, bytes.length), title);
+        bytes = joined(bytes, four(0x04034b50), two(20), about, title, data);
+    }
+    const count = Object.keys(files).length;
+    return joined(bytes, list, four(0x06054b50), two(0, 0, count, count), four(list.length, bytes.length), two(0));
+}
+
 interface StlAbout {
     /** What stands in its first 80 bytes. */
     head?: string;

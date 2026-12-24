@@ -5,8 +5,10 @@ New files are written beside the old ones, which stay as they are.
 
 The preview of a model has one more view, **Model**. Drag to turn it, and use Ctrl and the wheel to see it larger where
 the pointer is. Drag with the right button, or hold Shift, to move it aside. Below it stand its dimensions, triangles,
-parts, materials, surface and volume, the program that made it, and whether it has holes. Two columns in the list of files
-show the dimensions and the triangles.
+parts, materials, surface and volume, the program that made it, and whether it has holes.
+
+In a folder you see the models themselves in the place of icons, with their own colors, and G-code files show the picture
+that the slicer has put into them. Two columns in the list of files show the dimensions and the triangles.
 
 Right-click one or more models and choose:
 

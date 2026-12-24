@@ -18,7 +18,7 @@ export const SHOWN = { width: 800, height: 600 };
 const whole = (turn: number, tilt: number): View => ({ turn, tilt, zoom: 1, across: 0, up: 0 });
 
 /** From where one looks at first: a corner, and a little from above. */
-const CORNER = whole(-35, 28);
+export const CORNER = whole(-35, 28);
 
 /** How far it can be seen from, and from how near. */
 const [LEAST_ZOOM, MOST_ZOOM] = [0.5, 40];

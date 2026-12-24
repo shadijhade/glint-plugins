@@ -5,6 +5,7 @@ import { boxOf, GrowingBox, type Box } from "../model/measure.ts";
 import { moved, type Matrix } from "../model/matrix.ts";
 import type { About } from "../model/model.ts";
 import type { Pause } from "../pause.ts";
+import { byItself } from "./beside.ts";
 import { entryAt, FLOATS, openGltf, primitivesOf, weightsOf, type Gltf, type Node } from "./gltf-file.ts";
 import { TRIANGLES } from "./gltf.ts";
 import { placesIn } from "./gltf-nodes.ts";
@@ -35,7 +36,7 @@ const GLANCES: Record<string, (item: Item, pause: Pause) => Promise<Glance | und
 export async function glanceAt(item: Item, pause: Pause): Promise<Glance | undefined> {
     const glance = await reading(item, async () => GLANCES[item.type]?.(item, pause));
     if (glance || item.size > (item.type === "3mf" ? MOST_OF_3MF : MOST)) return glance;
-    const model = await oneByOne(() => readModel(item, pause));
+    const model = await oneByOne(() => readModel(byItself(item), pause));
     return { triangles: model.triangles.length / 3, box: boxOf(model), about: model.about };
 }
 

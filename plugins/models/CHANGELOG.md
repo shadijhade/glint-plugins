@@ -1,3 +1,8 @@
+## 1.3.0
+
+- Folders show the models themselves in the place of icons, with their own colors
+- G-code files show the picture that the slicer has put into them
+
 ## 1.2.0
 
 - Its pages are in all of Glint's languages too

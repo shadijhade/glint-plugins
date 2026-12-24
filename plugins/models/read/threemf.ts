@@ -20,6 +20,26 @@ export async function readThreeMf(item: Item, pause: Pause): Promise<Model> {
     return reader.read();
 }
 
+/** The picture that the program which wrote the 3MF `item` has put into it, if any. */
+export async function pictureIn(item: Item): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    const entries = await entriesOf(item);
+    const picture = entryFor(entries, (await pathOf("thumbnail", item, entries)) ?? "");
+    return picture && unpacked(item, picture);
+}
+
+/** The path of what the package names first as its "3dmodel", or as its "thumbnail". */
+async function pathOf(kind: string, item: Item, entries: ReadonlyMap<string, Entry>): Promise<string | undefined> {
+    const links = entries.get("_rels/.rels");
+    if (!links) return undefined;
+    for await (const tags of tagsIn(unpackedParts(item, links))) {
+        while (tags.next()) if (tags.text("Type")?.endsWith(`/${kind}`)) return tags.text("Target");
+    }
+    return undefined;
+}
+
+const entryFor = (entries: ReadonlyMap<string, Entry>, path: string): Entry | undefined =>
+    entries.get(path.replace(/^\//, "").toLowerCase());
+
 /** Triangles of an object, and how they are to be added: all of them, or those from `from` on up to `to`. */
 interface Piece {
     readonly object: ModelObject;
@@ -57,7 +77,8 @@ class PackageReader {
     }
 
     async read(): Promise<Model> {
-        const main = await this.#part(await this.#mainPath());
+        const path = await pathOf("3dmodel", this.#item, this.#entries);
+        const main = await this.#part(path ?? "3D/3dmodel.model");
         const plate = main.plate.length > 0 ? main.plate : unusedIn(main);
         for (const use of plate) await this.#add(use, main, AS_IT_IS, this.#slicer.objects.get(use.id) ?? []);
         return this.#builder.finish({
@@ -67,16 +88,6 @@ class PackageReader {
             title: main.about.get("Title"),
             author: main.about.get("Designer"),
         });
-    }
-
-    /** The path of the model that the package names as its first. */
-    async #mainPath(): Promise<string> {
-        const links = this.#entries.get("_rels/.rels");
-        if (!links) return "3D/3dmodel.model";
-        for await (const tags of tagsIn(unpackedParts(this.#item, links))) {
-            while (tags.next()) if (tags.text("Type")?.endsWith("/3dmodel")) return tags.text("Target") ?? "";
-        }
-        return "3D/3dmodel.model";
     }
 
     #part(path: string): Promise<ModelPart> {
@@ -92,7 +103,7 @@ class PackageReader {
         const part = await readPart(this.#item, entry, this.#pause);
         for (const { picture, materials } of part.looks.groups.values()) {
             const packed = part.looks.pictures.get(picture);
-            const file = packed && this.#entries.get(packed.path.replace(/^\//, "").toLowerCase());
+            const file = packed && entryFor(this.#entries, packed.path);
             if (!file) continue;
             const bytes = await unpacked(this.#item, file);
             materials.push({

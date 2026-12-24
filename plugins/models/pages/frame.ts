@@ -1,6 +1,6 @@
 // What the numbers in a file mean, as far as the file says it, and else what the person says or what is usual.
 
-import { store, ui, type Content } from "glint";
+import { renewThumbnails, store, ui, type Content } from "glint";
 import type { About, Model, Up } from "../model/model.ts";
 import type { Frame } from "../model/placed.ts";
 import { say } from "../words.ts";
@@ -24,7 +24,11 @@ export function frameOf({ about }: { about: Partial<About> }, type: string, ups:
 
 export const keptUps = async (): Promise<Ups> => (await store.get(KEY)) ?? {};
 
-export const keepUps = (ups: Ups): Promise<void> => store.set(KEY, ups);
+/** Keeps what the person has said now. The thumbnails go by it too. */
+export async function keepUps(ups: Ups): Promise<void> {
+    await store.set(KEY, ups);
+    await renewThumbnails();
+}
 
 export function upField(label: string, up: Up, change: (up: Up) => unknown): Content {
     const ways = [

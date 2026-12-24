@@ -4,31 +4,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Model } from "../model/model.ts";
 import { paintedWith } from "../read/threemf-slicers.ts";
-import { joined, partsOf, placesIn, read, rounded, sidesIn, volumeOf } from "./making.ts";
-
-type Files = Record<string, string | Uint8Array>;
-
-/** Numbers as bytes, the lowest first: two for each of the first list, and so on. */
-const two = (...all: number[]) => new Uint8Array(new Uint16Array(all).buffer);
-const four = (...all: number[]) => new Uint8Array(new Uint32Array(all).buffer);
-const eight = (...all: number[]) => new Uint8Array(new BigUint64Array(all.map(BigInt)).buffer);
-
-/** A ZIP whose files aren't packed. `method` is what it says of how they are. */
-function zipped(files: Files, method = 0): Uint8Array<ArrayBuffer> {
-    let bytes = new Uint8Array(0);
-    let list = new Uint8Array(0);
-    for (const [name, file] of Object.entries(files)) {
-        const [title, data] = [name, file].map((one) =>
-            typeof one === "string" ? new TextEncoder().encode(one) : one,
-        );
-        // No options, how it is packed, no time and no date.
-        const about = joined(two(0, method, 0, 0), four(0, data.length, data.length), two(title.length, 0));
-        list = joined(list, four(0x02014b50), two(20, 20), about, two(0, 0, 0), four(0, bytes.length), title);
-        bytes = joined(bytes, four(0x04034b50), two(20), about, title, data);
-    }
-    const count = Object.keys(files).length;
-    return joined(bytes, list, four(0x06054b50), two(0, 0, count, count), four(list.length, bytes.length), two(0));
-}
+import {
+    eight,
+    four,
+    joined,
+    partsOf,
+    placesIn,
+    read,
+    rounded,
+    sidesIn,
+    two,
+    volumeOf,
+    zipped,
+    type Packed,
+} from "./making.ts";
 
 const HEAD = `<?xml version="1.0"?>\n<!-- <object id="9"> isn't one -->\n`;
 
@@ -36,7 +25,7 @@ const HEAD = `<?xml version="1.0"?>\n<!-- <object id="9"> isn't one -->\n`;
 const packageOf = (
     resources: string,
     items: string,
-    { unit = "millimeter", ...files }: Files & { unit?: string } = {},
+    { unit = "millimeter", ...files }: Packed & { unit?: string } = {},
 ) =>
     zipped({
         "3D/3dmodel.model": `${HEAD}<model unit="${unit}"><resources>${resources}</resources><build>${items}</build></model>`,
