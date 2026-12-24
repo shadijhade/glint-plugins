@@ -27,7 +27,7 @@ const TOOLS: readonly (readonly [Sign, number])[] = [
 
 /** How much room a sign has, how high the toolbar's row is, and how much air there is in it over and under an island. */
 const STEP = 18;
-const ROW = 30;
+export const ROW = 30;
 const AIR = 3;
 
 /** How much larger the toolbar is alone than in a window. */
@@ -59,7 +59,7 @@ const underOf = ({ seen, style }: Look): string =>
     style.sheet === "islands" || style.sheet === "open" ? seen.window : seen.sheet;
 
 /** What is behind its signs. A flat one has a ground of its own only where a color is chosen for it. */
-function groundOf(look: Look): string {
+export function groundOf(look: Look): string {
     const { seen, style } = look;
     if (style.barFill === "accent") return seen.accent;
     if (style.barFill === "ink") return seen.text;
@@ -76,8 +76,11 @@ export function shared(look: Look, room: Room, times = 1): { readonly files: Roo
         : { bar: { ...room, y: room.y + rest.high, high }, files: rest };
 }
 
-/** The toolbar in its row. `corners` are those of what the files are on, which a strip has where it is at that end. */
-export function toolbarOf(look: Look, row: Room, corners: Corners, times = 1): string {
+/**
+ * The toolbar in its row. `corners` are those of what the files are on, which a strip has where it is at that end. Without
+ * them a strip is only its signs: its ground is there already.
+ */
+export function toolbarOf(look: Look, row: Room, corners?: Corners, times = 1): string {
     const { style } = look;
     const ground = groundOf(look);
     const room = { ...row, y: row.y + AIR * times, high: row.high - 2 * AIR * times };
@@ -88,6 +91,7 @@ export function toolbarOf(look: Look, row: Room, corners: Corners, times = 1): s
     const signs = toolsOf(look, island, ground, hasWords, times);
     const paint = painted(look, ground);
     if (style.barShape === "strip") {
+        if (!corners) return signs;
         if (style.sheet === "islands") return plate(look, room, corners[0], ground) + signs;
         const line = rule(look, row.x, style.bar === "top" ? row.y + row.high : row.y, row.wide);
         const [first, second, third, last] = corners;

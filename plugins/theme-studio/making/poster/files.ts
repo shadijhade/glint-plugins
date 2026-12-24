@@ -14,6 +14,7 @@ import {
     filled,
     FLOATS,
     inkOf,
+    isBarInRows,
     lined,
     type Look,
     n,
@@ -31,14 +32,18 @@ import { say } from "./words.ts";
 export function filesOf(look: Look, sheet: Room, [a, b, c, d]: Corners): string {
     const { style, seen } = look;
     const isTop = style.bar === "top";
-    const high = style.barShape === "strip" ? 42 : 54;
+    // It can be over all of the window, under the address.
+    const isAway = isBarInRows(look);
+    const high = isAway ? 0 : style.barShape === "strip" ? 42 : 54;
     const [top, foot] = [sheet.y + (isTop ? high : 0), sheet.y + sheet.high - (isTop ? 0 : high)];
     const head = headOf(look, { ...sheet, y: top }, isTop ? [0, 0, 0, 0] : [a, b, 0, 0]);
     return (
         stickersOn(look, "files", sheet, seen.sheet) +
         head.drawn +
         listOf(look, { ...sheet, y: head.foot, high: foot - head.foot }) +
-        toolbarOf(look, { ...sheet, y: isTop ? sheet.y : foot, high }, isTop ? [a, b, 0, 0] : [0, 0, c, d])
+        (isAway
+            ? ""
+            : toolbarOf(look, { ...sheet, y: isTop ? sheet.y : foot, high }, isTop ? [a, b, 0, 0] : [0, 0, c, d]))
     );
 }
 
@@ -145,19 +150,25 @@ const TOOLS: readonly (readonly [name: Sign, isApart: boolean])[] = [
     ["view", true],
 ];
 
-/** The toolbar in a room as wide as the sheet: a strip of it, an island, or only the signs. */
-function toolbarOf(look: Look, room: Room, corners: Corners): string {
-    const { seen, style } = look;
-    const { x, y, wide, high } = room;
+/** What the toolbar is filled with. */
+export function barFillOf({ seen, style }: Look): string {
     const isOwn = seen.toolbar !== seen.sheet && seen.toolbar !== seen.panel;
     const fills: Readonly<Record<string, string>> = { accent: seen.accent, ink: seen.text };
-    const fill = fills[style.barFill] ?? (isOwn ? seen.toolbar : seen.panel);
+    return fills[style.barFill] ?? (isOwn ? seen.toolbar : seen.panel);
+}
+
+/** The toolbar in a room as wide as what it is on: a strip of that, an island, or only the signs. */
+export function toolbarOf(look: Look, room: Room, corners: Corners): string {
+    const { seen, style } = look;
+    const { x, y, wide, high } = room;
+    const fill = barFillOf(look);
     const across = TOOLS.reduce((sum, [, isApart]) => sum + (isApart ? 47 : 32), 14);
     const ends: Readonly<Record<string, number>> = { start: x + 10, end: x + wide - across - 10 };
     const left = ends[style.barAlign] ?? x + (wide - across) / 2;
     const island = { x: left, y: y + high / 2 - 20, wide: across, high: 40 };
     const signs = (ground: string) => toolsOf(left + 7, y + high / 2, inkOf(look, ground));
-    if (style.barShape === "strip") return stripOf(look, room, corners, fill) + signs(fill);
+    // The rows under a title bar have its color already.
+    if (style.barShape === "strip") return (isBarInRows(look) ? "" : stripOf(look, room, corners, fill)) + signs(fill);
     if (style.barShape !== "flat") {
         return card(look, island, roundOf(look, "Bar", 10, 20), painted(look, fill), FLOATS) + signs(fill);
     }

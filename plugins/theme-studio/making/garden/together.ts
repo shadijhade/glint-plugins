@@ -176,6 +176,7 @@ export const LAYOUTS: readonly string[] = [
     "tabs:top bar:top barShape:strip barWords:icons density:compact head:small address:box|line",
     "tabs:folder|top bar:bottom barShape:strip head:poster headPicture:false headChips:false headBand:false",
     "tabs:sidebar bar:bottom barShape:floating address:pill density:roomy sheet:islands",
+    "tabs:title bar:top barShape:strip|flat barAlign:start address:box|pill head:small|regular sidebar:start",
 ];
 
 /** One of all that `options` can be. */

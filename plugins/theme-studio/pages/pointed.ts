@@ -94,8 +94,8 @@ const TABS: Kind = {
     ways: {
         "Over the files": { tabs: "top", cornerTabs: "soft" },
         "Paper folders": { tabs: "folder", cornerTabs: "round" },
+        "Tabs in the title bar": { tabs: "title", cornerTabs: "soft" },
         "Pills in color": { tabMarks: "solid", cornerTabs: "full" },
-        "Outlined over the files": { tabs: "top", tabMarks: "outline", cornerTabs: "full" },
         "Sharp folders": { tabs: "folder", tabMarks: "line", cornerTabs: "square" },
         "Outlined in the sidebar": { tabMarks: "outline", cornerTabs: "square", density: "roomy" },
     },

@@ -67,16 +67,16 @@ const LAYOUTS: Kind = {
     ways: {
         "Tabs over the files": { tabs: "top" },
         "Paper folders": { tabs: "folder" },
+        "Tabs in the title bar": { tabs: "title", address: "box" },
         "Sidebar on the other side": { sidebar: "end" },
         Compact: { density: "compact", address: "line" },
         Roomy: { density: "roomy", address: "pill" },
-        Bare: { tabs: "top", address: "plain", density: "roomy" },
 
+        Bare: { tabs: "top", address: "plain", density: "roomy" },
         "Folders and the other side": { tabs: "folder", sidebar: "end", address: "pill" },
         "Compact and mirrored": { sidebar: "end", density: "compact", address: "plain" },
         "Many files": { tabs: "top", density: "compact", address: "box" },
         Desk: { tabs: "folder", density: "roomy", address: "line" },
-        "Tabs and the other side": { tabs: "top", sidebar: "end", address: "line" },
         "Compact folders": { tabs: "folder", density: "compact", address: "plain" },
     },
     picture: near(windowNear, titleCorner),

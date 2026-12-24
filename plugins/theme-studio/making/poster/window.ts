@@ -2,7 +2,7 @@
 // words are bars.
 
 import { colorsOf, mixed } from "../color.ts";
-import { filesOf } from "./files.ts";
+import { barFillOf, filesOf, toolbarOf } from "./files.ts";
 import { toned } from "./folders.ts";
 import { emblem } from "./icons.ts";
 import {
@@ -13,7 +13,10 @@ import {
     disc,
     edgeOf,
     filled,
+    hasRows,
     inkOf,
+    isBarInRows,
+    isOnCards,
     lined,
     type Look,
     lookOfTabs,
@@ -31,6 +34,10 @@ import { stickersOn } from "./stickers.ts";
 /** How much further the window goes than what is seen of it, at its end and at its foot. */
 const BEYOND = 24;
 
+/** How wide a tab is, how high their row, and how high those are under a title bar with the tabs in it. */
+const [TAB, TABS] = [172, 33];
+const [ADDRESS, TOOLS] = [46, 42];
+
 /** How large a window is, how much of its sidebar nothing lies on, and whether what is behind it is seen through it. */
 interface View {
     wide: number;
@@ -43,7 +50,7 @@ interface View {
 export function windowOf(look: Look, { wide, high, free, isClear }: View): string {
     const { seen, style } = look;
     const all: Room = { x: 0, y: 0, wide, high };
-    const { rail, tabs, sheet } = roomsOf(look, all);
+    const { rail, tabs, sheet, rows } = roomsOf(look, all);
     const corners = cornersOf(look, rail.x === 0);
     const outline = (at: number) =>
         cornered({ x: at, y: at, wide: wide + BEYOND, high: high + BEYOND }, [windowRound(look), 0, 0, 0]);
@@ -53,6 +60,7 @@ export function windowOf(look: Look, { wide, high, free, isClear }: View): strin
         stickersOn(look, "window", all, seen.window),
         sidebarOf(look, rail, Math.min(free, high - GAP)),
         titleOf(look, wide, rail.x === 0),
+        rows ? rowsOf(look, rows) : "",
         sheetOf(look, sheet, corners, isClear),
         tabs ? tabsOf(look, tabs) : "",
         filesOf(look, sheet, corners),
@@ -62,16 +70,30 @@ export function windowOf(look: Look, { wide, high, free, isClear }: View): strin
     ].join("");
 }
 
-/** Where the parts of the window are. Tabs in the sidebar have no row of their own. */
-function roomsOf({ style }: Look, { wide, high }: Room): { rail: Room; sheet: Room; tabs?: Room } {
+/** Where the parts of the window are. */
+interface Rooms {
+    readonly rail: Room;
+    readonly sheet: Room;
+    /** The row of tabs over the files. Those in the sidebar and in the title bar have none of their own. */
+    readonly tabs?: Room;
+    /** The rows under a title bar that has the tabs in it. */
+    readonly rows?: Room;
+}
+
+function roomsOf(look: Look, { wide, high }: Room): Rooms {
+    const { style } = look;
     const isEnd = style.sidebar === "end";
-    const far = ["islands", "card"].includes(style.sheet) ? GAP : 0;
-    const row = style.tabs === "sidebar" ? 0 : 33;
+    const far = isOnCards(look) ? GAP : 0;
+    const under = ADDRESS + (isBarInRows(look) ? TOOLS : 0);
+    const rows = style.tabs === "title" ? { x: far, y: TITLE, wide: wide - far * 2, high: under } : undefined;
+    const from = rows ? TITLE + under + far : TITLE;
+    const row = ["top", "folder"].includes(style.tabs) ? TABS : 0;
     const [x, across] = [isEnd ? far : RAIL, wide - RAIL - far];
     return {
-        rail: { x: isEnd ? wide - RAIL : 0, y: TITLE, wide: RAIL, high: high - TITLE },
-        tabs: row > 0 ? { x, y: TITLE, wide: across, high: row } : undefined,
-        sheet: { x, y: TITLE + row, wide: across, high: high - TITLE - row - far },
+        rail: { x: isEnd ? wide - RAIL : 0, y: from, wide: RAIL, high: high - from },
+        sheet: { x, y: from + row, wide: across, high: high - from - row - far },
+        tabs: row > 0 ? { x, y: from, wide: across, high: row } : undefined,
+        rows,
     };
 }
 
@@ -85,30 +107,57 @@ function scanned({ seen, isDark, defs }: Look): string {
 
 // ---------------------------------------------------------------------------------------------------- Title bar
 
-/** The title bar: the theme's mark, the signs to go back and forth, the path and the window's buttons. */
+/** The title bar: the theme's mark, the window's buttons, and the address between them where the tabs aren't there. */
 function titleOf(look: Look, wide: number, isAfterRail: boolean): string {
-    const { seen } = look;
+    const { seen, style } = look;
     const [ink, y] = [inkOf(look, seen.title), TITLE / 2];
-    const from = isAfterRail ? RAIL + 4 : 44;
     const room = { x: 0, y: 0, wide: wide + BEYOND, high: TITLE };
+    const from = isAfterRail ? RAIL + 4 : 44;
+    return [
+        seen.title === seen.window ? "" : path(cornered(room, [windowRound(look), 0, 0, 0]), painted(look, seen.title)),
+        emblem(look, 15, y - 11, 22),
+        style.tabs === "title" ? "" : waysOf(look, from, wide - 118, y, ink),
+        buttonsOf(look, wide, y, ink),
+    ].join("");
+}
+
+/** The rows under a title bar that has the tabs in it: the open tab goes on into them, unless the window is of glass. */
+function rowsOf(look: Look, { x, y, wide, high }: Room): string {
+    const { seen, style } = look;
+    const isStrip = isBarInRows(look) && style.barShape === "strip";
+    const fill = isStrip ? barFillOf(look) : seen.sheet;
+    const isCard = isOnCards(look);
+    const ways = (ground: string) => waysOf(look, x + 2, x + wide - 14, y + ADDRESS / 2, inkOf(look, ground));
+    if (!hasRows(look)) return looseTabs(look, 46, (TITLE - TABS) / 2, seen.title) + ways(seen.window);
+    // From one side of the window to the other they have no line at their ends.
+    const room = isCard ? { x, y, wide, high } : { x: -2, y, wide: wide + BEYOND + 4, high };
+    const round = isCard ? sheetRound(look) : 0;
+    const paint = painted(look, fill);
+    const tools = { x: x + 2, y: y + ADDRESS, wide: wide - 4, high: TOOLS };
+    return [
+        isCard ? card(look, room, round, paint) : path(cornered(room, [0, 0, 0, 0]), `${paint} ${edgeOf(look)}`),
+        joinedTabs(look, 46, TITLE - TABS, fill, seen.title),
+        ways(fill),
+        isBarInRows(look) ? toolbarOf(look, tools, [0, 0, 0, 0]) : "",
+    ].join("");
+}
+
+/** The signs to go back and forth from `start` on, and after them the address up to `end`, round the line `y`. */
+function waysOf(look: Look, start: number, end: number, y: number, ink: string): string {
     const steps: readonly (readonly [Sign, number])[] = [
         ["back", 1],
         ["forth", 0.4],
         ["up", 1],
         ["again", 1],
     ];
-    return [
-        seen.title === seen.window ? "" : path(cornered(room, [windowRound(look), 0, 0, 0]), painted(look, seen.title)),
-        emblem(look, 15, y - 11, 22),
-        ...steps.map(([name, much], at) => sign(name, from + 14 + at * 29, y, 16, ink, much)),
-        addressOf(look, from + 126, wide - 118, ink),
-        buttonsOf(look, wide, y, ink),
-    ].join("");
+    return (
+        steps.map(([name, much], at) => sign(name, start + 14 + at * 29, y, 16, ink, much)).join("") +
+        addressOf(look, start + 126, end, y, ink)
+    );
 }
 
 /** The path to the folder, from `start` to `end`: in a box, on a line, or with nothing round it. */
-function addressOf(look: Look, start: number, end: number, ink: string): string {
-    const y = TITLE / 2;
+function addressOf(look: Look, start: number, end: number, y: number, ink: string): string {
     const round = look.style.address === "pill" ? 16 : roundOf(look, "Controls", 8, 16);
     const boxed = () => box(start, y - 16, end - start, 32, round, `${filled(ink, 0.07)} ${edgeOf(look)}`);
     const shapes: Readonly<Record<string, () => string>> = {
@@ -141,7 +190,7 @@ function buttonsOf(look: Look, wide: number, y: number, ink: string): string {
 /** How round the sheet is at each of its corners: at none where it is open, at one where it goes on under the edge. */
 function cornersOf(look: Look, isAfterRail: boolean): Corners {
     const round = sheetRound(look);
-    if (look.style.sheet === "open") return [0, 0, 0, 0];
+    if (look.style.sheet === "open" || (hasRows(look) && !isOnCards(look))) return [0, 0, 0, 0];
     if (look.style.sheet === "joined") return isAfterRail ? [round, 0, 0, 0] : [0, round, 0, 0];
     return [round, round, round, round];
 }
@@ -161,23 +210,29 @@ function sheetOf(look: Look, room: Room, corners: Corners, isClear: boolean): st
 }
 
 /** The row of tabs over the files. */
-function tabsOf(look: Look, { x, y, high }: Room): string {
-    const { seen, style } = look;
-    const wide = 172;
-    if (style.tabs !== "folder") {
-        const middle = y + high / 2 - 2;
-        const own = lookOfTabs(look);
-        const mark = marked(own, { x: x + 8, y, wide, high: high - 4 }, seen.window, roundOf(look, "Tabs", 8, 14));
-        const open = tabIn(look, x + 8, middle, wide, markInk(own, seen.window));
-        return mark + open + tabBeside(look, x + wide + 16, middle, seen.window);
-    }
-    const from = x + sheetRound(look) + 6;
-    const ground = headGround(look);
-    const middle = y + high / 2 + 0.5;
+const tabsOf = (look: Look, { x, y }: Room): string =>
+    look.style.tabs === "folder"
+        ? joinedTabs(look, x + sheetRound(look) + 6, y, headGround(look), look.seen.window)
+        : looseTabs(look, x + 8, y, look.seen.window);
+
+/** Tabs from (x, y) on, on this ground. What marks the open one is as in the sidebar. */
+function looseTabs(look: Look, x: number, y: number, ground: string): string {
+    const middle = y + TABS / 2 - 2;
+    const own = lookOfTabs(look);
     return (
-        path(folderTab(from, y, wide, high + 1, roundOf(look, "Tabs", 8, 14)), painted(look, ground)) +
-        tabIn(look, from, middle, wide, inkOf(look, ground)) +
-        tabBeside(look, from + wide + 8, middle, seen.window)
+        marked(own, { x, y, wide: TAB, high: TABS - 4 }, ground, roundOf(look, "Tabs", 8, 14)) +
+        tabIn(look, x, middle, TAB, markInk(own, ground)) +
+        tabBeside(look, x + TAB + 8, middle, ground)
+    );
+}
+
+/** Tabs from (x, y) on of which the open one is a part of what is under it, which is filled with `fill`. The other is on `ground`. */
+function joinedTabs(look: Look, x: number, y: number, fill: string, ground: string): string {
+    const middle = y + TABS / 2 + 0.5;
+    return (
+        path(folderTab(x, y, TAB, TABS + 1, roundOf(look, "Tabs", 8, 14)), painted(look, fill)) +
+        tabIn(look, x, middle, TAB, inkOf(look, fill)) +
+        tabBeside(look, x + TAB + 8, middle, ground)
     );
 }
 

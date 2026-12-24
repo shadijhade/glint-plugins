@@ -242,6 +242,12 @@ export function tonesOf(look: Look): Tones {
     };
 }
 
+/** Whether the toolbar has a color of its own. */
+export const hasBar = ({ bar, files }: Tones): boolean => bar.id === "bar" && bar.fill !== files.fill;
+
+/** The color that is seen where a part of the window is covered with this paint. */
+export const seenIn = ({ round }: Tone, [color, much]: Paint): string => toward(round, color, much);
+
 /** What `on` a theme names isn't seen as it is named, since nothing could be read there: what it is instead. */
 export function movedIn(look: Look): string[] {
     const palette = paletteOf(look.theme, look.isDark);

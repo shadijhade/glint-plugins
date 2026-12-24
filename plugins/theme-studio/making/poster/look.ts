@@ -132,6 +132,20 @@ export function shaded(look: Look, stops: readonly Stop[], at = 180): string {
 const stopOf = ([at, color, much]: Stop): string =>
     `<stop offset="${n(at)}" stop-color="${color}"${clear("stop", much)}/>`;
 
+/** Whether the files are on a card, and with them all else that is a part of the window. */
+export const isOnCards = ({ style }: Look): boolean => ["card", "islands"].includes(style.sheet);
+
+/**
+ * Whether the tabs are in the title bar and there are rows under that, from one side of the window to the other, of which the
+ * open one is a part. No tab goes on into a sheet of glass.
+ */
+export const hasRows = ({ style }: Look): boolean =>
+    style.tabs === "title" && (style.sheet === "open" || style.glass !== "all");
+
+/** Whether the toolbar is in these rows, under the address: where it is at the top and doesn't float. */
+export const isBarInRows = (look: Look): boolean =>
+    hasRows(look) && look.style.bar === "top" && look.style.barShape !== "floating";
+
 /** The look that the open tab is drawn in, which can have another mark than the rest. */
 export const lookOfTabs = (look: Look): Look =>
     look.style.tabMarks ? { ...look, style: { ...look.style, marks: look.style.tabMarks } } : look;

@@ -1,3 +1,11 @@
+## 1.4.0
+
+- The tabs can be in the title bar, as in Windows 11, with the address and the toolbar in rows of their own under them.
+  Find it under **Header and bars**, in **Layout**
+- **Your agent** knows of that too, sees it in its pictures, and draws the header for the theme's card in the gallery as
+  well
+- Glass in the pictures for your agent is tinted as it is in Glint
+
 ## 1.3.0
 
 - **Your agent** can take as long as it needs: then it paints the light and the dark by hand, with figures, folders and

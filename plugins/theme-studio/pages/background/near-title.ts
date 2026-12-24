@@ -45,20 +45,27 @@ function closeTo(look: Look, times: number, end: number): string {
 }
 
 /** The field with the address, which begins at `x`, and the buttons of the window, which ends at `end`. */
-export function titleOf(look: Look, x: number, wide: number, end: number): string {
-    const { seen, style } = look;
-    const ink = inkOf(look, seen.title);
-    const [y, high] = [5, 18];
+export const titleOf = (look: Look, x: number, wide: number, end: number): string =>
+    addressOf(look, look.seen.title, x, 5, wide) + buttonsOf(look, end);
+
+/** The field with the address, from (x, y) on and on this ground. */
+export function addressOf(look: Look, ground: string, x: number, y: number, wide: number): string {
+    const { style } = look;
+    const ink = inkOf(look, ground);
+    const high = 18;
     const round = style.address === "pill" ? high / 2 : roundOf(look, "Controls", 6, 9);
     const fields: Readonly<Record<string, string>> = {
         line: path(`M${x} ${y + high}h${wide}`, `stroke="${ink}" stroke-width="1.5" stroke-opacity="0.5"`),
         plain: "",
     };
     const field = fields[style.address] ?? box(x, y, wide, high, round, `${filled(ink, 0.08)} ${lineOf(look)}`);
-    return field + word(x + 9, y + 9, 24, ink, 0.4) + word(x + 41, y + 9, 34, ink) + buttonsOf(look, ink, end);
+    return field + word(x + 9, y + 9, 24, ink, 0.4) + word(x + 41, y + 9, 34, ink);
 }
 
-function buttonsOf({ seen, style }: Look, ink: string, end: number): string {
+/** The buttons of a window that ends at `end`. */
+export function buttonsOf(look: Look, end: number): string {
+    const { seen, style } = look;
+    const ink = inkOf(look, seen.title);
     const all = [
         ["least", "yellow"],
         ["most", "green"],

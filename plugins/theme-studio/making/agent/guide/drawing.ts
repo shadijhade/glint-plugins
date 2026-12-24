@@ -44,6 +44,8 @@ the left isn't seen:
   shore, a wall, a line.
 - y 100 is the header's foot, and right under it the list begins. Things stand on a ground there, or hang from y 0.
   Nothing floats in the middle but what flies.
+- The gallery shows a theme as a card with a close-up of this drawing: about 100 units of it, where there is most to see
+  between x 1600 and 2000. So let the main thing be whole in a part of that size.
 - Have the ground fade out at its left end, or else a very wide window shows an edge there:
 <defs><linearGradient id='f' x1='900' x2='1400' y1='0' y2='0' gradientUnits='userSpaceOnUse'>
 <stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='1' stop-color='#fff'/></linearGradient>

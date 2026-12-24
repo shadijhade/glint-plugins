@@ -1,14 +1,14 @@
 // The sidebar of a window: the open tabs, the places, two disks and a few tags.
 
-import { box, disc, filled, lookOfTabs, painted, type Room, roundOf } from "../../poster/look.ts";
+import { box, disc, filled, hasRows, lookOfTabs, painted, type Room, roundOf } from "../../poster/look.ts";
 import { type Frame } from "./frame.ts";
 import { glassIn, isGlass } from "./glass.ts";
-import { GAP, rowOf, sheetRound, TITLE, weightsOf, wideIn, writeAt } from "./layout.ts";
+import { GAP, rowOf, sheetRound, weightsOf, wideIn, writeAt } from "./layout.ts";
 import { folderAt, placeAt, signAt } from "./pictures.ts";
 import { fourOf, lain, lineAt, lineRound, markedAt } from "./shapes.ts";
 import { cardIn } from "./sheet.ts";
 import { clearIn, stuckIn } from "./stickers.ts";
-import { readOn, type Tone } from "./tones.ts";
+import { readOn, seenIn, type Tone } from "./tones.ts";
 
 const PLACES = [
     ["recent", "Recent"],
@@ -42,21 +42,23 @@ export function railIn(frame: Frame, room: Room, air: (tone: Tone, room: Room) =
     const isLeft = room.x === 0;
     const { rail: tone, window } = tones;
     const inner = isCard
-        ? { x: room.x + (isLeft ? GAP : GAP / 2), y: TITLE, wide: room.wide - GAP * 1.5, high: high - TITLE - GAP }
+        ? { x: room.x + (isLeft ? GAP : GAP / 2), y: room.y, wide: room.wide - GAP * 1.5, high: room.high - GAP }
         : room;
     const round = sheetRound(look);
-    // With no color of its own an island is a sheet as the files' is. Any other sidebar has its color up to the top.
+    // With no color of its own an island is a sheet as the files' is. Any other sidebar has its color up to the top, or to
+    // the rows that are over all of the window.
     const isOwn = tone !== window;
+    const from = hasRows(look) ? room.y : 0;
     const card = () =>
         isOwn
             ? lain(look, inner, round, painted(look, tone.fill))
             : cardIn(frame, "rail", inner, fourOf(round), tone.sheet) + air(tone, inner);
     const ground = isCard
         ? isGlass(look, "panel")
-            ? glassIn(frame, "panel", inner, fourOf(round), isOwn ? tone.round : tone.sheet[0])
+            ? glassIn(frame, "panel", inner, fourOf(round), isOwn ? tone.round : seenIn(tone, tone.sheet))
             : card() + lineRound(inner, round, tone.line)
         : isOwn
-          ? box(room.x, 0, room.wide, high, 0, painted(look, tone.fill))
+          ? box(room.x, from, room.wide, high - from, 0, painted(look, tone.fill))
           : "";
     return ground + stuckIn(frame, "sidebar", inner, tone) + insideOf(frame, inner, tone, isCard);
 }

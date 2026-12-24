@@ -6,7 +6,7 @@ import type { Seen, Theme } from "../../theme.ts";
 import { type Named } from "../names.ts";
 import { filmIn, weatherIn } from "./air.ts";
 import { aloneIn } from "./alone.ts";
-import { titleIn, toolbarIn } from "./bars.ts";
+import { toolbarIn } from "./bars.ts";
 import { edgeIn, patternIn } from "./behind.ts";
 import { listIn } from "./files.ts";
 import { type Frame, frameOf, WINDOW } from "./frame.ts";
@@ -21,6 +21,7 @@ import { backIn, sheetIn } from "./sheet.ts";
 import { stuckIn } from "./stickers.ts";
 import { tilesIn } from "./tiles.ts";
 import { movedIn, type Tone } from "./tones.ts";
+import { titleIn } from "./top.ts";
 
 /**
  * What of a window is to be seen: all of it with a list or with tiles, its head, that where there is little room for it,
@@ -144,7 +145,7 @@ function windowIn(frame: Frame, isTiled: boolean, film = filmIn(frame)): Drawn {
     const round = Math.min(8, roundOf(look, "Sheet", 8));
     const parts = [
         partOf(frame, "the sidebar", () => railIn(frame, layout.rail, onIsland)),
-        partOf(frame, "the title bar", () => titleIn(frame)),
+        partOf(frame, "the title bar", () => titleIn(frame, layout)),
         partOf(frame, "the tabs", () => sheetIn(frame, layout, air(tones.files))),
         clipped(look, "head", cornered(sheet, corners), head.drawn),
         partOf(frame, "the files", () => (isTiled ? tilesIn : listIn)(frame, below)),

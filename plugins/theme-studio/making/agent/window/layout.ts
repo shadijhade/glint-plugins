@@ -1,15 +1,18 @@
 // Where the parts of a window are, in the pixels of Glint's own window, and how words are written on them.
 
 import { drawingFor } from "../../poster/drawings.ts";
-import { type Corners, type Look, type Room, roundOf } from "../../poster/look.ts";
+import { type Corners, hasRows, isBarInRows, isOnCards, type Look, type Room, roundOf } from "../../poster/look.ts";
 import { say, wideOf } from "../../poster/words.ts";
 import type { Frame } from "./frame.ts";
 import { coverOf } from "./tones.ts";
 
 /** How high the title bar is, how wide the sidebar, and how far islands are from each other. */
-export const TITLE = 48;
+const TITLE = 48;
 export const RAIL = 240;
 export const GAP = 8;
+/** The room over tabs that are in the title bar, and before them, and how high the row under them is with the address. */
+const OVER_TABS = 10;
+export const [BEFORE_TABS, ADDRESS] = [52, 46];
 /** How high the row of the toolbar is where that floats, and where it is flat or goes from side to side. */
 const [DOCK, FLAT] = [52, 44];
 /** The foot of the window while the toolbar is over the files. */
@@ -38,8 +41,27 @@ export function behindHead(look: Look): string {
     return cover === "scene" && !hasBanner(look) ? "wash" : cover;
 }
 
-/** Where the parts beside the sidebar are. */
+/** What is over the sidebar and the files, from one side of the window to the other. */
+interface Top {
+    /** How high the title bar is. */
+    readonly title: number;
+    /** What is under it where it has the tabs in it. */
+    readonly rows?: Room;
+    /** Where all the rest begins. */
+    readonly end: number;
+}
+
+function topOf({ look, wide }: Frame): Top {
+    if (look.style.tabs !== "title") return { title: TITLE, end: TITLE };
+    const title = rowOf(look, 30) + OVER_TABS;
+    const high = ADDRESS + (isBarInRows(look) ? FLAT : 0);
+    const gap = hasRows(look) && isOnCards(look) ? GAP : 0;
+    return { title, rows: { x: gap, y: title, wide: wide - gap * 2, high }, end: title + high + gap };
+}
+
+/** Where the parts of the window are. */
 export interface Layout {
+    readonly top: Top;
     readonly rail: Room;
     readonly sheet: Room;
     readonly corners: Corners;
@@ -52,8 +74,11 @@ export interface Layout {
     readonly words: number;
 }
 
-export function layoutOf({ look, wide, high }: Frame): Layout {
+export function layoutOf(frame: Frame): Layout {
+    const { look, wide, high } = frame;
     const { style } = look;
+    const over = topOf(frame);
+    const isInRows = isBarInRows(look);
     const isApart = style.sheet === "islands";
     const isTop = style.bar === "top";
     const isLeft = style.sidebar !== "end";
@@ -62,26 +87,33 @@ export function layoutOf({ look, wide, high }: Frame): Layout {
     const isStrip = style.barShape === "strip";
     const air = isApart && isStrip ? GAP : 0;
     const bar = isStrip || (isTop && style.barShape === "flat") ? FLAT : DOCK;
-    const over = isTop ? bar + air : 0;
+    const before = isTop && !isInRows ? bar + air : 0;
     const under = isTop ? FOOT : bar + air * 2;
-    const row = style.tabs === "sidebar" ? 0 : rowOf(look, 30) + (style.tabs === "folder" ? 0 : 4);
+    const row = ["sidebar", "title"].includes(style.tabs) ? 0 : rowOf(look, 30) + (style.tabs === "folder" ? 0 : 4);
     // A tab that is a part of the files' island is right over it.
     const isBarFirst = isApart && style.tabs === "folder";
     const foot = high - (isApart ? 0 : far);
-    const top = TITLE + row + (isApart ? over : 0);
+    const top = over.end + row + (isApart ? before : 0);
     const bottom = foot - (isApart ? under : 0);
     const round = sheetRound(look);
-    const joined: Corners = isLeft ? [round, 0, 0, 0] : [0, round, 0, 0];
+    const none: Corners = [0, 0, 0, 0];
+    // It goes on from rows that are over it.
+    const joined: Corners = hasRows(look) ? none : isLeft ? [round, 0, 0, 0] : [0, round, 0, 0];
     const all: Corners = [round, round, round, round];
     const inner = isApart ? 0 : 1;
-    const barTop = isTop ? TITLE + (isBarFirst ? 0 : row) : foot - under + air;
+    const barTop = isTop ? over.end + (isBarFirst ? 0 : row) : foot - under + air;
+    const { rows } = over;
     return {
-        rail: { x: isLeft ? 0 : wide - RAIL, y: TITLE, wide: RAIL, high: high - TITLE },
+        top: over,
+        rail: { x: isLeft ? 0 : wide - RAIL, y: over.end, wide: RAIL, high: high - over.end },
         sheet: { x, y: top, wide: right - x, high: bottom - top },
-        corners: ["card", "islands"].includes(style.sheet) ? all : style.sheet === "open" ? [0, 0, 0, 0] : joined,
-        tabs: { x: isLeft ? RAIL + near : 0, y: TITLE + (isBarFirst ? over : 0) },
-        bar: { x, y: barTop, wide: right - x, high: bar },
-        files: { x, y: top + over * inner, wide: right - x, high: bottom - top - (over + under) * inner },
+        corners: isOnCards(look) ? all : style.sheet === "open" ? none : joined,
+        tabs: { x: isLeft ? RAIL + near : 0, y: over.end + (isBarFirst ? before : 0) },
+        bar:
+            rows && isInRows
+                ? { ...rows, y: rows.y + ADDRESS, high: bar }
+                : { x, y: barTop, wide: right - x, high: bar },
+        files: { x, y: top + before * inner, wide: right - x, high: bottom - top - (before + under) * inner },
         words: isTop ? foot - FOOT / 2 : foot - under + air + bar / 2,
     };
 }

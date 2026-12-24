@@ -80,8 +80,9 @@ const DOES: Readonly<Record<string, string>> = {
     headChips: "small counts of each kind of file. They lie over a drawing behind the header, so mostly false",
     headBand: "a colored band under the header with the share of each kind. Mostly false",
     tabs:
-        "open tabs: a list in the sidebar, a row over the files, or a row whose open tab is a part of the sheet, as " +
-        "with paper folders",
+        "open tabs: a list in the sidebar, a row over the files, a row whose open tab is a part of the sheet, as with " +
+        "paper folders, or a row in the title bar, as in Windows 11: the address is in a row under them then, from " +
+        "one side of the window to the other, and with it a toolbar at the top that doesn't float",
     tabMarks: "how the open tab is marked, where that is to be otherwise than the selected row",
     sidebar: "which side the sidebar is on",
     bar: "the toolbar under the files or over them",

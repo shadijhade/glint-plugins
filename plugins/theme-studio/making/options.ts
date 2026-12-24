@@ -87,7 +87,7 @@ export const OPTIONS: Readonly<Record<string, Option>> = {
     headPicture: flag("bars", true),
     headChips: flag("bars", true),
     headBand: flag("bars", true),
-    tabs: choice("bars", "sidebar top folder"),
+    tabs: choice("bars", "sidebar top folder title"),
     tabMarks: choice("bars", "fill solid outline line", ""),
     sidebar: choice("bars", "start end"),
     bar: choice("bars", "top bottom", "bottom"),

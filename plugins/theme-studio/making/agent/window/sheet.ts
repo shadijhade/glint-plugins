@@ -7,6 +7,8 @@ import {
     cornered,
     type Corners,
     filled,
+    hasRows,
+    isOnCards,
     lookOfTabs,
     n,
     path,
@@ -23,10 +25,10 @@ import { lightIn } from "./light.ts";
 import { folderAt, placeAt, signAt } from "./pictures.ts";
 import { fillWith, fourOf, lain, markedAt, sheetWay } from "./shapes.ts";
 import { stuckIn } from "./stickers.ts";
-import { type Paint, toward } from "./tones.ts";
+import { type Paint, seenIn, type Tone, toward } from "./tones.ts";
 
 /** How wide a tab is. */
-const TAB = 200;
+export const TAB = 200;
 
 /** All that is behind the parts of a window. The scene isn't, where the head has it. */
 export function backIn(frame: Frame): string {
@@ -70,57 +72,83 @@ export function sheetIn(frame: Frame, { sheet, corners, tabs }: Layout, air: str
     const tone = tones.files;
     const round = sheetRound(look);
     const from = Math.max(tabs.x + (round > 0 ? round + 4 : 0), sheet.x + corners[0]);
-    const row = tabsIn(frame, tabs.y, style.tabs === "folder" ? from : tabs.x + 6);
+    const isPart = style.tabs === "folder";
+    const isOver = isPart || style.tabs === "top";
+    const joins = isPart ? atHead(frame) : undefined;
+    const row = isOver ? tabsIn(frame, { x: isPart ? from : tabs.x + 6, y: tabs.y, on: tones.window, joins }) : "";
     const stuck = stuckIn(frame, "files", sheet, tone);
     if (style.sheet === "open") return stuck + row;
 
-    const isCard = style.sheet === "card" || style.sheet === "islands";
+    const isCard = isOnCards(look);
     const top = { x: from, right: from + TAB, y: tabs.y, round: tabRound(frame) };
     // One that is a part of the window goes on past the window's edges, where it has no line.
     const more = isCard ? 0 : 4;
     const room = { x: sheet.x || -more, y: sheet.y, wide: sheet.wide + more, high: sheet.high + more };
-    const way = sheetWay(room, corners, style.tabs === "folder" ? top : undefined);
+    const way = sheetWay(room, corners, isPart ? top : undefined);
+    // Rows over it have a line at their foot.
+    const edge =
+        hasRows(look) && !isCard ? `M${n(sheet.x > 0 ? sheet.x : sheet.wide)} ${n(sheet.y)}v${n(sheet.high)}` : way;
     const [ink, plain] = tone.line;
     // What is behind the window is seen through glass, so it isn't drawn on it again. It has an edge of its own too.
-    if (isGlass(look, "sheet")) return glassIn(frame, "sheet", room, corners, tone.sheet[0]) + stuck + row;
+    if (isGlass(look, "sheet")) return glassIn(frame, "sheet", room, corners, seenIn(tone, tone.sheet)) + stuck + row;
     return [
         isCard ? cardIn(frame, "sheet", sheet, corners, tone.sheet, way) : path(way, fillWith(tone.sheet)),
         clipped(look, "sheet", cornered(sheet, corners), air),
         stuck,
-        plain > 0 ? path(way, `fill="none" stroke="${ink}" stroke-opacity="${n(plain)}"`) : "",
+        plain > 0 ? path(edge, `fill="none" stroke="${ink}" stroke-opacity="${n(plain)}"`) : "",
         row,
     ].join("");
 }
 
-const tabRound = ({ look }: Frame): number => Math.min(roundOf(look, "Tabs", 8), rowOf(look, 30) / 2);
+/** What a tab goes on into that is a part of the sheet: the colors at the head of that, and what it is filled with there. */
+function atHead(frame: Frame): Joined {
+    const { files, head } = frame.tones;
+    const fill = headFill(frame);
+    return { tone: head !== undefined && fill === head.round ? head : files, fill };
+}
 
-/** The row of tabs over the files. One that is a part of the sheet goes on into what is at the head of that. */
-function tabsIn(frame: Frame, y: number, from: number): string {
+export const tabRound = ({ look }: Frame): number => Math.min(roundOf(look, "Tabs", 8), rowOf(look, 30) / 2);
+
+/** What the open tab is a part of: its colors, and what it is filled with if that isn't what the way round it is. */
+interface Joined {
+    readonly tone: Tone;
+    readonly fill?: string;
+}
+
+/** A row of tabs: where it begins, what it is on, and what the open one is a part of, if it is of something. */
+interface Row {
+    readonly x: number;
+    readonly y: number;
+    readonly on: Tone;
+    readonly joins?: Joined;
+}
+
+/** The tabs in a row over the files, or in the title bar. */
+export function tabsIn(frame: Frame, { x, y, on, joins }: Row): string {
     const { look, tones } = frame;
-    if (look.style.tabs === "sidebar") return "";
     const own = lookOfTabs(look);
-    const { tabs, marks } = own.style;
-    const { window, mark, files, head } = tones;
-    const [isPart, tall, fill] = [tabs === "folder", rowOf(look, 30), headFill(frame)];
-    const isInHead = head !== undefined && fill === head.round;
-    const inside = isPart ? (isInHead ? head : files) : marks === "solid" ? mark : window;
-    const room: Room = { x: from + 1, y, wide: TAB - 2, high: tall };
+    const { marks } = own.style;
+    const { mark, files } = tones;
+    const tall = rowOf(look, 30);
+    const inside = joins?.tone ?? (marks === "solid" ? mark : on);
+    const room: Room = { x: x + 1, y, wide: TAB - 2, high: tall };
     const round = roundOf(look, "Tabs", 6);
-    const open = !isPart
+    const { fill = files.ground } = joins ?? {};
+    const open = !joins
         ? marks === "fill" && isGlass(look, "field")
-            ? glassIn(frame, "field", room, fourOf(round), window.glass[0])
-            : markedAt(own, room, window, mark, window.open, round, true)
+            ? glassIn(frame, "field", room, fourOf(round), seenIn(on, on.glass), on === tones.window)
+            : markedAt(own, room, on, mark, on.open, round, true)
         : fill === files.ground
           ? ""
-          : box(from + 0.5, y + 0.5, TAB - 1, tall + 2, tabRound(frame), filled(fill));
-    const [middle, next, [, medium]] = [y + tall / 2, from + TAB, weightsOf(look)];
+          : box(x + 0.5, y + 0.5, TAB - 1, tall + 2, tabRound(frame), filled(fill));
+    const [middle, next, [, medium]] = [y + tall / 2, x + TAB, weightsOf(look)];
     return [
         open,
-        folderAt(frame, inside, from + 11, middle - 9, 18),
-        writeAt(look, "Studio", from + 35, middle, { color: inside.text, weight: medium }),
+        folderAt(frame, inside, x + 11, middle - 9, 18),
+        writeAt(look, "Studio", x + 35, middle, { color: inside.text, weight: medium }),
         signAt(frame, "x", next - 16, middle, inside.quiet, 12),
-        placeAt(frame, window, next + 11, middle - 9, 18, "downloads"),
-        writeAt(look, "Downloads", next + 35, middle, { color: window.quiet }),
-        signAt(frame, "plus", next + TAB - 14, middle, window.quiet, 14),
+        placeAt(frame, on, next + 11, middle - 9, 18, "downloads"),
+        writeAt(look, "Downloads", next + 35, middle, { color: on.quiet }),
+        signAt(frame, "plus", next + TAB + 14, middle, on.quiet, 14),
     ].join("");
 }

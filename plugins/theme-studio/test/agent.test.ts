@@ -13,6 +13,7 @@ import type { Pixels } from "../making/agent/desk.ts";
 import { PROGRAMS } from "../making/agent/programs.ts";
 import { BESIDE, COLORS } from "../making/agent/values.ts";
 import { shownIn, unsaidIn } from "../making/agent/window/index.ts";
+import { RAIL } from "../making/agent/window/layout.ts";
 import { MAKERS } from "../making/drawn/index.ts";
 import { added, begun, type History, hereIn, withHere, wentTo } from "../making/history.ts";
 import { OPTIONS } from "../making/options.ts";
@@ -382,6 +383,22 @@ test("what is behind glass is drawn once more for all parts that are made of it"
         [3, 2],
         [5, 2],
     ]);
+});
+
+test("under tabs in the title bar is the address, and a toolbar at the top that doesn't float is with it", () => {
+    const startsOf = (style: object) => {
+        const theme = withStyle(plain(), { tabs: "title", bar: "top", barAlign: "start", ...style });
+        const { words } = unsaidIn(theme, false, seenOf(theme, false));
+        const names = ["the tabs", "the address", "New folder", "the sidebar"];
+        return names.map((name) => words.find(({ text, part }) => name === text || name === part)!.room);
+    };
+    const [tabs, address, tools, places] = startsOf({ barShape: "strip" });
+    assert.ok(tabs.y < address.y && address.y < tools.y && tools.y < places.y && tools.x < RAIL);
+    // It isn't in a window whose files are on glass either.
+    for (const style of [{ barShape: "floating" }, { barShape: "strip", glass: "all" }]) {
+        const [tabs, address, tools, places] = startsOf(style);
+        assert.ok(tabs.y < address.y && address.y < places.y && tools.x > RAIL, JSON.stringify(style));
+    }
 });
 
 test("a picture that Glint can't make is no reason to lose the step", async () => {
