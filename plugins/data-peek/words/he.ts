@@ -11,7 +11,7 @@ export const he = {
     "More than {n} rows": { one: "יותר משורה אחת", two: "יותר מ-{n} שורות", other: "יותר מ-{n} שורות" },
     "Line {line}, character {place}:": "שורה {line}, תו {place}:",
     "{n} rows read": { one: "נקראה שורה אחת", two: "נקראו {n} שורות", other: "נקראו {n} שורות" },
-    Question: "שאילתה",
+    "Question in SQL": "שאילתת SQL",
     "Ctrl+Enter asks it": "Ctrl+Enter מריץ אותה",
     "Save as": "שמור בתור",
     Save: "שמור",
@@ -62,6 +62,12 @@ export const he = {
     "CSV for Excel": "CSV ל-Excel",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV, עם טאבים",
+    "{agent} looks at the tables": "{agent} מסתכל בטבלאות",
+    "In your own words": "במילים שלך",
+    "What do you want to know?": "מה אתה רוצה לדעת?",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "הסוכן שלך רואה את הטבלאות ואת השורות שלהן, ומשתמש בחשבון שלך",
+    "Ask {agent}": "שאל את {agent}",
     "Double-click a row to see all of it.": "לחץ לחיצה כפולה על שורה כדי לראות את כולה.",
     "Without a value: {names}": "ללא ערך: {names}",
     Columns: "עמודות",
@@ -79,6 +85,7 @@ export const he = {
     "It has too many different values to count each of them": "יש בה יותר מדי ערכים שונים כדי לספור כל אחד",
     "No value is in it more than once": "אף ערך לא מופיע בה יותר מפעם אחת",
     "Most frequent values of": "הערכים השכיחים ביותר של",
+    "{agent} tries {question}": "{agent} מנסה {question}",
     "It is a Feather file of the first version, which can't be read here":
         "זה קובץ Feather מהגרסה הראשונה, שאי אפשר לקרוא כאן",
     "Its numbers are written for another kind of processor, and can't be read here":

@@ -1,3 +1,7 @@
+## 1.2.0
+
+- Ask in your own words, and your own agent, such as Claude Code, finds the SQL for that
+
 ## 1.1.1
 
 - In Turkish, the label of the new format fits in one line

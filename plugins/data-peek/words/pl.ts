@@ -22,7 +22,7 @@ export const pl = {
         many: "Odczytano {n} wierszy",
         other: "Odczytano {n} wierszy",
     },
-    Question: "Zapytanie",
+    "Question in SQL": "Zapytanie SQL",
     "Ctrl+Enter asks it": "Ctrl+Enter uruchamia je",
     "Save as": "Zapisz jako",
     Save: "Zapisz",
@@ -92,6 +92,12 @@ export const pl = {
     "CSV for Excel": "CSV dla Excela",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV, z tabulatorami",
+    "{agent} looks at the tables": "{agent} przegląda tabele",
+    "In your own words": "Własnymi słowami",
+    "What do you want to know?": "Co chcesz wiedzieć?",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "Twój agent widzi tabele i ich wiersze i korzysta z Twojego własnego konta",
+    "Ask {agent}": "Zapytaj {agent}",
     "Double-click a row to see all of it.": "Kliknij wiersz dwukrotnie, aby zobaczyć go w całości.",
     "Without a value: {names}": "Bez wartości: {names}",
     Columns: "Kolumny",
@@ -110,6 +116,7 @@ export const pl = {
         "Ma zbyt wiele różnych wartości, aby policzyć każdą z nich",
     "No value is in it more than once": "Żadna wartość nie występuje w niej więcej niż raz",
     "Most frequent values of": "Najczęstsze wartości kolumny",
+    "{agent} tries {question}": "{agent} próbuje {question}",
     "It is a Feather file of the first version, which can't be read here":
         "To plik Feather w pierwszej wersji, którego nie można tu odczytać",
     "Its numbers are written for another kind of processor, and can't be read here":

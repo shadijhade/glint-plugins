@@ -7,7 +7,7 @@ export const ptBR = {
     "More than {n} rows": { one: "Mais de {n} linha", other: "Mais de {n} linhas" },
     "Line {line}, character {place}:": "Linha {line}, caractere {place}:",
     "{n} rows read": { one: "{n} linha lida", other: "{n} linhas lidas" },
-    Question: "Consulta",
+    "Question in SQL": "Consulta SQL",
     "Ctrl+Enter asks it": "Ctrl+Enter executa a consulta",
     "Save as": "Salvar como",
     Save: "Salvar",
@@ -48,6 +48,12 @@ export const ptBR = {
     "CSV for Excel": "CSV para o Excel",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV, com tabulações",
+    "{agent} looks at the tables": "{agent} está vendo as tabelas",
+    "In your own words": "Com suas palavras",
+    "What do you want to know?": "O que você quer saber?",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "Seu agente vê as tabelas e as linhas delas, e usa a sua própria conta",
+    "Ask {agent}": "Perguntar a {agent}",
     "Double-click a row to see all of it.": "Clique duas vezes em uma linha para vê-la por inteiro.",
     "Without a value: {names}": "Sem valor: {names}",
     Columns: "Colunas",
@@ -65,6 +71,7 @@ export const ptBR = {
     "It has too many different values to count each of them": "Ela tem valores distintos demais para contar cada um",
     "No value is in it more than once": "Nenhum valor aparece nela mais de uma vez",
     "Most frequent values of": "Valores mais frequentes de",
+    "{agent} tries {question}": "{agent} tenta {question}",
     "It is a Feather file of the first version, which can't be read here":
         "É um arquivo Feather da primeira versão, que não pode ser lido aqui",
     "Its numbers are written for another kind of processor, and can't be read here":

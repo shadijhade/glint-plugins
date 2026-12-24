@@ -14,10 +14,14 @@ Right-click one or more of these files, or CSV and JSON files, and choose:
 
 - **Ask with SQL…** Type a question, such as `SELECT city, count(*) FROM customers GROUP BY city`. The tables of all
   chosen files can stand in it. You can save an answer with all of its rows, and ask earlier questions again.
+  With Claude Code, Gemini CLI or opencode on your PC, you can also ask in your own words, such as "Who ordered the most
+  in October?". Your agent finds the SQL for that, and it stands on the page for you to check and to change.
 - **Convert…** Makes CSV, CSV for Excel, TSV, JSON or JSON lines of the tables that you tick, however long they are.
 
 Good to know:
 
+- An agent works only when you ask it, and with your own account there. It sees the names of the tables and their columns
+  and the rows that it asks for, and no other files.
 - The SQL is that of SQLite, without functions that need OVER. A mistake is shown with its place.
 - While a program has a database open, its newest changes can stand in a second file whose name ends in -wal. That one
   isn't read, and a note says so.

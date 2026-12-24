@@ -7,7 +7,7 @@ export const es = {
     "More than {n} rows": { one: "Más de {n} fila", other: "Más de {n} filas" },
     "Line {line}, character {place}:": "Línea {line}, carácter {place}:",
     "{n} rows read": { one: "{n} fila leída", other: "{n} filas leídas" },
-    Question: "Consulta",
+    "Question in SQL": "Consulta SQL",
     "Ctrl+Enter asks it": "Ctrl+Enter la ejecuta",
     "Save as": "Guardar como",
     Save: "Guardar",
@@ -48,6 +48,12 @@ export const es = {
     "CSV for Excel": "CSV para Excel",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV, con tabulaciones",
+    "{agent} looks at the tables": "{agent} está mirando las tablas",
+    "In your own words": "Con tus palabras",
+    "What do you want to know?": "¿Qué quieres saber?",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "Tu agente ve las tablas y sus filas, y usa tu propia cuenta",
+    "Ask {agent}": "Preguntar a {agent}",
     "Double-click a row to see all of it.": "Haz doble clic en una fila para verla entera.",
     "Without a value: {names}": "Sin valor: {names}",
     Columns: "Columnas",
@@ -65,6 +71,7 @@ export const es = {
     "It has too many different values to count each of them": "Tiene demasiados valores distintos para contar cada uno",
     "No value is in it more than once": "Ningún valor aparece más de una vez",
     "Most frequent values of": "Valores más frecuentes de",
+    "{agent} tries {question}": "{agent} prueba {question}",
     "It is a Feather file of the first version, which can't be read here":
         "Es un archivo Feather de la primera versión, que aquí no se puede leer",
     "Its numbers are written for another kind of processor, and can't be read here":

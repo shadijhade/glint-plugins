@@ -25,7 +25,7 @@ export const ar = {
         many: "قُرئ {n} صفًا",
         other: "قُرئ {n} صف",
     },
-    Question: "الاستعلام",
+    "Question in SQL": "استعلام SQL",
     "Ctrl+Enter asks it": "يُنفَّذ بالضغط على Ctrl+Enter",
     "Save as": "الحفظ بتنسيق",
     Save: "حفظ",
@@ -102,6 +102,12 @@ export const ar = {
     "CSV for Excel": "CSV لبرنامج Excel",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV، بعلامات جدولة",
+    "{agent} looks at the tables": "يطّلع {agent} على الجداول",
+    "In your own words": "بكلماتك أنت",
+    "What do you want to know?": "ما الذي تريد معرفته؟",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "يرى وكيلك الجداول وصفوفها، ويستخدم حسابك الخاص",
+    "Ask {agent}": "سؤال {agent}",
     "Double-click a row to see all of it.": "انقر صفًا نقرًا مزدوجًا لرؤيته كاملًا.",
     "Without a value: {names}": "بلا قيمة: {names}",
     Columns: "الأعمدة",
@@ -119,6 +125,7 @@ export const ar = {
     "It has too many different values to count each of them": "فيه قيم مختلفة أكثر من أن تُعدّ كل واحدة منها",
     "No value is in it more than once": "لا توجد فيه قيمة مكررة",
     "Most frequent values of": "القيم الأكثر تكرارًا في",
+    "{agent} tries {question}": "يجرّب {agent} ما يلي: {question}",
     "It is a Feather file of the first version, which can't be read here":
         "إنه ملف Feather من الإصدار الأول، ولا يمكن قراءته هنا",
     "Its numbers are written for another kind of processor, and can't be read here":

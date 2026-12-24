@@ -22,7 +22,7 @@ export const ru = {
         many: "Прочитано {n} строк",
         other: "Прочитано {n} строк",
     },
-    Question: "Запрос",
+    "Question in SQL": "Запрос SQL",
     "Ctrl+Enter asks it": "Ctrl+Enter выполняет его",
     "Save as": "Сохранить как",
     Save: "Сохранить",
@@ -92,6 +92,12 @@ export const ru = {
     "CSV for Excel": "CSV для Excel",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV, с табуляцией",
+    "{agent} looks at the tables": "{agent} просматривает таблицы",
+    "In your own words": "Своими словами",
+    "What do you want to know?": "Что вы хотите узнать?",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "Ваш агент видит таблицы и их строки и использует вашу собственную учётную запись",
+    "Ask {agent}": "Спросить {agent}",
     "Double-click a row to see all of it.": "Дважды щёлкните строку, чтобы увидеть её целиком.",
     "Without a value: {names}": "Без значения: {names}",
     Columns: "Столбцы",
@@ -110,6 +116,7 @@ export const ru = {
         "В нём слишком много разных значений, чтобы считать каждое",
     "No value is in it more than once": "Ни одно значение не встречается в нём больше одного раза",
     "Most frequent values of": "Самые частые значения столбца",
+    "{agent} tries {question}": "{agent} пробует {question}",
     "It is a Feather file of the first version, which can't be read here":
         "Это файл Feather первой версии, который здесь прочесть нельзя",
     "Its numbers are written for another kind of processor, and can't be read here":

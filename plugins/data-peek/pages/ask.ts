@@ -1,4 +1,4 @@
-// "Ask with SQL…": questions about the tables of one or more files.
+// "Ask with SQL…": questions about the tables of one or more files, also in the person's own words.
 
 import { type Call, type Content, type Item, ui } from "glint";
 import { type Format, typeOf, written } from "../data/write.ts";
@@ -10,6 +10,7 @@ import { shortened } from "./cells.ts";
 import { firstOf } from "./choices.ts";
 import { notesOf, openFiles } from "./files.ts";
 import { formatField, usualFormat } from "./formats.ts";
+import { questionsInWords } from "./in-words.ts";
 import { keepQuestion, questionsFor } from "./questions.ts";
 import { reasonOf } from "./reasons.ts";
 import { columnsOf, type Named, namesIn } from "./table-names.ts";
@@ -20,6 +21,9 @@ const MOST_COLUMNS = 2000;
 
 /** The most letters of a question in the list of earlier ones. */
 const MOST_OF_QUESTION = 100;
+
+/** What was asked last, and what came of it. */
+type Now = { readonly question: string; answered?: Answered; wrong?: Content; saved?: Item };
 
 export async function ask(call: Call): Promise<void> {
     const { items, show, progress } = call;
@@ -32,53 +36,74 @@ export async function ask(call: Call): Promise<void> {
 
     let earlier = await questionsFor(paths);
     let format = await usualFormat();
-    let question = first;
+    let now: Now = { question: first };
+    /** The SQL that stands in the field. */
+    let typed = first;
     let number = 0;
-    let answered: Answered | undefined;
-    let wrong: Content;
-    let saved: Item | undefined;
 
     const answerNow = (): Answer => {
         let rows = 0;
-        return answerTo(question, asked, (more) => progress(say("{n} rows read", { n: (rows += more) })));
+        return answerTo(now.question, asked, (more) => progress(say("{n} rows read", { n: (rows += more) })));
     };
-    const answer = async (to: string) => {
-        question = to;
+    /** Answers a question on the page, and says how many rows there are, or throws what is wrong with it. */
+    const answerOrThrow = async (question: string): Promise<number> => {
+        const mine: Now = { question };
+        now = mine;
+        typed = question;
         number += 1;
-        answered = wrong = saved = undefined;
-        const showNow = (now: Answered) => {
-            answered = now;
+        const count = await read(answerNow(), `answer ${number}`, (answered) => {
+            mine.answered = answered;
             show();
-        };
+        });
+        if (question !== first) earlier = await keepQuestion(paths, question);
+        return count;
+    };
+    const answer = async (question: string) => {
+        inWords.clear();
         try {
-            await read(answerNow(), `answer ${number}`, showNow);
-            if (question !== first) earlier = await keepQuestion(paths, question);
+            await answerOrThrow(question);
         } catch (error) {
-            wrong = error instanceof Mistake ? mistakeIn(question, error) : ui.note(reasonOf(error), "bad");
+            now.wrong = error instanceof Mistake ? mistakeIn(question, error) : ui.note(reasonOf(error), "bad");
         }
     };
+    /** Answers one for an agent. What is wrong with it is for that alone, and the page stays as it was. */
+    const answerForAgent = async (question: string): Promise<number> => {
+        const [before, typedBefore] = [now, typed];
+        try {
+            return await answerOrThrow(question);
+        } catch (error) {
+            [now, typed] = [before, typedBefore];
+            throw error;
+        }
+    };
+    const desk = { files: asked, names, question: () => typed, answer: answerForAgent, progress };
+    const inWords = await questionsInWords(desk);
+    /** Asks what the person has said in their own words, unless the SQL is another one now, too. */
+    const askNew = () => (inWords.isNew() && typed === now.question ? inWords.ask() : answer(typed));
     const save = async () => {
         // It is asked once more, as the page has only the first rows of the answer.
-        saved = await saveBeside(items[0], answerNow(), format);
+        now.saved = await saveBeside(items[0], answerNow(), format);
     };
 
     show(() => [
-        earlierField(earlier, question, answer),
-        ui.input(say("Question"), question, {
+        inWords.show(),
+        earlierField(earlier, now.question, answer),
+        ui.input(say("Question in SQL"), typed, {
             id: "question",
             lines: 5,
             code: true,
             hint: say("Ctrl+Enter asks it"),
+            change: (to) => void (typed = to),
         }),
-        answered && [
-            answerOf(answered),
+        now.answered && [
+            answerOf(now.answered),
             formatField(say("Save as"), format, (to) => void (format = to)),
             ui.button(say("Save"), save),
-            saved && ui.note(say("“{name}” is saved", { name: saved }), "good"),
+            now.saved && ui.note(say("“{name}” is saved", { name: now.saved }), "good"),
         ],
-        wrong,
+        now.wrong,
         about,
-        ui.button(say("Ask"), ({ fields }) => answer(fields.question), { main: true }),
+        ui.button(say("Ask"), askNew, { main: true }),
     ]);
     await answer(first);
     show();

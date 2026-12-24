@@ -25,8 +25,8 @@ export type Answered = Shown & {
     isAll: boolean;
 };
 
-/** Reads an answer. `show` gets it with its first rows, then from time to time, and at the end. */
-export async function read({ columns, rows }: Answer, id: string, show: (answered: Answered) => void): Promise<void> {
+/** Reads an answer, and gives how many rows it has. `show` gets its first rows, then more of it, and at the end all. */
+export async function read({ columns, rows }: Answer, id: string, show: (answered: Answered) => void): Promise<number> {
     const start = performance.now();
     const keeper = keeperOf(MOST_ROWS);
     const answered: Answered = { id, columns, rows: keeper.rows, count: 0, seconds: 0, isAll: false };
@@ -41,6 +41,7 @@ export async function read({ columns, rows }: Answer, id: string, show: (answere
     answered.seconds = Math.max(performance.now() - start, 1) / 1000;
     answered.isAll = true;
     show(answered);
+    return answered.count;
 }
 
 /** How many rows an answer has, how long it took, and the first of them. */

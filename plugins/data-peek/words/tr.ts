@@ -7,7 +7,7 @@ export const tr = {
     "More than {n} rows": { one: "{n} satırdan fazla", other: "{n} satırdan fazla" },
     "Line {line}, character {place}:": "Satır {line}, karakter {place}:",
     "{n} rows read": { one: "{n} satır okundu", other: "{n} satır okundu" },
-    Question: "Sorgu",
+    "Question in SQL": "SQL sorgusu",
     "Ctrl+Enter asks it": "Ctrl+Enter sorguyu çalıştırır",
     "Save as": "Kayıt biçimi",
     Save: "Kaydet",
@@ -45,6 +45,12 @@ export const tr = {
     "CSV for Excel": "Excel için CSV",
     "JSON lines": "JSON Lines",
     "TSV, with tabs": "TSV, sekmeli",
+    "{agent} looks at the tables": "{agent} tablolara bakıyor",
+    "In your own words": "Kendi sözlerinizle",
+    "What do you want to know?": "Ne öğrenmek istiyorsunuz?",
+    "Your agent sees the tables and their rows, and uses your own account":
+        "Ajanınız tabloları ve satırlarını görür, kendi hesabınızı kullanır",
+    "Ask {agent}": "{agent} uygulamasına sor",
     "Double-click a row to see all of it.": "Tamamını görmek için bir satıra çift tıklayın.",
     "Without a value: {names}": "Değeri olmayanlar: {names}",
     Columns: "Sütunlar",
@@ -62,6 +68,7 @@ export const tr = {
     "It has too many different values to count each of them": "Her birini saymak için fazla sayıda farklı değeri var",
     "No value is in it more than once": "Hiçbir değer birden fazla kez geçmiyor",
     "Most frequent values of": "En sık değerleri gösterilecek sütun",
+    "{agent} tries {question}": "{agent} şunu deniyor: {question}",
     "It is a Feather file of the first version, which can't be read here":
         "Bu, ilk sürümden bir Feather dosyası ve burada okunamaz",
     "Its numbers are written for another kind of processor, and can't be read here":
