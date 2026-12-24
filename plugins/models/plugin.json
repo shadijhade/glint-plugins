@@ -1,0 +1,45 @@
+{
+  "$schema": "../../sdk/plugin.schema.json",
+  "glint": "1.0",
+  "name": "Models",
+  "version": "1.0.0",
+  "description": "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them",
+  "author": "Glint",
+  "license": "MIT",
+  "categories": ["pictures", "documents"],
+  "main": "main.ts",
+  "commands": [
+    {
+      "label": "Convert…",
+      "call": "convert",
+      "kinds": "files",
+      "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"],
+      "icon": "repeat"
+    },
+    {
+      "label": "Check for printing…",
+      "call": "checkForPrinting",
+      "kinds": "files",
+      "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"],
+      "icon": "printer-check"
+    },
+    {
+      "label": "Save pictures…",
+      "call": "savePictures",
+      "kinds": "files",
+      "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"],
+      "icon": "image-down"
+    }
+  ],
+  "previews": [{ "label": "Model", "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "model" }],
+  "columns": [
+    { "label": "Dimensions", "kind": "text", "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "dimensions" },
+    { "label": "Triangles", "kind": "number", "types": ["stl", "obj", "3mf", "glb", "gltf", "ply"], "call": "triangles" }
+  ],
+  "may": [
+    { "read": "chosen", "why": "To read the models you choose" },
+    { "read": "beside", "why": "To find the materials and pictures that a model names" },
+    { "read": "shown", "why": "To fill the columns for the models in a folder" },
+    { "write": "beside", "why": "To save new files next to the models" }
+  ]
+}
