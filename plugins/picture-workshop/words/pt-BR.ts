@@ -85,7 +85,7 @@ export const ptBR = {
     "Write it as 5:4": "Escreva como 5:4",
     Shape: "Proporção",
     "Width to height": "Largura por altura",
-    "To get there": "Para chegar lá",
+    "To get there": "Para ajustar",
     "What stays": "O que fica",
     "Color of the ground": "Cor do fundo",
     No: "Não",

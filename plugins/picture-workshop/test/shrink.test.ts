@@ -36,6 +36,20 @@ test("it gives up when a picture would get too small to be seen", async () => {
     assert.equal(await largestBelow(5_000, 0.01, stubborn), undefined);
 });
 
+test("it doesn't give up before a picture is as small as it may get", async () => {
+    // These bytes suggest that less than a half has to be left.
+    const encode = async (part: number) => new Uint8Array(part > 0.5 ? 25_000 : 4_000);
+    assert.equal((await largestBelow(5_000, 0.5, encode))?.part, 0.5);
+});
+
+test("a tiny picture in a large file keeps its pixels", async () => {
+    const files = { "D:\\Icon.bmp": { data: new Uint8Array(50_000), width: 24, height: 16 } };
+    const page = await (await workshop({ files })).run("Make smaller…", "D:\\Icon.bmp");
+    await page.fill("Below", 10);
+    await page.press("Make 1 picture smaller");
+    assert.equal(page.rows[0][3], "24 × 16, quality 95%");
+});
+
 test("only pictures above the size become smaller, as a JPEG unless one can see through them", async () => {
     const large = new Uint8Array(900_000);
     const glint = await workshop({

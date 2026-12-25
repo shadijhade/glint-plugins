@@ -232,6 +232,13 @@ test("numbers in the names have zeros, and signs in the old name stay what they 
     assert.ok(glint.paths.includes("D:\\10 {number} $& 9.jpg"));
 });
 
+test("a word in braces that stands for nothing stays in the names as it was typed", async () => {
+    const { glint, page } = await resizingCat();
+    await page.fill("New names", "{name} {size} {constructor}");
+    await page.press("Make the picture");
+    assert.deepEqual(glint.paths, [CAT, "D:\\Photos\\Cat {size} {constructor}.jpg"]);
+});
+
 test("a shape is read as people write it", () => {
     assert.deepEqual(["4:3", "1,5 x 1", "16/9"].map(ratioOf), [4 / 3, 1.5, 16 / 9]);
     assert.deepEqual(["", "4", "0:1", "1:0", "a:b"].map(ratioOf), Array(5).fill(undefined));

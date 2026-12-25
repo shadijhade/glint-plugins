@@ -42,8 +42,9 @@ interface State {
 export async function mark(call: Call): Promise<View> {
     const { items } = call;
     const { logo: path, ...kept } = (await store.get(KEY)) ?? {};
-    const logos = await logosFor(items);
-    const logo = logos.find((item) => item.path === path) ?? likeliest(logos);
+    const logos = await logosFor(items, path);
+    const marks = marksFor(items, logos);
+    const logo = marks.find((item) => item.path === path) ?? likeliest(marks);
     const looked = items.find((item) => item.path !== logo?.path) ?? items[0];
     const settings = { ...firstSettings(), ...kept };
     const state: State = { items, settings, logos, logo, looked, look: {}, outcome: nothingYet() };
@@ -65,26 +66,42 @@ function firstSettings(): Settings {
     };
 }
 
-/** What can be a logo: all pictures in the picked folders, and one of several that are chosen. */
-async function logosFor(items: readonly Item[]): Promise<Item[]> {
-    const logos: Item[][] = [];
+/**
+ * What can be a logo: all pictures in the picked folders, and one of several that are chosen. These can be more than a
+ * field has room for. So the logo at this `path` comes first, or what is in the folder there, and among them what is
+ * called a logo.
+ */
+async function logosFor(items: readonly Item[], path?: string): Promise<Item[]> {
+    const groups: Item[][] = [];
     for (const folder of await folders.all()) {
         try {
-            logos.push((await folder.list()).filter(({ type }) => LOGO_TYPES.includes(type)));
+            groups.push((await folder.list()).filter(({ type }) => LOGO_TYPES.includes(type)));
         } catch (error) {
             // It can be on a drive that isn't there today. Then the logo isn't offered, and that is all.
             reasonOf(error);
         }
     }
-    if (items.length > 1) logos.push([...items]);
+    if (items.length > 1) groups.push([...items]);
     // A folder with thousands of photos comes last, so that it leaves no logo out. One choice is for words.
-    logos.sort((one, other) => one.length - other.length);
-    return logos.flat().slice(0, MOST_CHOICES - 1);
+    const all = groups.sort((one, other) => one.length - other.length).flat();
+    const wanted = all.filter((item) => item.path === path || item.parent === path);
+    const inOrder = [wanted, all].flatMap((some) => [...some.filter(isCalledLogo), ...some]);
+    const logos = new Map(inOrder.map((item) => [item.path, item]));
+    return [...logos.values()].slice(0, MOST_CHOICES - 1);
+}
+
+/** Those of the `logos` that can mark the `items`. A picture that is chosen alone is there to be marked itself. */
+function marksFor(items: readonly Item[], logos: readonly Item[]): readonly Item[] {
+    return items.length > 1 ? logos : logos.filter(({ path }) => path !== items[0].path);
+}
+
+function isCalledLogo({ stem }: Item): boolean {
+    return /logo|watermark/i.test(stem);
 }
 
 /** The logo among these pictures, if one of them is called so. */
 function likeliest(logos: readonly Item[]): Item | undefined {
-    return logos.find(({ stem }) => /logo|watermark/i.test(stem));
+    return logos.find(isCalledLogo);
 }
 
 /** Puts the mark on the picture that is looked at. */
@@ -173,10 +190,12 @@ function logoFields(state: State): Content {
     const pick = async () => {
         const folder = await folders.pick(say("The folder with your logo"));
         if (!folder) return;
-        state.logos = await logosFor(state.items);
-        const inIt = state.logos.filter(({ parent }) => parent === folder.path);
+        const logos = await logosFor(state.items, folder.path);
+        const inIt = logos.filter(({ parent }) => parent === folder.path);
         if (inIt.length === 0) throw new Error(say("There are no pictures in “{name}”", { name: folder }));
-        await use(likeliest(inIt) ?? inIt[0]);
+        state.logos = logos;
+        const marks = marksFor(state.items, inIt);
+        await use(likeliest(marks) ?? marks[0] ?? inIt[0]);
     };
     return [
         logos.length > 0 &&

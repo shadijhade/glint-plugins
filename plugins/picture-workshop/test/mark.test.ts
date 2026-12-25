@@ -61,6 +61,15 @@ test("small marks all over get more room than was set when they are more than Gl
     assert.ok(stepsOf(look) <= 200 && putOn(marked).length > 100);
 });
 
+test("a strip that is only a pixel high gets as many marks all over as Glint puts on a picture", () => {
+    const [picture, mark] = [
+        { width: 250_000, height: 1 },
+        { width: 1_000, height: 1 },
+    ];
+    const corners = cornersOn(picture, mark, { ...PLACING, where: "all over", distance: 0 });
+    assert.equal(corners.length, 199);
+});
+
 test("words are on each picture as they were typed, whatever its size is", async () => {
     const words = "© Ada Lovelace Photography 2026";
     const paths = Array.from({ length: 50 }, (_, number) => `D:\\${number}.jpg`);
@@ -154,6 +163,30 @@ test("a logo can be in a folder that the person picks, and is found there the ne
     assert.equal((await glint.run("Mark…", PHOTO)).fields["Mark with"], own);
 });
 
+test("a picture that is chosen alone is marked, even if it is called a logo and is in the picked folder", async () => {
+    const sign = "D:\\Photos\\Sign.png";
+    const files = { [LOGO]: PICTURES[LOGO], [sign]: { width: 100, height: 100 } };
+    const glint = await workshop({ files, picks: ["D:\\Photos"] });
+    const page = await glint.run("Mark…", LOGO);
+    await page.press("Pick a folder with your logo…");
+    assert.deepEqual([page.title, page.fields["Mark with"]], ["Mark the picture", sign]);
+
+    const again = await glint.run("Mark…", LOGO);
+    assert.deepEqual([again.title, again.fields["Mark with"]], ["Mark the picture", ""]);
+    await again.press("Mark the picture");
+    assert.ok(glint.paths.includes("D:\\Photos\\My logo marked.png"));
+});
+
+test("a picture can't mark itself, and the page says so when there is no other in the folder", async () => {
+    const glint = await workshop({ files: { [LOGO]: PICTURES[LOGO] }, picks: ["D:\\Photos"] });
+    const page = await glint.run("Mark…", LOGO);
+    await page.press("Pick a folder with your logo…");
+    assert.deepEqual([page.title, page.fields["Mark with"]], ["Mark 0 pictures", LOGO]);
+    await assert.rejects(page.press("Mark 0 pictures"), /can't be pressed now/);
+    await page.fill("Mark with", "");
+    assert.equal(page.title, "Mark the picture");
+});
+
 test("a folder with a logo is there though the person has picked one with a thousand photos before", async () => {
     const own = "D:\\Signs\\Sign.png";
     const many = Array.from({ length: 1_000 }, (_, number) => [`D:\\Photos\\${number}.jpg`, PICTURES[PHOTO]]);
@@ -165,6 +198,32 @@ test("a folder with a logo is there though the person has picked one with a thou
     assert.equal(page.fields["Mark with"], own);
     await page.press("Mark the picture");
     assert.equal((await glint.run("Mark…", PHOTO)).fields["Mark with"], own);
+});
+
+test("a logo can be in a folder with a thousand pictures, though one that was picked before has as many", async () => {
+    const many = (start: string) => Array.from({ length: 1_000 }, (_, number) => `${start}${number}.png`);
+    const paths = [PHOTO, ...many("D:\\Cats\\"), ...many("D:\\Signs\\"), "D:\\Signs\\The logo.png"];
+    const files = Object.fromEntries(paths.map((path) => [path, PICTURES[PHOTO]]));
+    const glint = await workshop({ files, picks: ["D:\\Cats", "D:\\Signs"] });
+    const page = await glint.run("Mark…", PHOTO);
+    await page.press("Pick a folder with your logo…");
+    await page.press("Pick a folder with your logo…");
+    assert.equal(page.fields["Mark with"], "D:\\Signs\\The logo.png");
+
+    await page.fill("Mark with", "D:\\Signs\\500.png");
+    await page.press("Mark the picture");
+    assert.equal((await glint.run("Mark…", PHOTO)).fields["Mark with"], "D:\\Signs\\500.png");
+});
+
+test("a chosen picture that is in the picked folder, too, is offered once", async () => {
+    const glint = await workshop({ files: PICTURES, picks: ["D:\\Photos"] });
+    const page = await glint.run("Mark…", PHOTO, LOGO);
+    await page.press("Pick a folder with your logo…");
+    const [marks] = page.blocks[0].columns[1].find(({ form }: { form?: object }) => form).form;
+    assert.deepEqual(
+        marks.of.map(({ value }: { value: string }) => value),
+        ["", LOGO, PHOTO],
+    );
 });
 
 test("a picked folder without a picture is told to be none for a logo", async () => {

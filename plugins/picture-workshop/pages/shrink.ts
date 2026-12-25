@@ -13,7 +13,7 @@ const KEY = "below";
 /** Forms on the web count a kilobyte as a thousand bytes, or as 1,024. What is below the first is below both. */
 const KILOBYTE = 1_000;
 
-/** No picture gets fewer pixels than this on its longest side. */
+/** No picture gets fewer pixels than this on its longest side. One that has fewer keeps them. */
 const LEAST_SIDE = 32;
 
 /** A picture that is small enough now. */

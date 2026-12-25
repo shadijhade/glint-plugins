@@ -44,11 +44,11 @@ export async function largestBelow(
     encode: (part: number) => Promise<Bytes>,
 ): Promise<Fitting | undefined> {
     let part = 1;
-    while (part >= least) {
+    for (;;) {
         const bytes = await encode(part);
         if (bytes.length <= most) return { bytes, part };
+        if (part <= least) return undefined;
         // The pixels are the square of a side, and the bytes nearly follow them: a smaller picture has a few more in each.
-        part *= Math.min(0.95, 0.97 * Math.sqrt(most / bytes.length));
+        part = Math.max(least, part * Math.min(0.95, 0.97 * Math.sqrt(most / bytes.length)));
     }
-    return undefined;
 }

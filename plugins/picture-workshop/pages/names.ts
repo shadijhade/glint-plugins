@@ -22,7 +22,7 @@ export function named(pattern: string, { name, number, of, width, height }: Abou
         width: String(width),
         height: String(height),
     };
-    return pattern.trim().replace(/\{(\w+)\}/g, (whole, key) => values[key] ?? whole);
+    return pattern.trim().replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? values[key] : whole));
 }
 
 /** What is wrong with a `pattern`, if no file can be called so. */

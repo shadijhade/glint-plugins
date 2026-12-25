@@ -15,7 +15,7 @@ export const MOST_CHOICES = 1_000;
 
 /** The field for which of the `items` is looked at, if there are several. */
 export function pictureField(items: readonly Item[], looked: Item, change: (item: Item) => unknown): Content {
-    if (items.length === 1) return undefined;
+    if (items.length < 2) return undefined;
     const choices = items.slice(0, MOST_CHOICES).map(({ path, name }) => ({ value: path, label: name }));
     const choose = (chosen: string) => change(items.find(({ path }) => path === chosen) ?? looked);
     return ui.choice(say("Picture"), looked.path, choices, { change: choose });

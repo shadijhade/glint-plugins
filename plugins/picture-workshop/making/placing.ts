@@ -42,20 +42,37 @@ export function cornersOn(
             return [{ x: right, y: bottom }];
         case "middle":
             return [{ x: middled(picture.width, mark.width), y: middled(picture.height, mark.height) }];
-        case "all over": {
-            // Each second row has one less, and so its marks stand below the gaps of the row above.
-            const corners = inARow(picture.height, mark.height, gap * 2).flatMap((y, row) =>
-                inARow(picture.width, mark.width, gap * 2, row % 2).map((x) => ({ x, y })),
-            );
-            return corners.length > MOST_MARKS ? cornersOn(picture, mark, { where, distance: distance + 1 }) : corners;
-        }
+        case "all over":
+            return allOver(picture, mark, distance);
     }
 }
 
-/** Where things of this `length` begin when as many as fit into `room` stand in a row, or `less` of them. */
-function inARow(room: number, length: number, gap: number, less = 0): number[] {
+/** The corners of marks in rows, with twice the `distance` between them, or with more where they would be too many. */
+function allOver(picture: Size, mark: Size, distance: number): { x: number; y: number }[] {
+    const shorter = Math.min(picture.width, picture.height);
+    // A hundredth of a thin strip is less than a pixel, which is the least that changes something.
+    const more = Math.max(1, 100 / shorter);
+    for (let part = distance; ; part += more) {
+        const gap = Math.round((shorter * part) / 100) * 2;
+        const rows = fitting(picture.height, mark.height, gap);
+        const columns = fitting(picture.width, mark.width, gap);
+        // Each second row has one less, and so its marks stand below the gaps of the row above.
+        const fewer = Math.max(1, columns - 1);
+        if (Math.ceil(rows / 2) * columns + Math.floor(rows / 2) * fewer > MOST_MARKS) continue;
+        return inARow(picture.height, mark.height, gap, rows).flatMap((y, row) =>
+            inARow(picture.width, mark.width, gap, row % 2 ? fewer : columns).map((x) => ({ x, y })),
+        );
+    }
+}
+
+/** How many things of this `length` fit into `room` in a row. One stands there in any case. */
+function fitting(room: number, length: number, gap: number): number {
+    return Math.max(1, Math.floor((room + gap) / (length + gap)));
+}
+
+/** Where so many things of this `length` begin when they stand in a row in the middle of `room`. */
+function inARow(room: number, length: number, gap: number, count: number): number[] {
     const step = length + gap;
-    const count = Math.max(1, Math.floor((room + gap) / step) - less);
     const begin = middled(room, count * step - gap);
     return Array.from({ length: count }, (_, number) => begin + number * step);
 }
