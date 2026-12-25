@@ -16,6 +16,9 @@ const DOES: Readonly<Record<string, string>> = {
     seeThrough:
         "how much of what is behind the window is seen through the sheet: at 0 nothing, at 50 a tenth, at 100 two " +
         "thirds. Over 60 only with a calm scene",
+    desktop:
+        'how much of the desktop\'s color shows through your `window`, with `backdrop` "mica": at 100 the title bar ' +
+        "is as in Windows 11. `sidebar`, `sheet` and `toolbar` cover it",
     pattern:
         "a tile all over the window: your own, or one of Glint's in `patternColor`. Can stand in `light` or " +
         "`dark` alone",
@@ -55,7 +58,7 @@ const DOES: Readonly<Record<string, string>> = {
     buttons: "minimize, maximize and close as Windows has them, or as three dots",
     marks:
         "how the selected row and the open tab are marked: a soft fill, the whole color, an outline, a line at the " +
-        "edge",
+        "edge (the field one types in then has one at its foot)",
     rows: "rows of the list: plain, with a line under each, or each a card",
     tiles: "large tiles: plain, on cards, as prints with a white edge, or standing on shelves",
     icons:
@@ -67,7 +70,7 @@ const DOES: Readonly<Record<string, string>> = {
     names: "whether names in the list are colored too",
     strokes:
         "lines of the small signs on buttons: thin for fine looks, thick for toys and posters, sharp for pixels " +
-        "and machines",
+        "and machines, or the signs that Windows itself has there",
     folderSign: "a small sign on every folder that has none, where folders are drawn large",
     head: "how large the header is: a line, 66, 80, 108 or 138 pixels high, with the folder's name from 17 to 72",
     headAlign: "whether the name stands at the left or in the middle",
@@ -147,5 +150,7 @@ ${parts.join("\n\n")}
   islands.
 - Night and water: sheet open or islands, seeThrough 60 to 90, depth soft, lines soft, address pill, barShape floating,
   glow of its own.
+- As Windows' own apps: strokes windows, tabs title, bar top, barShape flat, barAlign start, marks line, corners slight,
+  address box, backdrop mica with desktop 100, seeThrough 0, accentFrom windows, quiet grays, nothing drawn behind.
 ${OPTIONS.glass ? GLASS : ""}- Calm and wide: head huge, headAlign start, lines none, address plain, barShape flat, barWords icons, density roomy.`;
 }

@@ -1,3 +1,11 @@
+## 1.5.0
+
+- **Windows 11** is a new effect under **Screens**: quiet grays, fine signs, and the tabs in the title bar
+- The signs on buttons and in menus can be the ones that Windows itself has: **Like Windows**, in **Files**, **Icons**
+- How much of the desktop's color shows through the window can be chosen, in **Background**, **Light**
+- **Your agent** knows of both, and sees the open tab in its pictures as Glint has it now, with an edge that bends into
+  what the tab is a part of
+
 ## 1.4.0
 
 - The tabs can be in the title bar, as in Windows 11, with the address and the toolbar in rows of their own under them.

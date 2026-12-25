@@ -138,7 +138,7 @@ export const CHARACTERS: readonly Character[] = [
     },
     {
         options:
-            "icons:glint|flat tones:muted|kinds strokes:regular marks:line corners:slight lines:soft|clear " +
+            "icons:glint|flat tones:muted|kinds strokes:regular|windows marks:line corners:slight lines:soft|clear " +
             "depth:soft|deep rows:ruled tiles:shelf|card font: headFont:Palatino_Linotype|Constantia|Cambria " +
             "headCase:plain headWeight:regular head:large|regular headBand:false film:none|grain|vignette",
         colors: { warmth: 0.5 },
@@ -146,7 +146,8 @@ export const CHARACTERS: readonly Character[] = [
     },
     {
         options:
-            "icons:flat tones:kinds|two strokes:regular marks:line|fill corners:slight|soft lines:soft depth:none " +
+            "icons:flat tones:kinds|two strokes:regular|windows marks:line|fill corners:slight|soft lines:soft " +
+            "depth:none " +
             "font: headFont:Bahnschrift| headCase:plain headWeight:heavy headBand:false",
         colors: { contrast: 0.4 },
         behind: "shapes|ribbons|plain|dots|clouds",

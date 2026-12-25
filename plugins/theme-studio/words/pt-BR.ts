@@ -707,6 +707,8 @@ export const ptBR = {
     "Old terminal": "Terminal antigo",
     "One glowing color, line by line": "Uma cor que brilha, linha por linha",
     "Gray with a blue title bar, and every pixel is seen": "Cinza com barra de título azul, e dá para ver cada pixel",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "Cinzas calmos, símbolos finos e as guias na barra de título",
     "Paper screen": "Papel eletrônico",
     "Shades of gray that need no light, as on an e-reader":
         "Tons de cinza que dispensam luz, como em um leitor digital",

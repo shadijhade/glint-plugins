@@ -710,6 +710,8 @@ export const es = {
     "Old terminal": "Terminal antiguo",
     "One glowing color, line by line": "Un color que brilla, línea por línea",
     "Gray with a blue title bar, and every pixel is seen": "Gris con barra de título azul, y se ve cada píxel",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "Grises tranquilos, símbolos finos y las pestañas en la barra de título",
     "Paper screen": "Papel electrónico",
     "Shades of gray that need no light, as on an e-reader":
         "Tonos de gris que no necesitan luz, como en un lector electrónico",

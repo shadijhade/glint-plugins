@@ -713,6 +713,8 @@ export const tr = {
     "Old terminal": "Eski terminal",
     "One glowing color, line by line": "Satır satır parlayan tek bir renk",
     "Gray with a blue title bar, and every pixel is seen": "Gri, mavi başlık çubuğu ve tek tek görünen pikseller",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "Sakin griler, ince simgeler ve başlık çubuğunda sekmeler",
     "Paper screen": "Kağıt ekran",
     "Shades of gray that need no light, as on an e-reader": "E-okuyucudaki gibi, ışık gerektirmeyen gri tonlar",
     "Heat map": "Termal kamera",

@@ -11,12 +11,13 @@ import { MARKS, SIGNS } from "./signs.ts";
 import { motifAt, motifOf } from "./stickers.ts";
 import { type Tone, WHITE } from "./tones.ts";
 
-/** How thick lines are, how they end and how they meet. */
+/** How thick lines are, how they end and how they meet. Windows' own signs are Glint's here, as fine as those are. */
 const LINES: Readonly<Record<string, readonly [number, string, string]>> = {
     thin: [1.25, "round", "round"],
     regular: [2, "round", "round"],
     thick: [2.75, "round", "round"],
     sharp: [2, "square", "miter"],
+    windows: [1.5, "round", "round"],
 };
 
 /** The strokes of a sign on a ground of 24 by 24, if it is one that is known here. */

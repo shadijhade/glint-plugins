@@ -714,6 +714,8 @@ export const de = {
     "Old terminal": "Altes Terminal",
     "One glowing color, line by line": "Eine leuchtende Farbe, Zeile für Zeile",
     "Gray with a blue title bar, and every pixel is seen": "Grau mit blauer Titelleiste, und jedes Pixel ist zu sehen",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "Ruhige Grautöne, feine Symbole und die Tabs in der Titelleiste",
     "Paper screen": "Elektronisches Papier",
     "Shades of gray that need no light, as on an e-reader":
         "Graustufen, die kein Licht brauchen, wie auf einem E-Reader",

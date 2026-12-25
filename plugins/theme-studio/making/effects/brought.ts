@@ -38,7 +38,7 @@ export function brought(theme: Theme, recipe: Recipe, far: number): Theme {
     });
     const [style, beside]: Record<string, unknown>[] = [{}, {}];
     for (const key of coming) (key in OPTIONS ? style : beside)[key] = brings[key];
-    if (coming.includes("corners")) for (const key of CORNERS) style[key] = undefined;
+    if (coming.includes("corners")) for (const key of CORNERS) style[key] ??= undefined;
     for (const key of LEVELS) {
         const level = levelOf(theme, key, recipe, far, coming);
         if (level !== undefined) style[key] = Math.round(level);

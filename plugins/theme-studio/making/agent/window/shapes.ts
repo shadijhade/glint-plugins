@@ -49,17 +49,19 @@ interface Tab {
     readonly round: number;
 }
 
-/** The way round a sheet, and round the tab that is a part of it. */
+/** The way round a sheet, and round the tab that is a part of it, whose edge bends into the sheet's at its foot. */
 export function sheetWay(room: Room, corners: Corners, tab?: Tab): string {
     if (!tab) return cornered(room, corners);
     const [a, b, c, d] = corners;
     const { x, y, wide, high } = room;
-    const arc = (round: number, across: number, down: number) =>
-        round > 0 ? `a${n(round)} ${n(round)} 0 0 1 ${n(across)} ${n(down)}` : "";
+    const arc = (round: number, across: number, down: number, turns = 1) =>
+        round > 0 ? `a${n(round)} ${n(round)} 0 0 ${turns} ${n(across)} ${n(down)}` : "";
     const r = tab.round;
+    const foot = Math.max(0, r * 0.75 - 0.5);
     return (
-        `M${n(x)} ${n(y + a)}${arc(a, a, -a)}H${n(tab.x)}V${n(tab.y + r)}${arc(r, r, -r)}` +
-        `H${n(tab.right - r)}${arc(r, r, r)}V${n(y)}H${n(x + wide - b)}${arc(b, b, b)}` +
+        `M${n(x)} ${n(y + a)}${arc(a, a, -a)}H${n(tab.x - foot)}${arc(foot, foot, -foot, 0)}V${n(tab.y + r)}` +
+        `${arc(r, r, -r)}H${n(tab.right - r)}${arc(r, r, r)}V${n(y - foot)}${arc(foot, foot, foot, 0)}` +
+        `H${n(x + wide - b)}${arc(b, b, b)}` +
         `V${n(y + high - c)}${arc(c, -c, c)}H${n(x + d)}${arc(d, -d, -d)}Z`
     );
 }

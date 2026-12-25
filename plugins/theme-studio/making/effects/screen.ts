@@ -10,6 +10,12 @@ const FEW = {
     onDark: ["#ff5555", "#ff9933", "#ffff55", "#55ff55", "#55ffff", "#8080ff", "#ff55ff", "#ff5599"],
 };
 
+/** The colors of the small pictures of Windows 11, for a light ground and for a dark one. */
+const FLUENT = {
+    onLight: ["#c42b1c", "#ca5010", "#9d5d00", "#0f7b0f", "#038387", "#0078d4", "#744da9", "#bf0077"],
+    onDark: ["#ff99a4", "#ffa365", "#fce100", "#6ccb5f", "#4cc9cc", "#4cc2ff", "#b9a0ff", "#f08bcb"],
+};
+
 /** From cold to hot: how light, how strong, and where on the wheel. */
 const HEAT = [
     [0, 0.02, 275],
@@ -217,6 +223,73 @@ export const SCREEN: readonly Recipe[] = [
             motion: "quick",
         },
         keeps: 0.25,
+    },
+    {
+        id: "windows-11",
+        label: "Windows 11",
+        detail: "Quiet grays, fine signs, and the tabs in the title bar",
+        dyes: (isDark) => {
+            const kept: Dye = (color) => color;
+            const sign: Dye = (color) => {
+                return lchOf(color).c < 0.03 ? color : nearest(color, isDark ? FLUENT.onDark : FLUENT.onLight);
+            };
+            return isDark
+                ? {
+                      window: only("#202020"),
+                      sheet: only("#282828"),
+                      panel: only("#2c2c2c"),
+                      text: only("#ffffff"),
+                      quiet: only("#cecece"),
+                      accent: kept,
+                      sign,
+                      folder: only("#fbbf33"),
+                      line: only("#3a3a3a"),
+                      own: { selection: "#404040", toolbar: "#282828" },
+                  }
+                : {
+                      window: only("#f3f3f3"),
+                      sheet: only("#f9f9f9"),
+                      panel: only("#fcfcfc"),
+                      text: only("#1a1a1a"),
+                      quiet: only("#5f5f5f"),
+                      accent: kept,
+                      sign,
+                      folder: only("#fbbf33"),
+                      line: only("#e5e5e5"),
+                      own: { selection: "#e9e9e9", toolbar: "#f9f9f9" },
+                  };
+        },
+        brings: {
+            film: "none",
+            weather: "none",
+            pattern: "none",
+            glowStrength: 0,
+            seeThrough: 0,
+            desktop: 100,
+            lines: "soft",
+            depth: "soft",
+            corners: "slight",
+            cornerPanels: "soft",
+            cornerTabs: "soft",
+            buttons: "windows",
+            marks: "line",
+            tabMarks: "fill",
+            strokes: "windows",
+            rows: "plain",
+            address: "box",
+            font: "Segoe UI Variable Text",
+            headFont: "Segoe UI Variable Display",
+            headCover: "none",
+            tones: "kinds",
+            icons: "glint",
+            sheet: "joined",
+            barFill: "panel",
+            barShape: "strip",
+            barAlign: "start",
+            bar: "top",
+            tabs: "title",
+        },
+        keeps: 0,
     },
     {
         id: "paper-screen",

@@ -722,6 +722,8 @@ export const ar = {
     "Old terminal": "طرفية قديمة",
     "One glowing color, line by line": "لون متوهج واحد، سطرًا بسطر",
     "Gray with a blue title bar, and every pixel is seen": "رمادي بشريط عنوان أزرق، وكل بكسل ظاهر",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "درجات رمادية هادئة ورموز دقيقة، وعلامات التبويب في شريط العنوان",
     "Paper screen": "شاشة ورقية",
     "Shades of gray that need no light, as on an e-reader":
         "درجات من الرمادي لا تحتاج إلى ضوء، كما في قارئ الكتب الإلكترونية",

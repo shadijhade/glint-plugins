@@ -69,7 +69,7 @@ const worst = (text: string, ground: string): number =>
     Math.min(...colorsOf(text).flatMap((color) => colorsOf(ground).map((other) => contrast(color, other))));
 
 test("each effect has a name of its own and a group", () => {
-    assert.ok(EFFECTS.length >= 24 && EFFECTS.length <= 30, `${EFFECTS.length} effects`);
+    assert.ok(EFFECTS.length >= 24 && EFFECTS.length <= 31, `${EFFECTS.length} effects`);
     for (const key of ["id", "label", "detail"] as const) {
         assert.equal(new Set(ALL.map((effect) => effect[key])).size, ALL.length, key);
     }

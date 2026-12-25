@@ -718,6 +718,8 @@ export const ru = {
     "Old terminal": "Старый терминал",
     "One glowing color, line by line": "Один светящийся цвет, строка за строкой",
     "Gray with a blue title bar, and every pixel is seen": "Серый с синей строкой заголовка, и виден каждый пиксель",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "Спокойные серые тона, тонкие значки и вкладки в строке заголовка",
     "Paper screen": "Бумажный экран",
     "Shades of gray that need no light, as on an e-reader":
         "Оттенки серого, которым не нужна подсветка, как в электронной книге",

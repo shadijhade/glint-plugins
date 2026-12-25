@@ -29,6 +29,7 @@ export const OPTIONS: Readonly<Record<string, Option>> = {
     glowShape: choice("background", "corner lamp horizon corners whole"),
     glowStrength: level("background", 50),
     seeThrough: level("background", 50),
+    desktop: level("background", 18),
     pattern: {
         ...choice(
             "background",
@@ -76,7 +77,7 @@ export const OPTIONS: Readonly<Record<string, Option>> = {
     icons: choice("files", "glint flat line glass block pixel sketch neon"),
     tones: choice("files", "kinds pastel muted two one ink"),
     names: choice("files", "plain folders kinds"),
-    strokes: choice("files", "thin regular thick sharp", "regular"),
+    strokes: choice("files", "thin regular thick sharp windows", "regular"),
     folderSign: choice("files", "", ""),
 
     head: choice("bars", "hidden small regular large huge poster", "regular"),
@@ -100,6 +101,3 @@ export const OPTIONS: Readonly<Record<string, Option>> = {
     density: choice("bars", "compact regular roomy", "regular"),
     emblem: choice("bars", "", ""),
 };
-
-/** The choices that chance can throw: those with a few things to choose from. */
-export const CHOICES = Object.entries(OPTIONS).filter(([, option]) => (option.of?.length ?? 0) > 1);

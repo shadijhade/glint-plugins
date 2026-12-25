@@ -697,6 +697,7 @@ export const zhCN = {
     "Old terminal": "老式终端",
     "One glowing color, line by line": "一种发光的颜色，逐行显示",
     "Gray with a blue title bar, and every pixel is seen": "灰色配蓝色标题栏，每个像素都看得见",
+    "Quiet grays, fine signs, and the tabs in the title bar": "安静的灰色、纤细的图标，标签页在标题栏里",
     "Paper screen": "电子纸屏",
     "Shades of gray that need no light, as on an e-reader": "无需光源的灰阶，如同电子书阅读器",
     "Heat map": "热成像",

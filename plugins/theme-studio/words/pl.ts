@@ -718,6 +718,8 @@ export const pl = {
     "Old terminal": "Stary terminal",
     "One glowing color, line by line": "Jeden świecący kolor, linia po linii",
     "Gray with a blue title bar, and every pixel is seen": "Szarość, niebieski pasek tytułu i widoczny każdy piksel",
+    "Quiet grays, fine signs, and the tabs in the title bar":
+        "Spokojne szarości, cienkie symbole i karty na pasku tytułu",
     "Paper screen": "Papierowy ekran",
     "Shades of gray that need no light, as on an e-reader":
         "Odcienie szarości, które nie potrzebują światła, jak w czytniku e-booków",

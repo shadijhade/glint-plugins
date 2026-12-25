@@ -713,6 +713,7 @@ export const he = {
     "Old terminal": "מסוף ישן",
     "One glowing color, line by line": "צבע זוהר אחד, שורה אחר שורה",
     "Gray with a blue title bar, and every pixel is seen": "אפור עם שורת כותרת כחולה, ורואים כל פיקסל",
+    "Quiet grays, fine signs, and the tabs in the title bar": "גווני אפור שקטים, סמלים דקים והכרטיסיות בשורת הכותרת",
     "Paper screen": "מסך נייר",
     "Shades of gray that need no light, as on an e-reader": "גווני אפור שלא צריכים אור, כמו בקורא ספרים אלקטרוני",
     "Heat map": "מצלמה תרמית",
