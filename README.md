@@ -87,8 +87,9 @@ has [what to say to your agent](GUIDE.md#with-a-coding-agent). For agents, all o
 The code of a plugin runs in a process of its own that can reach no file, no program and no server. It asks Glint for each thing, and
 gets what its page in the marketplace says and you agreed to:
 
-- **Files:** only those that you choose it for, or that you pick for it. It moves, renames and recycles nothing by itself: it shows you
-  what it would like to do, and `Ctrl+Z` takes that back.
+- **Files:** those that you choose it for or pick for it. Where its page says so, also those next to them, those in the folder that is
+  open, for thumbnails and columns, or a file that it names. It moves, renames and recycles nothing by itself: it shows you what it
+  would like to do, and `Ctrl+Z` takes that back.
 - **Servers:** only the ones that it names, or that you add.
 - **Programs:** only the ones that it names. A program can do whatever you can, so Glint says that beside the plugin.
 
