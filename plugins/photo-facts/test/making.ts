@@ -81,11 +81,13 @@ interface Writing {
     readonly next?: Directory;
     /** Whether those below others end with their last entry, and don't say where the next is, as piexif writes them. */
     readonly isShort?: boolean;
+    /** Whether the first one ends like that. */
+    readonly isFirstShort?: boolean;
 }
 
 /** Writes directories as a camera does: each before its longer values. */
 export function exifOf(main: Directory, writing: Writing = {}): Bytes {
-    const { isLittle = false, sign = 42, start = 8, next, isShort = false } = writing;
+    const { isLittle = false, sign = 42, start = 8, next, isShort = false, isFirstShort = false } = writing;
     const number = (value: number, length: number) => integerBytes(value, length, isLittle);
     const pieces: (readonly [at: number, bytes: Bytes])[] = [];
     let end = start;
@@ -94,7 +96,7 @@ export function exifOf(main: Directory, writing: Writing = {}): Bytes {
         const at = end;
         // They come in the order of their numbers, as they have to in EXIF.
         const tags = Object.keys(directory).map(Number);
-        const last = isShort && nextAt === undefined ? [] : [number(nextAt ?? 0, 4)];
+        const last = (nextAt === undefined ? isShort : isFirstShort) ? [] : [number(nextAt ?? 0, 4)];
         end += 2 + tags.length * 12 + last.length * 4;
         const rows = tags.map((tag) => {
             const value = directory[tag];

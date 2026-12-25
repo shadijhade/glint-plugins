@@ -11,11 +11,12 @@ import { photoIn } from "../photo/photo.ts";
 import { summaryOf } from "../photo/summary.ts";
 import manifest from "../plugin.json" with { type: "json" };
 import { box, chunk, cr3Of, exifSegment, heicOf, iptcSegment, jfif, jpegOf, jpegPicture } from "./formats.ts";
-import { pngOf, rafOf, webpChunk, webpOf, xmpSegment } from "./formats.ts";
-import { cameraExif, exifOf, HAMBURG, iptcOf, long, part, raw, TAG, text, withItems, xmpOf } from "./making.ts";
+import { pngOf, rafOf, segment, webpChunk, webpOf, xmpSegment } from "./formats.ts";
+import { cameraExif, exifOf, HAMBURG, iptcOf, long, part, raw, short, TAG, text, withItems, xmpOf } from "./making.ts";
 import type { Directory } from "./making.ts";
 import { PILLOW_AVIF, PILLOW_JPEG, PILLOW_PNG, PILLOW_TIFF, PILLOW_WEBP, WINDOWS_HEIC } from "./others.ts";
 import { factsOf } from "./showing.ts";
+import { without } from "./taking.ts";
 
 const jpegWith = (exif: Bytes): Bytes => jpegOf([jfif(), exifSegment(exif)]);
 
@@ -176,6 +177,9 @@ test("a file whose parts aren't where they should be stays as it is", async () =
     const png = pngOf([chunk("gAMA", integerBytes(45455, 4)), chunk("tEXt", "Author\0Ana")]);
     const webp = webpOf([webpChunk("EXIF", exif)], 0x08);
     const heic = heicOf({ behind: box("more", "Ana") });
+    const page = exifOf({ 0x0111: long(170), 0x0117: long(16), [TAG.author]: text("Ana") }, { start: 128 });
+    const tiff = joined([page, new Uint8Array(16)]).fill(0xff, 8, 128);
+    tiff.set(integerBytes(8, 4), 4);
     const photos: Record<string, Bytes> = {
         // The length of a segment, a chunk or a box is too small or too large. What comes behind it can't be found then.
         "short.jpg": jpeg.with(5, 15),
@@ -185,6 +189,10 @@ test("a file whose parts aren't where they should be stays as it is", async () =
         "short.webp": webp.with(4, 20).with(5, 0),
         "long.webp": webp.with(35, 0xff),
         "long.heic": heic.with(heic.length - 11, 0xff),
+        // What is said of the picture is said to stand where the picture is, too.
+        "covered.heic": heicOf({ exif, isPictureLast: true, noteLength: 2000 }),
+        // The first directory is said to be in the white pixels of one page, and that of another page is behind them.
+        "white.tif": tiff,
     };
     for (const [name, bytes] of Object.entries(photos)) {
         const path = `C:\\${name}`;
@@ -195,6 +203,13 @@ test("a file whose parts aren't where they should be stays as it is", async () =
         assert.deepEqual([page.texts, page.rows], [["1 file could not be done"], [[name, DAMAGED]]], name);
         assert.deepEqual(new Uint8Array(glint.bytes(path)), bytes, name);
     }
+});
+
+test("a JPEG whose first segment is cut short loses all facts, and that segment stays as it is", async () => {
+    const start = segment(0xe0, "JFIF\0\x01\x01\0");
+    const turned = exifSegment(exifOf({ [TAG.orientation]: short(6) }));
+    const photo = jpegOf([start, segment(0xfe, "by Ana"), turned]);
+    assert.deepEqual(await without("all", photo), jpegOf([start, turned]));
 });
 
 test("in a TIFF whose entries lie over its picture, nothing is changed", async () => {

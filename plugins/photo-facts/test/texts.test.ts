@@ -99,6 +99,11 @@ test("names and texts in XMP can be in any script", async () => {
     });
 });
 
+test("what only looks like a sign of XML stays as it is written", async () => {
+    const { Title } = await wordsInXmp(xmpOf("<dc:title>Rock &constructor; roll &hearts; &amp; more</dc:title>"));
+    assert.equal(Title, "Rock &constructor; roll &hearts; & more");
+});
+
 test("what XMP only repeats isn't shown twice", async () => {
     const repeated = `exif:ISOSpeedRatings="400" tiff:Model="D850" exif:GPSLatitude="53,32.75N" exif:GPSLongitude="9,57.97E"
         MicrosoftPhoto:Rating="75" xmlns:MicrosoftPhoto="http://ns.microsoft.com/photo/1.0/"`;

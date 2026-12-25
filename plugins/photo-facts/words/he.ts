@@ -116,7 +116,7 @@ export const he = {
     "Developed with": "פותחה באמצעות",
     "Edited with": "נערכה באמצעות",
     Computer: "מחשב",
-    Format: "תבנית",
+    Format: "פורמט",
     "Raw ({type})": "RAW ({type})",
     Megapixels: "מגה-פיקסלים",
     Stored: "אופן השמירה",

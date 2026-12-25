@@ -191,6 +191,9 @@ async function bareJpeg(source: Source, look: Look): Promise<Edit[]> {
         const { kind, at, length, body } = segment;
         const name = latin(await body.read(0, 12));
         if (kind === JFIF && name.startsWith(NAMES.jfif)) {
+            exifAt = at + length;
+            // One that is cut short has no small copy, and no program reads it.
+            if (body.size < JFIF_SIZE) continue;
             // The last two bytes say how large the small copy is.
             const start = joined([
                 await source.read(at, 2),
@@ -199,7 +202,6 @@ async function bareJpeg(source: Source, look: Look): Promise<Edit[]> {
                 new Uint8Array(2),
             ]);
             edits.push({ at, length, data: start });
-            exifAt = at + length;
         } else if (!isNeeded(kind, name)) edits.push(cut(at, length));
     }
     if (!isPlain(look)) {

@@ -2,24 +2,22 @@
 
 import { latin, toBytes } from "./bytes.ts";
 import type { Directory } from "./directories.ts";
-import { blank, damaged, inOrder, type Edit } from "./edit.ts";
+import { blank, damaged, inOrder, type Edit, type Span } from "./edit.ts";
 import { erased, without } from "./erase.ts";
 import { MAIN } from "./exif.ts";
 import type { Said } from "./found.ts";
 import { allSaid, datasetsOf, lookOf, propertiesOf, type Photo } from "./photo.ts";
 import { clockTimeIn, withTime, type ClockTime } from "./when.ts";
 
-/** A piece of the file. */
-type Span = Pick<Edit, "at" | "length">;
-
 const SPACE = 0x20;
 
 /**
- * What says in XMP or in IPTC where a photo was taken, or one that was put into it. The last kind is that of drones,
- * which also say how high they flew.
+ * What says in XMP or in IPTC where a photo was taken, or one that was put into it. The last two kinds are those of
+ * drones, which also say how high they flew and what they aimed at, and of whoever else has a name of their own for
+ * degrees.
  */
 const PLACES =
-    /(?:^|\/)(?:exif:GPS|photoshop:(?:City|State|Country)|Iptc4xmpCore:(?:Location|CountryCode)|Iptc4xmpExt:Location|xmpDM:shotLocation|drone-dji:(?:Gps|(?:Absolute|Relative)Altitude))/;
+    /(?:^|\/)(?:exif:GPS|photoshop:(?:City|State|Country)|Iptc4xmpCore:(?:Location|CountryCode)|Iptc4xmpExt:Location|xmpDM:shotLocation|drone-\w+:(?:Gps|LRFTarget|(?:Absolute|Relative)Altitude)|[^/:]+:\w*(?:Latitude|Longt?itude))/;
 
 /** The times in EXIF: when the file was changed, when the photo was taken, and when it was made digital. */
 const TIMES_IN_EXIF = { main: [0x0132], shot: [0x9003, 0x9004] };
@@ -83,12 +81,15 @@ export async function withTaken(photo: Photo, taken: ClockTime, right: ClockTime
             const text = (await Promise.all(texts)).join(" ");
             const time = clockTimeIn(text);
             const isDay = text.replace(/\D/g, "").length === 8;
-            const apart = (time ?? Infinity) - (isDay ? taken - (taken % DAY) : taken);
+            const apart = (time ?? Infinity) - (isDay ? Math.floor(taken / DAY) * DAY : taken);
             if (Math.abs(apart) > NEAR) continue;
             const moved = withTime(text, isDay ? right : right + apart);
             let from = 0;
             for (const { at, length } of spans) {
-                edits.push({ at, length, data: toBytes(moved.slice(from, from + length)) });
+                // What is behind the time stays. If more is said to belong to it than does, that is another one.
+                let to = from + length;
+                while (to > from && moved[to - 1] === text[to - 1]) to--;
+                edits.push({ at, length: to - from, data: toBytes(moved.slice(from, to)) });
                 from += length + 1;
             }
         }

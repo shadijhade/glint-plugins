@@ -311,6 +311,23 @@ test("a preview behind the picture loses the place, too", async () => {
     assert.ok(NUMBERS.every((part) => !has(left, part)));
 });
 
+test("what is chosen right before the button is pressed says which photos lose something", async () => {
+    // Only the first of them says where it was taken.
+    const files = {
+        "C:\\a.jpg": jpegOf([exifSegment(exifOf(cameraExif()))]),
+        "C:\\b.jpg": jpegOf([segment(0xfe, "by Ana")]),
+    };
+    const glint = await start(files);
+    const page = await glint.run("Take out facts…", ...Object.keys(files));
+    const choosing = page.fill("way", "all");
+    // Glint does that when a button is pressed meanwhile.
+    page.stop();
+    await page.press("Change 1 file");
+    await choosing;
+    assert.deepEqual(page.texts, ["2 files are changed"]);
+    assert.deepEqual(new Uint8Array(glint.bytes("C:\\b.jpg")), jpegOf([]));
+});
+
 test("copies stand beside the photos, and don't take the place of others", async () => {
     const photo = jpegOf([exifSegment(exifOf(cameraExif()))]);
     const glint = await start({ [PHOTO]: photo, "C:\\Photos\\a (no place).jpg": "mine" });

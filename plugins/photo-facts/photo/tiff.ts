@@ -1,8 +1,18 @@
 // TIFF, and the raw files that are one inside: those of Adobe, Canon (CR2), Nikon, Olympus, Panasonic, Pentax and Sony.
 
 import { latin } from "./bytes.ts";
-import { blockIn, bytesIn, directoriesFrom, numberIn, numbersIn, type Block, type Directory } from "./directories.ts";
-import { damaged, type Edit } from "./edit.ts";
+import {
+    blockIn,
+    bytesIn,
+    directoriesFrom,
+    directoryAt,
+    HEAD,
+    numberIn,
+    numbersIn,
+    type Block,
+    type Directory,
+} from "./directories.ts";
+import { beside, hits, type Edit, type Span } from "./edit.ts";
 import { erased, without } from "./erase.ts";
 import { exifIn, MAIN, SHOT, type Exif } from "./exif.ts";
 import type { Found, Size } from "./found.ts";
@@ -23,12 +33,15 @@ const PIXELS = [
     [513, 514],
 ];
 
+/** What Windows adds to a directory so that there is room for more in it later. */
+const ROOM = 0xea1c;
+
 /** The most colors that are read as ICC. */
 const MOST_PROFILE = 4 << 20;
 
 /**
- * The entries that a picture needs: how it is packed, what its colors are, how large it is printed, where others are, and
- * the layers that Photoshop has in it.
+ * The entries that a picture needs: how it is packed, what its colors are, how large it is printed, where others are,
+ * the layers that Photoshop has in it, and what LERC needs to unpack it.
  */
 const NEEDED = [
     [254, 266],
@@ -38,6 +51,7 @@ const NEEDED = [
     [512, 532],
     [34675, 34675],
     [37724, 37724],
+    [50674, 50674],
 ];
 
 export async function readTiff(source: Source, isQuick: boolean): Promise<Found | undefined> {
@@ -47,9 +61,9 @@ export async function readTiff(source: Source, isQuick: boolean): Promise<Found 
     const { main } = exif;
     const directories = [main, ...(await belowOf(main))];
     const isRaw = await isRawIn(block, directories);
-    // Each page can have texts of its own. EXIF is only read of the first: some programs say a wrong place for that of
-    // the others, and what stands there can be the picture.
+    // Each page can say something of its own.
     const pages = isQuick ? [main] : await Array.fromAsync(directoriesFrom(block, block.first));
+    const all = [exif, ...(await exifOfOthers(block, pages.slice(1)))];
     const own = (tag: number) => {
         const found = pages.flatMap(({ entries }) => entries.get(tag) ?? []);
         return found.map(({ at, length }) => partOf(source, at, length));
@@ -59,7 +73,7 @@ export async function readTiff(source: Source, isQuick: boolean): Promise<Found 
     return {
         format: isRaw ? "Raw" : "TIFF",
         size: isRaw ? await rawSize(exif, directories) : await sizeOf(main),
-        exif: [exif],
+        exif: all,
         xmp: own(MAIN.xmp),
         iptc: [...own(MAIN.iptc), ...blocks.flatMap(({ iptc }) => iptc)],
         profile: await bytesIn(main, MAIN.profile, MOST_PROFILE),
@@ -69,8 +83,8 @@ export async function readTiff(source: Source, isQuick: boolean): Promise<Found 
             const found = photo && (await readJpeg(photo, true));
             if (found) yield found;
         },
-        bare: isRaw ? undefined : () => bareTiff(block, exif),
-        sealed: (edits) => besidePicture(block, edits),
+        bare: isRaw ? undefined : () => bareTiff(block, all),
+        sealed: async (edits) => beside(edits, await neededBy(await allIn(block))),
     };
 }
 
@@ -88,6 +102,39 @@ async function belowOf(directory: Directory): Promise<Directory[]> {
         for await (const below of directoriesFrom(directory.block, at)) found.push(below);
     }
     return found;
+}
+
+/**
+ * What the pages behind the first one say in EXIF. Some programs that put files together say a wrong place for it, and
+ * what stands there can be the picture. So a directory counts only when it has the right numbers and hits nothing else.
+ */
+async function exifOfOthers(block: Block, pages: readonly Directory[]): Promise<Exif[]> {
+    const hasOwn = ({ entries }: Directory) => entries.has(MAIN.shot) || entries.has(MAIN.place);
+    if (!pages.some(hasOwn)) return pages.map((main) => ({ main }));
+    const all = await allIn(block);
+    const isHit = hits([{ at: 0, length: HEAD }, ...all, ...(await neededBy(all))]);
+
+    /** The directory that a page has below it, if its numbers are from `first` to `last`. */
+    async function below(page: Directory, tag: number, first: number, last: number): Promise<Directory | undefined> {
+        const at = (await numberIn(page, tag)) ?? 0;
+        // Pillow leaves the header of each file that becomes a page, and there the place counts from that.
+        const own = await blockIn(partOf(block.source, page.at - HEAD));
+        const blocks = own?.first === HEAD ? [own, block] : [block];
+        const found = await Promise.all(blocks.map((block) => directoryAt(block, at)));
+        return found.find((directory) => {
+            const tags = Array.from(directory?.entries.keys() ?? []).filter((tag) => tag !== ROOM);
+            const isRight = tags.length > 0 && tags.every((tag) => tag >= first && tag <= last);
+            return isRight && !erased(directory).some(isHit);
+        });
+    }
+
+    return Promise.all(
+        pages.map(async (main) => ({
+            main,
+            shot: await below(main, MAIN.shot, 0x8000, 0xffff),
+            place: await below(main, MAIN.place, 0, 31),
+        })),
+    );
 }
 
 async function isRawIn({ source }: Block, directories: readonly Directory[]): Promise<boolean> {
@@ -120,31 +167,25 @@ async function sizeOf(directory: Directory): Promise<Size | undefined> {
 }
 
 /** Leaves in each page only what its picture needs. */
-async function bareTiff(block: Block, { shot, place }: Exif): Promise<Edit[]> {
-    const edits = [...erased(shot), ...erased(place)];
+async function bareTiff(block: Block, exif: readonly Exif[]): Promise<Edit[]> {
+    const edits = exif.flatMap(({ shot, place }) => [...erased(shot), ...erased(place)]);
     for (const page of await allIn(block)) edits.push(...(await without(page, (tag) => !isNeeded(tag))));
     return edits;
 }
 
-/** The `edits`, if none of them hits a picture. In a damaged file, two things can stand in one place. */
-async function besidePicture(block: Block, edits: readonly Edit[]): Promise<Edit[]> {
-    const needed = (await Promise.all((await allIn(block)).map(neededBy))).flat();
-    const isHit = ({ at, length }: Edit) =>
-        needed.some((piece) => at < piece.at + piece.length && piece.at < at + length);
-    if (edits.some(isHit)) throw damaged();
-    return [...edits];
-}
-
 const isNeeded = (tag: number): boolean => NEEDED.some(([first, last]) => tag >= first && tag <= last);
 
-/** Where the pixels of a page are, and the longer values that say how they are packed. */
-async function neededBy(page: Directory): Promise<{ at: number; length: number }[]> {
-    const pixels = PIXELS.map(async ([places, lengths]) => {
-        const [all, sizes] = [await numbersIn(page, places, Infinity), await numbersIn(page, lengths, Infinity)];
-        return all.map((at, number) => ({ at, length: sizes[number] ?? 0 }));
+/** Where the pixels of these pages are, and the longer values that say how they are packed. */
+async function neededBy(pages: readonly Directory[]): Promise<Span[]> {
+    const found = pages.map(async (page) => {
+        const pixels = PIXELS.map(async ([places, lengths]) => {
+            const [all, sizes] = [await numbersIn(page, places, Infinity), await numbersIn(page, lengths, Infinity)];
+            return all.map((at, number) => ({ at, length: sizes[number] ?? 0 }));
+        });
+        const values = Array.from(page.entries).flatMap(([tag, entry]) =>
+            isNeeded(tag) && entry.length > 4 ? [entry] : [],
+        );
+        return [...values, ...(await Promise.all(pixels)).flat()];
     });
-    const values = Array.from(page.entries).flatMap(([tag, entry]) =>
-        isNeeded(tag) && entry.length > 4 ? [entry] : [],
-    );
-    return [...values, ...(await Promise.all(pixels)).flat()];
+    return (await Promise.all(found)).flat();
 }

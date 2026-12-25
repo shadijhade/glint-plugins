@@ -141,7 +141,7 @@ export const ptBR = {
     "Name {n} files by date": { one: "Nomear {n} arquivo por data", other: "Nomear {n} arquivos por data" },
     "{n} files are renamed": { one: "{n} arquivo renomeado", other: "{n} arquivos renomeados" },
     "Name by date": "Nomear por data",
-    "Behind it": "Depois dela",
+    "Behind it": "Depois dele",
     Words: "Palavras",
     Now: "Agora",
     Then: "Depois",

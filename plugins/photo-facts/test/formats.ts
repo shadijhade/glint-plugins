@@ -96,6 +96,10 @@ interface Heic {
     readonly properties?: readonly Bytes[];
     /** Whether EXIF is in two pieces. */
     readonly isInPieces?: boolean;
+    /** Whether the picture stands behind EXIF and XMP. */
+    readonly isPictureLast?: boolean;
+    /** What the file says how many bytes EXIF and XMP have, when that isn't true. */
+    readonly noteLength?: number;
     /** Whether the numbers of items have four bytes and those of properties two, as in files with very many of them. */
     readonly isLong?: boolean;
     /** Boxes behind all others. */
@@ -105,30 +109,33 @@ interface Heic {
 /** A HEIC with a picture of 4032 × 3024, and EXIF and XMP as items of their own. */
 export function heicOf(heic: Heic): Bytes {
     const { brand = "heic", exif, xmp, properties = [], isInPieces = false, isLong = false, behind } = heic;
+    const { isPictureLast = false, noteLength } = heic;
     const items = [
         { kind: "hvc1", more: "", body: PIXELS },
         ...(exif ? [{ kind: "Exif", more: "", body: joined([integerBytes(6, 4), toBytes("Exif\0\0"), exif]) }] : []),
-        ...(xmp ? [{ kind: "mime", more: "application/rdf+xml\0", body: toBytes(xmp) }] : []),
-    ];
+        ...(xmp === undefined ? [] : [{ kind: "mime", more: "application/rdf+xml\0", body: toBytes(xmp) }]),
+    ].map((item, at) => ({ ...item, number: at + 1 }));
+    const stored = isPictureLast ? items.toReversed() : items;
     const all = [fullBox("ispe", 0, integerBytes(4032, 4), integerBytes(3024, 4)), ...properties];
     const itemNumber = (number: number) => integerBytes(number, isLong ? 4 : 2);
-    const infos = items.map(({ kind, more }, at) =>
-        fullBox("infe", isLong ? 3 : 2, itemNumber(at + 1), integerBytes(0, 2), kind, "\0", more),
+    const infos = items.map(({ kind, more, number }) =>
+        fullBox("infe", isLong ? 3 : 2, itemNumber(number), integerBytes(0, 2), kind, "\0", more),
     );
     const uses = all.map((_, at) => integerBytes(at + 1, isLong ? 2 : 1));
 
     function metaAt(start: number): Bytes {
         let at = start;
-        const places = items.map(({ kind, body }, number) => {
+        const places = stored.map(({ kind, body, number }) => {
             const lengths = isInPieces && kind === "Exif" ? [20, body.length - 20] : [body.length];
             const pieces = lengths.map((length) => {
-                const piece = joined([integerBytes(at, 4), integerBytes(length, 4)]);
+                const said = kind === "hvc1" ? length : (noteLength ?? length);
+                const piece = joined([integerBytes(at, 4), integerBytes(said, 4)]);
                 at += length;
                 return piece;
             });
             // What is 0 here says that the places count from the beginning of this file. The newer way has a number more.
             const from = new Uint8Array(isLong ? 4 : 2);
-            return joined([itemNumber(number + 1), from, integerBytes(pieces.length, 2), ...pieces]);
+            return joined([itemNumber(number), from, integerBytes(pieces.length, 2), ...pieces]);
         });
         return fullBox(
             "meta",
@@ -156,7 +163,7 @@ export function heicOf(heic: Heic): Bytes {
 
     const type = box("ftyp", brand, new Uint8Array(4), "mif1", brand);
     const start = type.length + metaAt(0).length + 8;
-    return joined([type, metaAt(start), box("mdat", ...items.map(({ body }) => body)), behind ?? NOTHING]);
+    return joined([type, metaAt(start), box("mdat", ...stored.map(({ body }) => body)), behind ?? NOTHING]);
 }
 
 /** A raw file of a newer Canon: each directory is in a box of its own. */

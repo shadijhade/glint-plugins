@@ -134,8 +134,9 @@ function propertiesOf(bytes: Bytes): XmpProperty[] {
 
 /** Finds out what the names in a packet are called here. */
 function namesIn(text: string): (name: string) => string {
+    const nameFor = (prefix: string, uri: string) => (Object.hasOwn(SPACES, uri) ? SPACES[uri] : prefix);
     const known = new Map(
-        Array.from(text.matchAll(PREFIXES), ([, prefix, uri]) => [prefix, SPACES[uri] ?? prefix] as const),
+        Array.from(text.matchAll(PREFIXES), ([, prefix, uri]) => [prefix, nameFor(prefix, uri)] as const),
     );
     return (name) => name.replace(/^[^:]+(?=:)/, (prefix) => known.get(prefix) ?? prefix);
 }
@@ -145,7 +146,7 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 /** The text that a piece of XML stands for. */
 const plain = (xml: string): string =>
     xml.replace(/&(?:#x([0-9A-Fa-f]{1,6})|#(\d{1,7})|(\w+));/g, (whole, hex, decimal, name) => {
-        if (name) return ENTITIES[name] ?? whole;
+        if (name) return Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : whole;
         const code = hex ? parseInt(hex, 16) : Number(decimal);
         return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     });

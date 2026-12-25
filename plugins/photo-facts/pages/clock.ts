@@ -4,7 +4,7 @@ import { ui, type Block, type Call, type Item, type Page, type View } from "glin
 import { withTaken } from "../photo/changes.ts";
 import { photoIn } from "../photo/photo.ts";
 import { summaryOf } from "../photo/summary.ts";
-import { clockTimeIn, isoText, type ClockTime } from "../photo/when.ts";
+import { isoText, typedTimeIn, type ClockTime } from "../photo/when.ts";
 import { say } from "../words.ts";
 import { failuresTable, goThrough, over, writeEdited, type Failures } from "./files.ts";
 
@@ -48,14 +48,19 @@ export async function clock({ items, progress }: Call): Promise<View> {
     let camera = "";
     let changed: readonly Item[] | undefined;
 
+    const meant = () => all.filter((photo) => !camera || photo.camera === camera);
+    const isWrong = () => typed !== undefined && typedTimeIn(typed) === undefined;
+
     /** Changes the photos. Those that are done stay so when the person stops this halfway. */
-    async function change(photos: readonly Timed[]) {
-        const from = photos.map(({ item }) => item);
+    async function change() {
+        // The person can have filled in something right before they pressed the button. The page doesn't show it yet.
+        const [from, by] = [meant().map(({ item }) => item), lengthOf(shift)];
+        if (!by || isWrong()) return;
         const written = new Map<Item, Item>();
         failures.clear();
         try {
             await goThrough(from, progress, failures, async (item) => {
-                written.set(item, await setTaken(item, lengthOf(shift)));
+                written.set(item, await setTaken(item, by));
             });
         } finally {
             if (written.size || failures.size) changed = from.flatMap((item) => written.get(item) ?? []);
@@ -64,7 +69,7 @@ export async function clock({ items, progress }: Call): Promise<View> {
 
     function type(text: string) {
         typed = text;
-        const right = clockTimeIn(text);
+        const right = typedTimeIn(text);
         // Many cameras write parts of a second, too. Nobody sees or types them, and they stay as they are.
         if (right !== undefined) shift = shiftOf(right - Math.floor(known.taken / SECOND) * SECOND);
     }
@@ -88,9 +93,7 @@ export async function clock({ items, progress }: Call): Promise<View> {
 
     return () => {
         if (changed) return donePage(changed, failures);
-        const photos = all.filter((photo) => !camera || photo.camera === camera);
-        const by = lengthOf(shift);
-        const isWrong = typed !== undefined && clockTimeIn(typed) === undefined;
+        const [photos, by] = [meant(), lengthOf(shift)];
         const says = isoText(known.taken);
         return ui.page(
             say("Set the clock right"),
@@ -101,7 +104,7 @@ export async function clock({ items, progress }: Call): Promise<View> {
                     hint: say("It says {time}", { time: says }),
                     change: type,
                 }),
-                isWrong && ui.note(say("Type it like this: {time}", { time: says }), "warn"),
+                isWrong() && ui.note(say("Type it like this: {time}", { time: says }), "warn"),
                 later("days", say("Days later"), say("Less than 0 is earlier")),
                 later("hours", say("Hours later")),
                 later("minutes", say("Minutes later")),
@@ -110,10 +113,7 @@ export async function clock({ items, progress }: Call): Promise<View> {
             photosTable(photos, by, known, choose),
             untimedNote(items.length - all.length - failures.size),
             failuresTable(failures),
-            ui.button(say("Change {n} photos", { n: photos.length }), () => change(photos), {
-                main: true,
-                off: !by || isWrong,
-            }),
+            ui.button(say("Change {n} photos", { n: photos.length }), change, { main: true, off: !by || isWrong() }),
         );
     };
 }

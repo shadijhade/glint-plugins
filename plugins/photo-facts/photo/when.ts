@@ -22,6 +22,13 @@ export function clockTimeIn(text: string): ClockTime | undefined {
     return isTime ? time + Math.floor(Number(`0.${part}`) * 1000) : undefined;
 }
 
+/**
+ * The time that a person has typed. It is none when more than a zone stands beside it: "2026-05-03 7:14" doesn't mean
+ * midnight.
+ */
+export const typedTimeIn = (text: string): ClockTime | undefined =>
+    /^(?:Z|[+-]\d\d:?\d\d)?$/.test(text.replace(WRITTEN, "").trim()) ? clockTimeIn(text) : undefined;
+
 /** `text` with another time in the place of the one it says. All else in it stays, and it is as long as before. */
 export function withTime(text: string, time: ClockTime): string {
     const digits = new Date(time).toISOString().replace(/\D/g, "").slice(0, 14);

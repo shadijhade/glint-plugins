@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startGlint, type FileAbout, type FileData } from "glint/test";
 import plugin from "../main.ts";
-import { latin, type Bytes } from "../photo/bytes.ts";
+import { integerBytes, latin, type Bytes } from "../photo/bytes.ts";
 import manifest from "../plugin.json" with { type: "json" };
 import {
     chunk,
@@ -87,13 +87,21 @@ test("a clock can also be set back, by days, hours and minutes", async () => {
 test("a time that can't be read is said, and changes nothing", async () => {
     const glint = await start({ "C:\\a.jpg": takenAt("2026:05:03 07:14:09") });
     const page = await glint.run("Set the clock right…", "C:\\a.jpg");
-    for (const typed of ["yesterday", "", "2026-02-30 10:00:00", "10:00"]) {
+    for (const typed of [
+        "yesterday",
+        "",
+        "2026-02-30 10:00:00",
+        "10:00",
+        "2026-05-03 8:14:09",
+        "2026-05-03 08:14 PM",
+    ]) {
         await page.fill("right", typed);
         assert.ok(page.texts.includes("Type it like this: 2026-05-03 07:14:09"), typed);
         assert.equal(page.fields.right, typed);
         await assert.rejects(page.press("Change 1 photo"), /can't be pressed/);
     }
-    await page.fill("right", "2026-05-03 08:14:09");
+    // It can have a zone, as what is copied from elsewhere. The camera has none, and so that says nothing here.
+    await page.fill("right", "2026-05-03T08:14:09+02:00");
     assert.equal(page.texts.length, 1);
     await page.press("Change 1 photo");
     assert.deepEqual(glint.bytes("C:\\a.jpg"), takenAt("2026:05:03 08:14:09"));
@@ -136,6 +144,31 @@ test("only the photos of one camera can be changed", async () => {
     assert.deepEqual(glint.bytes("C:\\c.jpg"), takenAt("2026:05:03 10:00:00", "X-T5"));
 });
 
+test("what is filled in right before the button is pressed counts, too", async () => {
+    const files = {
+        "C:\\a.jpg": takenAt("2026:05:03 07:00:00", "X-T5"),
+        "C:\\b.jpg": takenAt("2026:05:03 08:00:00", "iPhone 17 Pro"),
+    };
+    const glint = await start(files);
+    const page = await glint.run("Set the clock right…", ...Object.keys(files));
+    const pressAfter = async (label: string, value: string) => {
+        const filling = page.fill(label, value);
+        // Glint does that when a button is pressed meanwhile.
+        page.stop();
+        await page.press("Change 2 photos");
+        await filling;
+    };
+    await page.fill("Hours later", 1);
+    await pressAfter("right", "yesterday");
+    assert.ok(page.texts.includes("Type it like this: 2026-05-03 07:00:00"));
+    assert.deepEqual(glint.bytes("C:\\a.jpg"), files["C:\\a.jpg"]);
+    await page.fill("Hours later", 2);
+    await pressAfter("Photos of", "X-T5");
+    assert.deepEqual([page.texts, page.rows], [["1 photo is changed"], [["a.jpg"]]]);
+    assert.deepEqual(glint.bytes("C:\\a.jpg"), takenAt("2026:05:03 09:00:00", "X-T5"));
+    assert.deepEqual(glint.bytes("C:\\b.jpg"), files["C:\\b.jpg"]);
+});
+
 test("the parts of a second stay, though nobody sees them", async () => {
     const photo = (time: string) =>
         jpegOf([exifSegment(exifOf({ [TAG.shot]: { [TAG.taken]: text(time), [TAG.takenPart]: text("37") } }))]);
@@ -167,6 +200,26 @@ test("all places of the same time move, each in its own way of writing it", asyn
     // A program changed the file some days later, on a PC whose clock was right, so that time stays.
     assert.deepEqual(await moved(photo("2026-05-03", "07"), { Days: 1, Hours: 10 }), photo("2026-05-04", "17"));
     assert.deepEqual(await moved(photo("2026-05-03", "07"), { Hours: -10 }), photo("2026-05-02", "21"));
+});
+
+test("a photo from before 1970 has its day set right also where only that is written", async () => {
+    const photo = (year: string, month: string, day: string) =>
+        jpegOf([
+            exifSegment(exifOf({ [TAG.shot]: { [TAG.taken]: text(`${year}:${month}:${day} 07:14:09`) } })),
+            iptcSegment(iptcOf([55, year + month + day])),
+            xmpSegment(xmpOf("", `exif:DateTimeOriginal="${year}-${month}-${day}"`)),
+        ]);
+    assert.deepEqual(await moved(photo("1965", "05", "03"), { Days: 2 }), photo("1965", "05", "05"));
+});
+
+test("a time that is said to be longer than it is moves, and so does the one behind it", async () => {
+    const photo = (time: string) => {
+        const exif = exifOf({ [TAG.shot]: { [TAG.taken]: text(time), [TAG.digitized]: text(time) } });
+        // How many letters the first one has. There are 20.
+        exif.set(integerBytes(32, 4), latin(exif).indexOf("\x90\x03\0\x02") + 4);
+        return jpegOf([exifSegment(exif)]);
+    };
+    assert.deepEqual(await moved(photo("2026:05:03 07:14:09"), { Days: 2, Hours: 2 }), photo("2026:05:05 09:14:09"));
 });
 
 test("a time is changed in all formats, and in raw files", async () => {

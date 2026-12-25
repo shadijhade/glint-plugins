@@ -31,7 +31,9 @@ export async function without(way: "place" | "all", bytes: Bytes, path = PHOTO):
 
 export const has = (bytes: Bytes, part: Bytes): boolean => latin(bytes).includes(latin(part));
 
-/** The bytes of the coordinates, which nothing may have any more. */
-export const NUMBERS = [HAMBURG[2], HAMBURG[4]].map((value) =>
-    "type" in value ? value.bytes(false, 0) : new Uint8Array(),
-);
+/** The bytes of the coordinates, in one of the two orders. */
+export const numbersOf = (isLittle: boolean): Bytes[] =>
+    [HAMBURG[2], HAMBURG[4]].map((value) => ("type" in value ? value.bytes(isLittle, 0) : new Uint8Array()));
+
+/** Those that nothing may have any more. */
+export const NUMBERS = numbersOf(false);

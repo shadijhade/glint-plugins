@@ -4,11 +4,15 @@ import type { Item } from "glint";
 import { say } from "../words.ts";
 import { joined, type Bytes } from "./bytes.ts";
 
-/** Something else in place of a piece of a file. */
-export interface Edit {
-    /** Where the piece begins, and how many bytes it has. */
+/** A piece of a file. */
+export interface Span {
+    /** Where it begins, and how many bytes it has. */
     readonly at: number;
     readonly length: number;
+}
+
+/** Something else in place of a piece of a file. */
+export interface Edit extends Span {
     readonly data: Bytes;
 }
 
@@ -28,8 +32,8 @@ export const blank = (at: number, length: number, byte = 0): Edit => ({
 });
 
 /**
- * The `edits` one after another, with those as one that touch each other. One that begins within another goes: that already
- * says what is to be there.
+ * The `edits` one after another, with those as one that touch each other. Where one begins within another, that already
+ * says what is to be there, and only the rest of it counts.
  */
 export function inOrder(edits: readonly Edit[]): Edit[] {
     // Where something new comes in before a piece, that is first. Of two pieces, the longer one is.
@@ -38,12 +42,37 @@ export function inOrder(edits: readonly Edit[]): Edit[] {
     for (const edit of edits.toSorted((one, other) => one.at - other.at || (rank(one) < rank(other) ? -1 : 1))) {
         const last = all.at(-1);
         const end = last ? last.at + last.length : -1;
-        if (edit.at > end) all.push(edit);
-        if (!last || edit.at !== end) continue;
-        const { at, length, data } = last;
-        all[all.length - 1] = { at, length: length + edit.length, data: joined([data, edit.data]) };
+        if (!last || edit.at > end) all.push(edit);
+        else if (edit.at === end || edit.at + edit.length > end) {
+            const data = joined([last.data, edit.data.subarray(end - edit.at)]);
+            all[all.length - 1] = { at: last.at, length: edit.at + edit.length - last.at, data };
+        }
     }
     return all;
+}
+
+/** Finds out whether an edit hits one of the pieces that a picture needs. A large picture has very many of them. */
+export function hits(needed: readonly Span[]): (edit: Edit) => boolean {
+    const all = needed.toSorted((one, other) => one.at - other.at);
+    // One can be within another, so for each it is kept how far those up to it go.
+    let furthest = 0;
+    const ends = all.map(({ at, length }) => (furthest = Math.max(furthest, at + length)));
+    return ({ at, length }) => {
+        // How many of them begin before the end of the edit.
+        let [count, most] = [0, all.length];
+        while (count < most) {
+            const middle = (count + most) >> 1;
+            if (all[middle].at < at + length) count = middle + 1;
+            else most = middle;
+        }
+        return count > 0 && ends[count - 1] > at;
+    };
+}
+
+/** The `edits`, if none of them hits what a picture needs. In a damaged file, two things can stand in one place. */
+export function beside(edits: readonly Edit[], needed: readonly Span[]): Edit[] {
+    if (edits.some(hits(needed))) throw damaged();
+    return [...edits];
 }
 
 /** The bytes of `item` with these changes. All others go through as they are. */

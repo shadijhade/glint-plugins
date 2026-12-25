@@ -2,11 +2,16 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { joined, latin, toBytes } from "../photo/bytes.ts";
+import { integerBytes, joined, latin, toBytes } from "../photo/bytes.ts";
 import { exifSegment, jfif, jpegOf, jpegPicture, segment, xmpSegment } from "./formats.ts";
 import { cameraExif, exifOf, HAMBURG, iptcOf, long, raw, TAG, text, xmpOf } from "./making.ts";
 import { factsOf } from "./showing.ts";
-import { has, NUMBERS, without } from "./taking.ts";
+import { has, NUMBERS, numbersOf, without } from "./taking.ts";
+
+const TIFF = "C:\\a.tif";
+
+/** What each page of a TIFF says at least: how large its picture is. */
+const SIZE = { 0x0100: long(8), 0x0101: long(8) };
 
 test("all of the place goes when nothing says that its directory is the last, and what follows stays", async () => {
     const title = raw(toBytes("C\0r\0a\0n\0e\0s\0\0\0"), 1);
@@ -42,15 +47,60 @@ test("the place goes from what a photo says of others that were put into it", as
     assert.ok(["53,32", "Hamburg"].every((part) => !has(left, toBytes(part))) && has(left, toBytes("Cranes")));
 });
 
+test("the place goes where drones have their own names for it, too", async () => {
+    const own = [
+        `xmlns:drone-dji="http://www.dji.com/drone-dji/1.0/" drone-dji:GpsLongtitude="+9.96617"`,
+        `drone-dji:LRFTargetLat="53.54583" drone-dji:AbsoluteAltitude="+61.20" drone-dji:GimbalYawDegree="+12.30"`,
+        `xmlns:drone-skydio="https://www.skydio.com/drone-skydio/1.0/" drone-skydio:Latitude="53.54583"`,
+    ];
+    const left = latin(await without("place", jpegOf([xmpSegment(xmpOf("", own.join(" ")))])));
+    assert.doesNotMatch(left, /9\.96617|53\.54583|61\.20/);
+    assert.ok(left.includes('drone-dji:GimbalYawDegree="+12.30"'));
+});
+
 test("a TIFF loses what its other pages say, too", async () => {
-    const size = { 0x0100: long(8), 0x0101: long(8) };
     const xmp = raw(toBytes(xmpOf("<dc:title>Cranes</dc:title>", `exif:GPSLatitude="53,32.75N"`)), 1);
     const iptc = raw(iptcOf([5, "Cranes"], [90, "Hamburg"]), 1);
     // The first page says nothing here, as when a program puts photos into one file.
-    const photo = exifOf(size, { next: { ...size, 0x02bc: xmp, 0x8649: iptc } });
-    const left = await without("place", photo, "C:\\a.tif");
+    const photo = exifOf(SIZE, { next: { ...SIZE, 0x02bc: xmp, 0x8649: iptc } });
+    const left = await without("place", photo, TIFF);
     assert.ok(["53,32", "Hamburg"].every((part) => !has(left, toBytes(part))) && has(left, toBytes("Cranes")));
-    assert.ok(!has(await without("all", photo, "C:\\a.tif"), toBytes("Cranes")));
+    assert.ok(!has(await without("all", photo, TIFF), toBytes("Cranes")));
+});
+
+test("EXIF of another page goes from where the program meant that wrote it", async () => {
+    const second = { ...SIZE, [TAG.shot]: { [TAG.serial]: text("SN-12345") }, [TAG.place]: HAMBURG };
+    // Windows can leave room for more in each directory.
+    const roomy = { ...second, [TAG.place]: { ...HAMBURG, 0xea1c: raw(new Uint8Array(76)) } };
+    // Pillow puts whole files behind each other, and where EXIF is counts in each from its own beginning. The first of
+    // them ends here with where the next page is.
+    const [one, other] = [SIZE, second].map((page) => exifOf(page, { isLittle: true }));
+    one.set(integerBytes(one.length + 8, 4, true), one.length - 4);
+    const [whole, withRoom] = [second, roomy].map((next) => exifOf(SIZE, { isLittle: true, next }));
+    for (const photo of [whole, withRoom, joined([one, other])]) {
+        const { Coordinates, ...facts } = await factsOf(photo, TIFF);
+        assert.deepEqual([Coordinates, facts["Serial number"]], ["53.54583, 9.96617", "SN-12345"]);
+        const [place, all] = [await without("place", photo, TIFF), await without("all", photo, TIFF)];
+        assert.deepEqual(await factsOf(place, TIFF), facts);
+        for (const part of numbersOf(true)) assert.ok(!has(place, part) && !has(all, part));
+        assert.ok(!has(all, toBytes("SN-12345")));
+    }
+});
+
+test("a picture stays where another page says that its EXIF is", async () => {
+    const photoAt = (start: number) => {
+        // These pixels are the same bytes as a place would be.
+        const pixels = exifOf(HAMBURG, { start }).slice(start);
+        const next = { ...SIZE, [TAG.author]: text("Ana"), [TAG.place]: long(start) };
+        const pages = exifOf({ ...SIZE, 0x0111: long(start), 0x0117: long(pixels.length) }, { next });
+        return { pages, pixels };
+    };
+    const { pages, pixels } = photoAt(photoAt(8).pages.length);
+    const photo = joined([pages, pixels]);
+    const { Author, Coordinates } = await factsOf(photo, TIFF);
+    assert.deepEqual([Author, Coordinates], ["Ana", undefined]);
+    const left = await without("all", photo, TIFF);
+    assert.deepEqual([left.slice(-pixels.length), has(left, toBytes("Ana"))], [pixels, false]);
 });
 
 test("the place goes from a second photo that only XMP says is there", async () => {

@@ -1,3 +1,12 @@
+## 1.1.3
+
+- “Take out facts…” no longer damages photos that some other programs have written or changed
+- Facts and places go from all pages of a TIFF, and “Photo facts…” also shows what only a later page says
+- The place goes where drones have their own names for it, too
+- “Set the clock right…” no longer takes “2026-05-03 7:14” for midnight, but says how to type a time
+- It also moves the day in photos from before 1970
+- It and “Take out facts…” use what you fill in right before you press the button
+
 ## 1.1.2
 
 - The times of a photo follow the clock and the calendar that you have set in Windows

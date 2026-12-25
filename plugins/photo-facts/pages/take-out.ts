@@ -42,8 +42,12 @@ export async function takeOut({ items, progress, open }: Call): Promise<View> {
     let way: Way = photos.some((photo) => photo.saysPlace) ? "place" : "all";
     let done: Done | undefined;
 
+    const losing = () => photos.filter((photo) => canLose(photo, way)).map(({ item }) => item);
+
     /** Writes the photos that have something to lose. What is written stays when the person stops this halfway. */
-    async function write(from: readonly Item[], areCopies: boolean) {
+    async function write(areCopies: boolean) {
+        // The person can have chosen the other way right before they pressed the button.
+        const from = losing();
         const written = new Map<Item, Item>();
         failures.clear();
         try {
@@ -63,8 +67,7 @@ export async function takeOut({ items, progress, open }: Call): Promise<View> {
 
     return () => {
         if (done) return donePage(done, failures, open);
-        const from = photos.filter((photo) => canLose(photo, way)).map(({ item }) => item);
-        const n = from.length;
+        const n = losing().length;
         return ui.page(
             say("Take out facts"),
             ui.choice(say("Take out"), way, waysOf(), { id: "way", change: (chosen) => void (way = chosen) }),
@@ -73,8 +76,8 @@ export async function takeOut({ items, progress, open }: Call): Promise<View> {
             !n && ui.note(say("There is nothing to take out")),
             strangeNote(strange),
             failuresTable(failures),
-            ui.button(say("Save {n} copies", { n }), () => write(from, true), { main: true, off: !n }),
-            ui.button(say("Change {n} files", { n }), () => write(from, false), { danger: true, off: !n }),
+            ui.button(say("Save {n} copies", { n }), () => write(true), { main: true, off: !n }),
+            ui.button(say("Change {n} files", { n }), () => write(false), { danger: true, off: !n }),
         );
     };
 }
