@@ -358,8 +358,12 @@ const { text } = await agents.ask("claude", "An accent as warm as candlelight");
 
 - `agents.found()` says which agents there are on this PC. `agents.ask` starts one, which costs the person money or a part of what they
   have paid for. So it works only in the function of a button or another block that they pressed.
+- `ask` throws where the agent isn't signed in, has reached a limit or can't go on. The error says so in words for the person, and
+  the page shows them by itself.
 - An agent can do as much as its tools can. Give it one that looks as well: a tool can answer with pictures.
 - What a tool throws is told to the agent, which then tries it in another way. Say in the error what would be right.
+- A page beside the files goes on out of sight when the person closes it while an agent works for it. `isInSight` says whether they
+  see it, and with `notify` they hear that it is done.
 - `offer` gives back what the person enters in an agent that Glint can't start: a program, and the words after it.
 - In a test, `startGlint({ agents: … })` plays the agent.
 - [Names from the person's own agent](RECIPES.md#names-from-the-persons-own-agent) is a whole plugin with this.
