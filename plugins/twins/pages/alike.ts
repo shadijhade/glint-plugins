@@ -85,7 +85,7 @@ function searchFor(wanted: Wanted, isByButton: boolean): PhotoSearch {
 
 async function look(state: State, call: Call): Promise<void> {
     const { folders, search } = state;
-    const files = filesBelow(folders, { ...filterOf(search.wanted), types: PHOTO_TYPES });
+    const files = filesBelow(folders, { ...filterOf(search.wanted), types: PHOTO_TYPES }, search.unread);
     const draw = () => {
         regroup(state);
         call.show();
@@ -133,7 +133,7 @@ function filesOf(photos: readonly Photo[]): Item[] {
 }
 
 function view(state: State, call: Call) {
-    const { folders, search, groups, page, choices, removed, close } = state;
+    const { folders, search, groups, page, choices, removed, close, likeness } = state;
     if (close) return closeUp(close.photo, close.group, choices, () => void (state.close = undefined));
     const shown = groups.slice(page * GROUPS, (page + 1) * GROUPS).map((group) => group.slice(0, PICTURES));
     const files = shown.map(filesOf);
@@ -150,13 +150,16 @@ function view(state: State, call: Call) {
         shown.map((group, number) => shownGroup(group, page * GROUPS + number, state)),
         warning(files, choices),
         pageButtons(state),
-        files.length > 0 && removeButton(files, choices, () => removeTicked(files, state, call)),
+        // If these don't have to be as alike any more, or more so, since this was drawn, the page first shows which go now.
+        files.length > 0 &&
+            removeButton(files, choices, () => state.likeness === likeness && removeTicked(files, state, call)),
     );
 }
 
 function shownResult({ search, groups }: State): Content {
     const { far, isStopped, files, photos, unread } = search;
-    const hasNone = !far && !isStopped && groups.length === 0;
+    // Nobody knows that of what wasn't read.
+    const hasNone = !far && !isStopped && groups.length === 0 && unread.size === 0 && files < MOST_PHOTOS;
     return [
         hasNone && ui.note(say("No two pictures look alike"), "good"),
         shownUnread(unread),

@@ -72,7 +72,7 @@ export const ptBR = {
         one: "Todas as cópias de “{name}” estão marcadas, então não sobraria nenhuma",
         other: "Em {n} grupos, todos os arquivos estão marcados, então não sobraria nada de “{name}” e de outros",
     },
-    "Recycle the last ones, too": "Mover também as últimas para a Lixeira",
+    "Recycle the last ones, too": "Mover também as últimas cópias para a Lixeira",
     "Recycle {n} files and free {size}": {
         one: "Mover {n} arquivo para a Lixeira e liberar {size}",
         other: "Mover {n} arquivos para a Lixeira e liberar {size}",

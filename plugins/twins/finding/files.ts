@@ -2,6 +2,7 @@
 
 import { find, type Item } from "glint";
 import { say } from "../words.ts";
+import type { Unread } from "./batch.ts";
 
 /** Which files are looked at. */
 export interface Filter {
@@ -13,10 +14,18 @@ export interface Filter {
     skip: readonly string[];
 }
 
-/** The files below `folders` that lie {@link apart}, without links: what they lead to is somewhere else. */
-export async function* filesBelow(folders: readonly Item[], { types, least, skip }: Filter): AsyncGenerator<Item> {
+/**
+ * The files below `folders` that lie {@link apart}, without links: what they lead to is somewhere else. Folders that
+ * can't be read go into `unread`.
+ */
+export async function* filesBelow(
+    folders: readonly Item[],
+    { types, least, skip }: Filter,
+    unread: Unread,
+): AsyncGenerator<Item> {
+    const missed = (folder: Item) => void unread.add(folder);
     for (const folder of folders) {
-        for await (const item of find(folder, { types, skip })) {
+        for await (const item of find(folder, { types, skip, missed })) {
             if (!item.isFolder && !item.isLink && item.size >= least) yield item;
         }
     }
@@ -33,6 +42,18 @@ export function apart(folders: readonly Item[]): Item[] {
 export function isIn(path: string, folder: string): boolean {
     const top = folder.endsWith("\\") ? folder : `${folder}\\`;
     return path.length > top.length && path.toLowerCase().startsWith(top.toLowerCase());
+}
+
+/** Whether a path is one of the `paths`, is somewhere below one of them or has one of them below it. */
+export function touching(paths: readonly string[]): (path: string) => boolean {
+    const own = new Set(paths);
+    const above = new Set(paths.flatMap(foldersOf));
+    return (path) => own.has(path) || above.has(path) || foldersOf(path).some((folder) => own.has(folder));
+}
+
+/** The paths of all folders in which something is. */
+function foldersOf(path: string): string[] {
+    return [...path.matchAll(/\\/g)].map(({ index }) => path.slice(0, index));
 }
 
 /** Whether neither of two folders is in the other, or is the other. */

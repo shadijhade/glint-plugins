@@ -1,7 +1,7 @@
 // What Twins says in Hebrew, by the sentences of its code.
 
 export const he = {
-    "“{name}” only leads to another folder. Choose that one instead": '"{name}" רק מוביל לתיקייה אחרת. בחר אותה במקומה',
+    "“{name}” only leads to another folder. Choose that one instead": '"{name}" רק מוביל לתיקייה אחרת. בחר בה במקומו',
     "Looking for pictures": "מחפש תמונות",
     "{n} pictures so far": { one: "תמונה אחת עד כה", two: "{n} תמונות עד כה", other: "{n} תמונות עד כה" },
     "Pictures that look alike in “{name}”": 'תמונות דומות ב-"{name}"',
@@ -11,7 +11,7 @@ export const he = {
         "רק {n} התמונות הראשונות הושוו. בחר תיקייה עם פחות תמונות",
     Pictures: "תמונות",
     "Less good ones": "הפחות טובות",
-    "Space they take": "המקום שהן תופסות",
+    "Space they take": "המקום התפוס",
     "How alike": "מידת הדמיון",
     "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":
         "מ-95% ומעלה זו לרוב אותה תמונה בגודל או באיכות אחרים. מתחת לזה מופיעות גם תמונות אחרות מאותו רצף",

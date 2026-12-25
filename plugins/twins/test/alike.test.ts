@@ -87,6 +87,16 @@ test("a picture that can't be read or is only online is named, and the others ar
     assert.deepEqual([page.facts.Pictures, page.tiles.length], [4, 4]);
 });
 
+test("a folder that can't be read is named, and nobody says then that no two pictures look alike", async () => {
+    const files = {
+        "D:\\Photos\\Lake.jpg": picture(4_000, 3_000, 700),
+        "D:\\Photos\\Secret": { data: null, fails: "Access is denied" },
+        "D:\\Photos\\Secret\\Lake.jpg": picture(800, 600, 90),
+    };
+    const page = await (await startTwins({ files })).run(FIND, "D:\\Photos");
+    assert.deepEqual(page.texts, ["“Secret” can't be read"]);
+});
+
 test("a picture that can be reached in two ways is there once, as nothing would be left of it", async () => {
     // Such as over a drive that stands for a folder.
     const files = {
@@ -187,6 +197,14 @@ test("a photo that looks different isn't in the group, and how alike they have t
     assert.equal(page.tiles.length, 4);
     const next = await second.run(FIND, "D:\\Photos");
     assert.deepEqual([next.fields["How alike"], next.tiles.length], [85, 4]);
+
+    // A picture that isn't alike enough any more stays, even if the button is pressed right after that.
+    const setting = next.fill("How alike", 95);
+    next.stop();
+    await next.press("Recycle 3 files and free 380 B");
+    await setting;
+    assert.deepEqual([second.plans, next.tiles.length], [[], 3]);
+    assert.ok(next.buttons.includes("Recycle 2 files and free 290 B"));
 });
 
 test("many groups come on several pages, those first that free the most", async () => {

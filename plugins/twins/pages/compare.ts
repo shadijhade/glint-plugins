@@ -4,7 +4,7 @@ import { folders, format, plan, ui, type Block, type Call, type Column, type Con
 import type { Item, Page, View } from "glint";
 import type { Far } from "../finding/copies.ts";
 import { differencesOf, type Differences, type Missing, type Pair } from "../finding/differences.ts";
-import { areApart, namesOf, placeIn, shortened, sidestep } from "../finding/files.ts";
+import { areApart, namesOf, placeIn, shortened, sidestep, touching } from "../finding/files.ts";
 import { say } from "../words.ts";
 import { MOST_ROWS } from "./room.ts";
 import { shownUnread } from "./search.ts";
@@ -15,6 +15,10 @@ const EARLIER = 5;
 /** The most steps of a plan. */
 const MOST_STEPS = 10_000;
 
+/** What the table can have. */
+const LISTS = ["first", "second", "different", "moved"] as const;
+type List = (typeof LISTS)[number];
+
 interface State {
     pair: Pair;
     /** What the folders are called on the page. */
@@ -23,7 +27,7 @@ interface State {
     /** Whether all bytes were compared, and not only sizes and dates. */
     isSure: boolean;
     /** What the table has. */
-    list: "first" | "second" | "different" | "moved";
+    list: List;
     /** What of the missing things is to be copied. */
     ticked: Set<Missing>;
 }
@@ -58,14 +62,14 @@ async function stateOf(pair: Pair, call: Call): Promise<State> {
     // Whoever hears that both have the same files may take one of them away.
     if (first.id === second.id) throw new Error(say("Both are the same folder, reached in two ways"));
     const found = await followed(differencesOf(pair, false), call);
-    const { missing, different, moved } = found;
-    const list =
-        (missing[0].length > 0 && "first") ||
-        (missing[1].length > 0 && "second") ||
-        (different.length > 0 && "different") ||
-        (moved.length > 0 && "moved") ||
-        "first";
-    return { pair, names: namesOf(pair), found, isSure: false, list, ticked: new Set(missing.flat()) };
+    const ticked = new Set(found.missing.flat());
+    return { pair, names: namesOf(pair), found, isSure: false, list: listFor(found, "first"), ticked };
+}
+
+/** The list to show: the one that is `open`, unless only others have something in them. */
+function listFor({ missing: [first, second], different, moved }: Differences, open: List): List {
+    const lists = { first, second, different, moved };
+    return [open, ...LISTS].find((list) => lists[list].length > 0) ?? open;
 }
 
 /** Takes a comparison to its end, and says how far it is. */
@@ -114,9 +118,15 @@ function view(state: State, call: Call): Page {
 }
 
 async function makeSure(state: State, call: Call): Promise<void> {
-    state.found = await followed(differencesOf(state.pair, true), call);
+    const found = await followed(differencesOf(state.pair, true), call);
+    // What the person doesn't want to have copied stays unticked. It can be in more rows or fewer now, as a folder has
+    // one row if the other folder lacks all of it.
+    const unwanted = state.found.missing.flat().filter((row) => !state.ticked.has(row));
+    const isUnwanted = touching(unwanted.map(({ item }) => item.path));
+    state.ticked = new Set(found.missing.flat().filter(({ item }) => !isUnwanted(item.path)));
+    state.found = found;
     state.isSure = true;
-    state.ticked = new Set(state.found.missing.flat());
+    state.list = listFor(found, state.list);
 }
 
 /** The table that is chosen. */
@@ -202,14 +212,17 @@ function copyButton(state: State): Content {
     const { pair, names, found, list, ticked } = state;
     if (list !== "first" && list !== "second") return undefined;
     const side = list === "first" ? 0 : 1;
-    const rows = found.missing[side].filter((row) => ticked.has(row));
-    if (rows.length === 0) return undefined;
+    const chosen = () => found.missing[side].filter((row) => ticked.has(row));
+    const seen = chosen();
+    if (seen.length === 0) return undefined;
     const titleOf = (rows: readonly Missing[]) => {
         const files = rows.reduce((sum, { files }) => sum + files, 0);
         const size = format.size(rows.reduce((sum, { size }) => sum + size, 0));
         return say("Copy {n} files ({size}) to “{name}”", { n: files, size, name: names[1 - side] });
     };
     const copy = async () => {
+        // Something can have been unticked since this was drawn.
+        const rows = chosen();
         for (let at = 0; at < rows.length; at += MOST_STEPS) {
             const some = rows.slice(at, at + MOST_STEPS);
             const steps = some.map(({ item }) => ({
@@ -222,5 +235,5 @@ function copyButton(state: State): Content {
             found.same += some.reduce((sum, { item, files }) => sum + (done.has(item) ? files : 0), 0);
         }
     };
-    return ui.button(titleOf(rows), copy, { main: true, icon: "copy" });
+    return ui.button(titleOf(seen), copy, { main: true, icon: "copy" });
 }

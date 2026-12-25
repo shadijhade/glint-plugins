@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Page } from "glint/test";
+import { touching } from "../finding/files.ts";
 import { file, startTwins } from "./twins.ts";
 
 const COMPARE = "Compare two folders…";
@@ -77,6 +78,18 @@ test("what is missing in a folder is copied to the same place there", async () =
     assert.ok(!glint.paths.includes("E:\\Backup\\2025\\Dog.jpg"));
 });
 
+test("what is unticked right before the button is pressed isn't copied", async () => {
+    const missing = { "C:\\Photos\\a.txt": "alpha", "C:\\Photos\\b.txt": "beta" };
+    const glint = await startTwins({ files: { ...missing, "E:\\Backup": null } });
+    const page = await glint.run(COMPARE, PC, STICK);
+    const unticking = page.untick(0);
+    // Glint does that when a button is pressed meanwhile.
+    page.stop();
+    await page.press("Copy 2 files (9 B) to “Backup”");
+    await unticking;
+    assert.deepEqual(glint.paths, [...Object.keys(missing), "E:\\Backup\\b.txt"]);
+});
+
 test("the person agrees to ten thousand files at a time, as a plan can't have more", async () => {
     const files: Record<string, string> = { "E:\\Backup\\Plan.txt": "by train", "C:\\Photos\\Plan.txt": "by train" };
     for (let photo = 0; photo < 10_100; photo += 1) files[`C:\\Photos\\${photo}.jpg`] = `${photo}`;
@@ -135,6 +148,56 @@ test("files with the same size and date count as the same, unless every byte is 
     await page.press("Compare every byte");
     assert.equal(lists(page)[2], "Different: 1");
     assert.ok(!page.buttons.includes("Compare every byte"));
+    // Of the four lists, it shows the one that has something.
+    assert.deepEqual([page.fields.Show, page.rows.length], ["different", 2]);
+});
+
+test("once every byte is compared, the list that the person looked at is still there, with their ticks", async () => {
+    const glint = await startTwins({
+        files: {
+            "C:\\Photos\\a.bin": "good",
+            "E:\\Backup\\a.bin": "gone",
+            "C:\\Photos\\New.txt": "new",
+            "E:\\Backup\\b.txt": "beta",
+            "E:\\Backup\\c.txt": "gamma",
+        },
+    });
+    const page = await glint.run(COMPARE, PC, STICK);
+    await page.fill("Show", "second");
+    await page.untick(0);
+    await page.press("Compare every byte");
+    assert.deepEqual([page.fields.Show, page.ticked], ["second", { "missing 1": [1] }]);
+    await page.press("Copy 1 file (5 B) to “Photos”");
+    assert.ok(!glint.paths.includes("C:\\Photos\\b.txt"));
+});
+
+test("what is in a folder that was unticked stays so once the other folder has a part of it", async () => {
+    const glint = await startTwins({
+        files: {
+            "C:\\Photos\\New.txt": "new",
+            "C:\\Photos\\Private\\a.txt": "alpha",
+            "C:\\Photos\\Private\\b.txt": "beta",
+            "D:\\Phone\\Private\\a.txt": "alpha",
+            "E:\\Backup": null,
+        },
+    });
+    const names = ({ rows }: Page) => rows.map(([name]) => name);
+    const page = await glint.run(COMPARE, PC, STICK);
+    assert.deepEqual(names(page), ["New.txt", "Private"]);
+    await page.untick(1);
+    // Meanwhile, that part comes there from somewhere else.
+    const other = await glint.run(COMPARE, "D:\\Phone", STICK);
+    await other.press("Copy 1 file (5 B) to “Backup”");
+    await page.press("Compare every byte");
+    assert.deepEqual([names(page), page.ticked], [["New.txt", "b.txt"], { "missing 0": [0] }]);
+});
+
+test("a folder in which something was unticked is so too, once the other folder lacks all of it", () => {
+    const isUnwanted = touching(["C:\\Photos\\Private\\b.txt", "C:\\Photos\\Old"]);
+    assert.ok(isUnwanted("C:\\Photos\\Private"));
+    assert.ok(isUnwanted("C:\\Photos\\Old\\1.txt"));
+    assert.ok(!isUnwanted("C:\\Photos\\Private\\a.txt"));
+    assert.ok(!isUnwanted("C:\\Photos\\Old times"));
 });
 
 test("files that are only online are compared by size and date, and nobody says that they differ in more", async () => {

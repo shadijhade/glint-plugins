@@ -11,7 +11,7 @@ export const tr = {
     "Only the first {n} pictures were compared. Choose a folder with fewer":
         "Yalnızca ilk {n} resim karşılaştırıldı. Daha az resim olan bir klasör seçin",
     Pictures: "Resimler",
-    "Less good ones": "Daha az iyi olanlar",
+    "Less good ones": "Daha düşük kaliteliler",
     "Space they take": "Kapladıkları alan",
     "How alike": "Ne kadar benzer",
     "From 95% on it mostly is the same photo in another size or quality. Below, others of a burst come in":

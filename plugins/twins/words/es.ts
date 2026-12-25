@@ -73,7 +73,7 @@ export const es = {
         one: "Todas las copias de “{name}” están marcadas, así que no quedaría ninguna",
         other: "En {n} grupos están marcados todos los archivos, así que no quedaría nada de “{name}” ni de otros",
     },
-    "Recycle the last ones, too": "Enviar también las últimas a la Papelera",
+    "Recycle the last ones, too": "Enviar también las últimas copias a la Papelera",
     "Recycle {n} files and free {size}": {
         one: "Enviar {n} archivo a la Papelera y liberar {size}",
         other: "Enviar {n} archivos a la Papelera y liberar {size}",

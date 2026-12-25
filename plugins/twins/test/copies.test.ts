@@ -79,6 +79,22 @@ test("a file that is only online isn't downloaded to compare it, and the person 
     assert.deepEqual(page.texts, ["“3.txt” is only online. Keep it on this PC to have it compared"]);
 });
 
+test("a folder that can't be read is named, and nobody says then that no two files are the same", async () => {
+    const files = {
+        "D:\\a\\1.txt": "a cat",
+        "D:\\a\\Secret": { data: null, fails: "Access is denied" },
+        "D:\\a\\Secret\\2.txt": "a cat",
+    };
+    const glint = await startTwins({ files });
+    const page = await glint.run(FIND, "D:\\a");
+    assert.deepEqual(page.texts, ["“Secret” can't be read"]);
+    assert.deepEqual(page.facts, { Files: 1, Copies: 0, "Space they take": { size: 0 } });
+    // Whoever leaves it out doesn't have to hear of it.
+    await page.fill("Folders to skip", "Secret");
+    await page.press("Look again");
+    assert.deepEqual(page.texts, ["No two files are the same"]);
+});
+
 test("it says so when no two files are the same, and empty files don't count as copies", async () => {
     const glint = await startTwins({ files: { "D:\\a\\1.txt": "", "D:\\a\\2.txt": "", "D:\\a\\3.txt": "one" } });
     const page = await glint.run(FIND, "D:\\a");
@@ -173,6 +189,19 @@ test("what is ticked goes to the Recycle Bin once the person agrees, and then it
     });
     assert.deepEqual(page.rows, []);
     assert.ok(page.texts.includes("34 B are in the Recycle Bin, and free once it is emptied"));
+});
+
+test("when others are to be kept right before the button is pressed, the page first shows which ones go now", async () => {
+    const glint = await startTwins({ files: holiday });
+    const page = await glint.run(FIND, "D:\\Photos");
+    const choosing = page.fill("Keep", "The newest");
+    // Glint does that when a button is pressed meanwhile.
+    page.stop();
+    await page.press("Recycle 3 files and free 34 B");
+    await choosing;
+    assert.deepEqual([glint.plans, shown(page).slice(3)], [[], ["Milk.txt", "✓ Note.txt"]]);
+    await page.press("Recycle 3 files and free 34 B");
+    assert.ok(glint.paths.includes("D:\\Photos\\2025\\Milk.txt"));
 });
 
 test("when all copies of a file are ticked it warns, and the button waits until the person wants even that", async () => {

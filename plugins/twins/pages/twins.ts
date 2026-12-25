@@ -73,7 +73,7 @@ function searchFor(wanted: Wanted, isByButton: boolean): CopySearch {
 }
 
 function look({ folders, search }: State, call: Call): Promise<void> {
-    const files = filesBelow(folders, filterOf(search.wanted));
+    const files = filesBelow(folders, filterOf(search.wanted), search.unread);
     return follow(search, copiesAmong(files, search.unread), (step) => take(step, search), call.show);
 }
 
@@ -102,8 +102,8 @@ function take(step: Far | { copies: Item[] }, search: CopySearch): void {
 }
 
 function view(state: State, call: Call) {
-    const { folders, search, removed } = state;
-    const groups = groupsToShow(search.copies, state.rule);
+    const { folders, search, removed, rule } = state;
+    const groups = groupsToShow(search.copies, rule);
     const title =
         folders.length === 1
             ? say("Twins in “{name}”", { name: folders[0] })
@@ -117,7 +117,8 @@ function view(state: State, call: Call) {
         groups.length > 0 && [
             tableOf(groups, state, call),
             warning(groups, state.choices),
-            removeButton(groups, state.choices, () => removeTicked(groups, state, call)),
+            // If other files are to be kept since this was drawn, the page first shows which ones go now.
+            removeButton(groups, state.choices, () => state.rule === rule && removeTicked(groups, state, call)),
         ],
     );
 }
@@ -137,7 +138,8 @@ function groupsToShow(copies: readonly Item[][], rule: Rule): Item[][] {
 }
 
 function shownResult({ far, isStopped, files, copies, unread }: CopySearch): Content {
-    const hasNone = !far && !isStopped && copies.length === 0;
+    // Nobody knows that of what wasn't read.
+    const hasNone = !far && !isStopped && copies.length === 0 && unread.size === 0 && files < MOST_FILES;
     return [
         hasNone && ui.note(say("No two files are the same"), "good"),
         shownUnread(unread),
