@@ -486,19 +486,20 @@ export default plugin({
 
             await look();
             return () => [
-                largest.length === 0 && "Pick a folder, and its largest files are here.",
-                ui.table(
-                    [
-                        { title: "Name", value: (item: Item) => item },
-                        { title: "Folder", value: "parent" },
-                        { title: "Size", value: "size", kind: "size" },
-                    ],
-                    largest,
-                    {
-                        open: (item) => reveal(item),
-                        menu: [{ label: "Recycle…", icon: "trash", danger: true, press: recycle }],
-                    },
-                ),
+                largest.length === 0
+                    ? "Pick a folder, and its largest files are here."
+                    : ui.table(
+                          [
+                              { title: "Name", value: (item: Item) => item },
+                              { title: "Folder", value: "parent" },
+                              { title: "Size", value: "size", kind: "size" },
+                          ],
+                          largest,
+                          {
+                              open: (item) => reveal(item),
+                              menu: [{ label: "Recycle…", icon: "trash", danger: true, press: recycle }],
+                          },
+                      ),
                 ui.button("Pick a folder…", pick, { main: true, icon: "folder-search" }),
             ];
         },
