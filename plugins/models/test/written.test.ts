@@ -199,6 +199,39 @@ test("a triangle of a GLB lets something through when only one of its corners do
     assert.deepEqual([solid, file.json.materials[material].alphaMode], [[255, 255, 51], "BLEND"]);
 });
 
+test("the points of a cloud keep their colors in a GLB, and the way that they face", async () => {
+    const properties = ["x", "y", "z", "nx", "ny", "nz", "red", "green", "blue"];
+    const ply = [
+        "ply\nformat ascii 1.0\nelement vertex 2",
+        ...properties.map((name, at) => `property ${at < 6 ? "float" : "uchar"} ${name}`),
+        "end_header\n0 0 0 0 0 1 255 0 0\n1 1 1 1 0 0 0 0 255\n",
+    ];
+    const file = openedGlb(
+        (await converted({ "D:\\a.ply": ply.join("\n") }, { "New format": "glb" })).bytes("D:\\a.glb"),
+    );
+    const [{ attributes, mode }] = file.json.meshes[0].primitives;
+    const [normals, colors] = [attributes.NORMAL, attributes.COLOR_0].map((one) => entriesIn(file, one));
+    // What was along z is along y in there.
+    assert.deepEqual(
+        normals.map((normal) => normal.map(rounded)),
+        [
+            [0, 1, 0],
+            [1, 0, 0],
+        ],
+    );
+    const all = 0xffff;
+    assert.deepEqual(
+        [mode, colors],
+        [
+            0,
+            [
+                [all, 0, 0, all],
+                [0, 0, all, all],
+            ],
+        ],
+    );
+});
+
 test("a 3MF says what the files in it are, and where its model is", async () => {
     const item = (await converted(FILES, { "New format": "3mf" })).item("D:\\a.3mf");
     const entries = await entriesOf(item);

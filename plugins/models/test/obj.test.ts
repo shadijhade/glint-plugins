@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contentOf } from "../model/measure.ts";
 import type { Model } from "../model/model.ts";
+import { normalIn } from "../model/normals.ts";
 import { partsOf, placesIn, read, rounded, sidesIn } from "./making.ts";
 
 /** A square with sides of 10, and four places on a picture. */
@@ -126,6 +127,13 @@ test("a mark in front of the text that says that it is UTF-8 is no part of the f
     assert.deepEqual([model.triangles.length / 3, sidesIn(model)], [2, [10, 10, 0]]);
 });
 
+test("the corners of a polygon can have slashes with nothing behind them", async () => {
+    for (const face of ["f 1/ 2/ 3/ 4/", "f 1// 2// 3// 4//", "f 1/1/ 2/2/ 3/3/ 4/4/", "f 1/1 2/ 3/3 4"]) {
+        const model = await read("a.obj", `${SQUARE}${face}`);
+        assert.deepEqual([placesIn(model).length, surfaceOf(model)], [6, 100], face);
+    }
+});
+
 test("a file can end in the middle of a line", async () => {
     for (const end of ["v", "v ", "f", "f 1/", "vt", "vn 1", "usemtl", "o", "\\"]) {
         assert.equal((await read("a.obj", `${SQUARE}f 1 2 3\n${end}`)).triangles.length / 3, 1, end);
@@ -179,6 +187,14 @@ test("the options in front of a picture's name are no part of it", async () => {
     const { materials, corners } = await read("a.obj", `mtllib a.mtl\n${ON_PICTURE}`, others);
     assert.deepEqual([materials[0].picture?.name, materials[0].picture?.beyond], ["my wood.png", ["edge", "edge"]]);
     assert.deepEqual([...(corners.uvs ?? [])].slice(0, 6), [0.5, 1, 2.5, 1, 2.5, -3]);
+});
+
+test("the options of a picture can be in capitals, and have tabs between their numbers", async () => {
+    const mtl = "newmtl wood\nmap_Kd -S 2\t4 -O 0.5\t0.25 -CLAMP ON wood.png";
+    const others = { "a.mtl": mtl, "wood.png": new Uint8Array(1) };
+    const { materials, corners } = await read("a.obj", `mtllib a.mtl\n${ON_PICTURE}`, others);
+    assert.deepEqual([materials[0].picture?.name, materials[0].picture?.beyond], ["wood.png", ["edge", "edge"]]);
+    assert.deepEqual([...(corners.uvs ?? [])].slice(0, 6), [0.5, 0.75, 2.5, 0.75, 2.5, -3.25]);
 });
 
 test("the same picture can go on beyond its edges in one material, and end there in another one", async () => {
@@ -255,6 +271,13 @@ test("the numbers in it can be as long and as odd as programs write them", async
     const points = "v -0.00000000000000000001 1.00000000000000000000001 1e3\nv 1.5E+02 .5 -7.\nv +2 3 1e-400";
     const model = await read("a.obj", `${points}\nf 1//1 2//2 3//3`);
     assert.deepEqual(sidesIn(model), [150, 2.5, 1007]);
+});
+
+test("a normal can be of any length, as only the way that it points counts", async () => {
+    const normals = "vn 1e200 0 0\nvn 0 -0.002 0\nvn 0 0 1e999";
+    const { corners } = await read("a.obj", `${SQUARE}${normals}\nf 1//1 2//2 3//3`);
+    const [long, short, endless] = corners.normals ?? [];
+    assert.deepEqual([normalIn(long), normalIn(short), endless], [[1, 0, 0], [0, -1, 0], 0]);
 });
 
 test("what a compiler calls .obj is no model, and it says so", async () => {

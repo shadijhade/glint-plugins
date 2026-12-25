@@ -57,6 +57,13 @@ test("the printer is there the next time as it was typed", async () => {
     assert.deepEqual([next.fields["Printer height"], next.fields["Printer width"]], [10, 256]);
 });
 
+test("two sides of the printer that are typed one right after the other both count", async () => {
+    const { glint, page } = await pageFor({ "D:\\cube.stl": stlOf(CUBE) });
+    await Promise.all([page.fill("Printer width", 100), page.fill("Printer height", 10)]);
+    const next = await glint.run("Check for printing…", "D:\\cube.stl");
+    assert.deepEqual([next.fields["Printer width"], next.fields["Printer height"]], [100, 10]);
+});
+
 test("the faults are counted, and the model shows them in red", async () => {
     const { page } = await pageFor({ "D:\\cube.stl": FAULTY });
     assert.match(page.texts[0], /^Red: holes/);

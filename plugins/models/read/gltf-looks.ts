@@ -5,7 +5,8 @@ import { colorOf } from "../model/colors.ts";
 import { WHITE, type Beyond, type Material, type Numbers, type Texture, type Vector } from "../model/model.ts";
 import { say } from "../words.ts";
 import { notesOn, pictureBeside } from "./beside.ts";
-import { dataIn, decoded, entryAt, type Entries, type GltfFile, type PictureUse } from "./gltf-file.ts";
+import { dataIn, entryAt, type Entries, type GltfFile, type PictureUse } from "./gltf-file.ts";
+import { decoded } from "./text.ts";
 
 /** A material, which of the places that a corner has on pictures is meant for its own, and how that is moved. */
 export interface Look {

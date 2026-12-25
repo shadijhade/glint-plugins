@@ -1,10 +1,11 @@
 // Reads one .model of a 3MF: its objects, how they look, and where they stand.
 
 import type { Item } from "glint";
-import { tooLarge } from "../memory.ts";
+import { MOST_OBJECTS, tooLarge } from "../memory.ts";
 import { moreFloats, moreNumbers } from "../model/growing.ts";
 import { AS_IT_IS, type Matrix } from "../model/matrix.ts";
 import type { Floats, Numbers } from "../model/model.ts";
+import { NOWHERE } from "../model/points.ts";
 import type { Pause } from "../pause.ts";
 import { Looks } from "./threemf-looks.ts";
 import { paintedWith } from "./threemf-slicers.ts";
@@ -59,9 +60,6 @@ export interface Use {
     readonly matrix: Matrix;
 }
 
-/** The most objects that are read, counted again where one is used. Each takes some hundred bytes of memory. */
-export const MOST_OBJECTS = 1_000_000;
-
 const UNITS: Record<string, number> = {
     micron: 0.001,
     millimeter: 1,
@@ -114,9 +112,9 @@ class PartReader implements ModelPart {
         const { triangles, group, look } = this.#object;
         const at = triangles.to * 3;
         this.triangles = moreNumbers(this.triangles, at + 3);
-        this.triangles[at] = tags.number("v1");
-        this.triangles[at + 1] = tags.number("v2");
-        this.triangles[at + 2] = tags.number("v3");
+        this.triangles[at] = pointIn(tags, "v1");
+        this.triangles[at + 1] = pointIn(tags, "v2");
+        this.triangles[at + 2] = pointIn(tags, "v3");
         const own = tags.number("p1");
         if (group !== 0 || !Number.isNaN(own)) {
             const first = orElse(own, look);
@@ -137,7 +135,7 @@ class PartReader implements ModelPart {
 
     #enter(tags: Tags): void {
         if (tags.is("object") || tags.is("component") || tags.is("item")) this.#count += 1;
-        if (this.#count > MOST_OBJECTS) throw tooLarge();
+        if (this.#count + this.looks.count + this.about.size > MOST_OBJECTS) throw tooLarge();
         if (tags.is("model")) this.unit = UNITS[tags.text("unit") ?? "millimeter"] ?? 1;
         else if (tags.is("item")) this.plate.push(useIn(tags));
         else if (tags.is("component")) this.#object.parts.push(useIn(tags));
@@ -167,6 +165,12 @@ const objectIn = (tags: Tags, last: NewObject): NewObject => ({
 const emptyAt = (place: number): Range => ({ from: place, to: place });
 
 const orElse = (number: number, other: number): number => (Number.isNaN(number) ? other : number);
+
+/** The point that a triangle names. Among whole numbers, what is no number would be the first point. */
+function pointIn(tags: Tags, name: string): number {
+    const number = tags.number(name);
+    return number >= 0 && number < NOWHERE ? number : NOWHERE;
+}
 
 function useIn(tags: Tags): Use {
     const numbers = tags.text("transform")?.trim().split(/\s+/).map(Number) ?? [];

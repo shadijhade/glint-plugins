@@ -15,15 +15,21 @@ export interface Kinds {
 
 const NONE: Numbers = new Uint32Array(0);
 
+/** Whether something can be seen through a packed `color`. */
+const isSeeThrough = (color: number): boolean => color !== 0 && color >>> 24 < 255;
+
 export function kindsOf({ triangles, numbers }: Shape, { surfaces, surfaceOf, colors }: Coat): Kinds {
     const isPlain = surfaces.every(({ isClear, cut }) => !isClear && cut === 0);
-    if (isPlain && !colors?.some((color) => color !== 0 && color >>> 24 < 255)) return { cut: NONE, clear: NONE };
+    if (isPlain && !colors?.some(isSeeThrough)) return { cut: NONE, clear: NONE };
+    // One of its corners is enough.
+    const hasClear = (at: number) =>
+        colors !== undefined &&
+        (isSeeThrough(colors[at]) || isSeeThrough(colors[at + 1]) || isSeeThrough(colors[at + 2]));
     const kinds: { solid: number[]; cut: number[]; clear: number[] } = { solid: [], cut: [], clear: [] };
     for (let number = 0; number < triangles.length / 3; number += 1) {
         const own = numbers ? numbers[number] : number;
-        const { isClear, cut } = surfaces[surfaceOf ? surfaceOf[own] : 0];
-        const color = colors?.[own * 3] ?? 0;
-        const kind = isClear || (color !== 0 && color >>> 24 < 255) ? "clear" : cut > 0 ? "cut" : "solid";
+        const surface = surfaces[surfaceOf ? surfaceOf[own] : 0];
+        const kind = surface.isClear || hasClear(own * 3) ? "clear" : surface.cut > 0 ? "cut" : "solid";
         kinds[kind].push(number);
     }
     return {

@@ -1,7 +1,7 @@
 // How the triangles of a 3MF look: each names a group, and what its corners have of that. It is a material, a color or
 // a place on a picture.
 
-import { colorOfMaterial } from "../model/colors.ts";
+import { colorOfMaterial, isColored } from "../model/colors.ts";
 import { bitsOf, columnsOf, joinRows } from "../model/joined.ts";
 import type { Beyond, Floats, Model, Numbers, Texture } from "../model/model.ts";
 import { colorsOfCorners, isPlain } from "./colors.ts";
@@ -55,7 +55,9 @@ export function looksOf(model: Model, pictures: Map<Texture, Picture>): Looks {
             if (places && pictureOf[material] >= 0) {
                 return numbersOf(PICTURES + 1 + pictureOf[material] * 2, places.numbers, number);
             }
-            if (joined && corners.colors?.[number * 3]) return numbersOf(COLORS, joined.numbers, number);
+            if (joined && corners.colors && isColored(corners.colors, number * 3)) {
+                return numbersOf(COLORS, joined.numbers, number);
+            }
             return material === materialOf(first) ? "" : ` pid="${MATERIALS}" p1="${material}"`;
         },
     };

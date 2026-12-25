@@ -27,13 +27,12 @@ const KEY = "printer";
 
 export const keptPrinter = async (): Promise<Printer> => ({ ...FIRST, ...(await store.get(KEY)) });
 
-/** The fields for a `printer`. What the person changes is there the next time, and `change` gets it. */
-export function printerFields(printer: Printer, change: (printer: Printer) => void): Content {
-    const set = (part: Partial<Printer>) => {
-        const changed = { ...printer, ...part };
-        change(changed);
-        return store.set(KEY, changed);
-    };
+/**
+ * The fields for a `printer`. What the person changes is there the next time. `change` gets that part, and says how the
+ * printer is then: two fields can have been changed before the page is drawn again.
+ */
+export function printerFields(printer: Printer, change: (part: Partial<Printer>) => Printer): Content {
+    const set = (part: Partial<Printer>) => store.set(KEY, change(part));
     const side = (label: string, name: keyof Room) => {
         const typed = (length: number | null) => (length === null ? undefined : set({ [name]: length }));
         return ui.number(label, printer[name], { min: 1, unit: say("mm"), change: typed });

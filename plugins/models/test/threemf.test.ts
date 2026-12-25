@@ -4,46 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Model } from "../model/model.ts";
 import { paintedWith } from "../read/threemf-slicers.ts";
-import {
-    eight,
-    four,
-    joined,
-    partsOf,
-    placesIn,
-    read,
-    rounded,
-    sidesIn,
-    two,
-    volumeOf,
-    zipped,
-    type Packed,
-} from "./making.ts";
-
-const HEAD = `<?xml version="1.0"?>\n<!-- <object id="9"> isn't one -->\n`;
-
-/** A package with one model, which has these resources and these things on the plate. */
-const packageOf = (
-    resources: string,
-    items: string,
-    { unit = "millimeter", ...files }: Packed & { unit?: string } = {},
-) =>
-    zipped({
-        "3D/3dmodel.model": `${HEAD}<model unit="${unit}"><resources>${resources}</resources><build>${items}</build></model>`,
-        ...files,
-    });
-
-/** A corner of a box with sides of 1: four triangles that are closed and face outwards. `more` is what each has too. */
-const corner = (more: readonly string[] = []): string => {
-    const points = ["0 0 0", "1 0 0", "0 1 0", "0 0 1"].map((point) => {
-        const [x, y, z] = point.split(" ");
-        return `<vertex x="${x}" y="${y}" z="${z}"/>`;
-    });
-    const triangles = ["0 2 1", "0 1 3", "0 3 2", "1 2 3"].map((triangle, number) => {
-        const [a, b, c] = triangle.split(" ");
-        return `<triangle v1="${a}" v2='${b}' v3 = "${c}" ${more[number] ?? ""}/>`;
-    });
-    return `<mesh><vertices>${points.join("")}</vertices><triangles>${triangles.join("\n")}</triangles></mesh>`;
-};
+import { eight, four, joined, partsOf, placesIn, read, rounded, sidesIn, two, volumeOf, zipped } from "./making.ts";
+import { corner, packageOf } from "./packages.ts";
 
 const colorsAt = ({ corners }: Model, ...at: number[]) => at.map((one) => partsOf(corners.colors?.[one] ?? 0));
 
@@ -142,7 +104,8 @@ test("objects can lie in other models of the package, as those of Bambu Studio d
     const file = packageOf(resources, `<item objectid="8"/>`, {
         "3D/Objects/a_1.model": inside,
         "Metadata/model_settings.config": settings,
-        "Metadata/project_settings.config": `{ "filament_colour": [ "#FF8000", "#3366CC" ], "layer_height": "0.2" }`,
+        "Metadata/project_settings.config": `{ "default_filament_colour": [ "", "" ],
+            "filament_colour": [ "#FF8000", "#3366CC" ], "layer_height": "0.2" }`,
     });
     const model = await read("a.3mf", file);
     assert.deepEqual(model.parts, [{ name: "Body <1>", from: 0, to: 4 }]);
@@ -221,6 +184,16 @@ test("a few lines that ask for billions of objects are refused", async () => {
     const resources = `<object id="1"></object>${groups.join("")}`;
     const message = "It is too large for the memory that a plugin has";
     await assert.rejects(read("a.3mf", packageOf(resources, `<item objectid="41"/>`)), { message });
+});
+
+test("a triangle that doesn't say all three of its points is left out, and so is one with a point that isn't there", async () => {
+    const mesh = corner().replace(
+        "</triangles>",
+        `<triangle v1="1" v2="2"/><triangle v1="one" v2="1" v3="2"/><triangle v1="-2" v2="1" v3="2"/>
+        <triangle v1="1e99" v2="1" v3="2"/><triangle v1="0" v2="1" v3="4"/></triangles>`,
+    );
+    const model = await read("a.3mf", packageOf(`<object id="1">${mesh}</object>`, `<item objectid="1"/>`));
+    assert.deepEqual([model.triangles.length / 3, model.about.broken, volumeOf(model)], [4, 5, rounded(1 / 6)]);
 });
 
 test("a model is the same however its bytes come from the disk", async () => {

@@ -111,7 +111,8 @@ function aboutBy(name: string): Pick<About, "title" | "madeWith"> {
 
 /** What the 16 bits behind a triangle say of its color, or 0. Programs do that in two ways, and most of them don't. */
 function colorsIn(head: Uint8Array): (bits: number) => number {
-    const own = textOf(head.subarray(0, 80)).indexOf("COLOR=");
+    // One character for each byte, so that it is known at which byte the color stands.
+    const own = new TextDecoder("latin1").decode(head.subarray(0, 80)).indexOf("COLOR=");
     if (own < 0) return (bits) => (bits & 0x8000 ? packedColor(eight(bits >> 10), eight(bits >> 5), eight(bits)) : 0);
     const [red, green, blue] = head.subarray(own + 6);
     const ofAll = packedColor(red, green, blue);

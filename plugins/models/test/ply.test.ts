@@ -3,75 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { normalIn } from "../model/normals.ts";
-import { joined, partsOf, placesIn, read, sidesIn, workbench } from "./making.ts";
-
-/** An element: its properties as they stand in the head, and its rows. A list stands in a row as a list. */
-interface Element {
-    readonly properties: readonly string[];
-    readonly rows: readonly (readonly (number | readonly number[])[])[];
-}
-
-type Written = "ascii" | "binary_little_endian" | "binary_big_endian";
-
-/** Writes a number of a kind at the beginning of some bytes, of which it needs the first `size`. */
-const KINDS: Record<string, { size: number; write(view: DataView, value: number, isLittle: boolean): void }> = {
-    uchar: { size: 1, write: (view, value) => view.setUint8(0, value) },
-    int8: { size: 1, write: (view, value) => view.setInt8(0, value) },
-    ushort: { size: 2, write: (view, value, isLittle) => view.setUint16(0, value, isLittle) },
-    int: { size: 4, write: (view, value, isLittle) => view.setInt32(0, value, isLittle) },
-    uint32: { size: 4, write: (view, value, isLittle) => view.setUint32(0, value, isLittle) },
-    float: { size: 4, write: (view, value, isLittle) => view.setFloat32(0, value, isLittle) },
-    double: { size: 8, write: (view, value, isLittle) => view.setFloat64(0, value, isLittle) },
-};
-
-function plyOf(elements: Record<string, Element>, written: Written = "ascii", comments: readonly string[] = []) {
-    const head = Object.entries(elements).flatMap(([name, { properties, rows }]) => [
-        `element ${name} ${rows.length}`,
-        ...properties.map((property) => `property ${property}`),
-    ]);
-    const lines = ["ply", `format ${written} 1.0`, ...comments, ...head, "end_header\n"].join("\n");
-    const rows = Object.values(elements).flatMap(({ properties, rows }) =>
-        rows.map((row) =>
-            written === "ascii" ? textOf(row) : bytesOf(row, properties, written === "binary_little_endian"),
-        ),
-    );
-    return joined(new TextEncoder().encode(lines), ...rows);
-}
-
-const textOf = (row: Element["rows"][number]): Uint8Array =>
-    new TextEncoder().encode(
-        `${row.map((value) => (typeof value === "number" ? value : [value.length, ...value].join(" "))).join(" ")}\n`,
-    );
-
-function bytesOf(row: Element["rows"][number], properties: readonly string[], isLittle: boolean): Uint8Array {
-    const numberOf = (kind: string, value: number) => {
-        const bytes = new Uint8Array(KINDS[kind].size);
-        KINDS[kind].write(new DataView(bytes.buffer), value, isLittle);
-        return bytes;
-    };
-    const parts = row.flatMap((value, at) => {
-        const [kind, length, entry] = properties[at].split(" ");
-        if (typeof value === "number") return [numberOf(kind, value)];
-        return [numberOf(length, value.length), ...value.map((one) => numberOf(entry, one))];
-    });
-    return joined(...parts);
-}
-
-const PLACE = ["float x", "float y", "float z"];
-const FACE = ["list uchar int vertex_indices"];
-
-/** A square and what stands behind the places of its points. */
-const square = (more: readonly number[] = []) => [
-    [0, 0, 0, ...more],
-    [4, 0, 0, ...more],
-    [4, 3, 0, ...more],
-    [0, 3, 0, ...more],
-];
-
-const SQUARE: Record<string, Element> = {
-    vertex: { properties: PLACE, rows: square() },
-    face: { properties: FACE, rows: [[[0, 1, 2, 3]]] },
-};
+import { partsOf, placesIn, read, sidesIn, workbench } from "./making.ts";
+import { FACE, PLACE, plyOf, SQUARE, square } from "./plies.ts";
 
 test("a point that no face has is no part of the model, for the columns too", async () => {
     const vertex = { properties: PLACE, rows: [...square(), [900, 900, 900]] };
@@ -124,6 +57,15 @@ test("a text can have the line ends of any system", async () => {
     }
 });
 
+test("a comment can have the words in it that end the head", async () => {
+    const comments = ["comment what is before end_header", "obj_info end_header"];
+    for (const written of ["ascii", "binary_little_endian"] as const) {
+        assert.deepEqual(sidesIn(await read("a.ply", plyOf(SQUARE, written, comments))), [4, 3, 0], written);
+    }
+    const text = new TextDecoder().decode(plyOf(SQUARE));
+    assert.deepEqual(sidesIn(await read("a.ply", text.replace("end_header", " end_header "))), [4, 3, 0]);
+});
+
 test("a face can have hundreds of corners", async () => {
     const around = Array.from({ length: 300 }, (_, at) => [
         Math.cos((at / 150) * Math.PI),
@@ -171,6 +113,18 @@ test("points and faces have colors, and can let something through", async () => 
     assert.equal((await read("a.ply", plyOf(half))).corners.colors, undefined);
 });
 
+test("how solid a point is can stand there as another kind of number than its color", async () => {
+    const properties = [...PLACE, "uchar red", "uchar green", "ushort blue", "float alpha"];
+    for (const [alpha, solid] of [
+        [1, 255],
+        [0.2, 51],
+    ]) {
+        const vertex = { properties, rows: square([10, 20, 65535, alpha]) };
+        const { corners } = await read("a.ply", plyOf({ vertex, face: SQUARE.face }, "binary_little_endian"));
+        assert.deepEqual(partsOf(corners.colors?.[0] ?? 0), [10, 20, 255, solid]);
+    }
+});
+
 test("strips of triangles all face the same way, and a -1 ends one", async () => {
     const elements = {
         vertex: {
@@ -190,6 +144,19 @@ test("strips of triangles all face the same way, and a -1 ends one", async () =>
     for (let at = 0; at < 9; at += 3) {
         const [[ax, ay], [bx, by], [cx, cy]] = places.slice(at, at + 3);
         assert.ok((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0, `triangle ${at / 3}`);
+    }
+});
+
+test("the columns count the triangles in strips too", async () => {
+    // One strip of three points takes as many bytes as a face, and one of four takes more.
+    for (const [strip, count] of [
+        [[0, 1, 2], 1],
+        [[0, 1, 3, 2], 2],
+    ] as const) {
+        const tristrips = { properties: ["list uchar int vertex_indices"], rows: [[strip]] };
+        const file = plyOf({ vertex: SQUARE.vertex, tristrips }, "binary_little_endian");
+        const glint = await workbench({ files: { "D:\\a.ply": file } });
+        assert.equal((await glint.columns("D:\\a.ply"))["Triangles"], count);
     }
 });
 
@@ -270,6 +237,13 @@ test("where a picture lies, the colors of points and faces don't count, as a sca
         const alone = await read("a.ply", ply);
         assert.deepEqual(partsOf(alone.corners.colors?.[2] ?? 0), [90, 60, 30, 255]);
     }
+});
+
+test("one number of a point says nothing about its place on the picture", async () => {
+    const vertex = { properties: [...PLACE, "float t"], rows: square([0.5]) };
+    const ply = plyOf({ vertex, face: SQUARE.face }, "ascii", ["comment TextureFile skin.jpg"]);
+    const { corners } = await read("a.ply", ply, { "skin.jpg": new Uint8Array(1) });
+    assert.equal(corners.uvs, undefined);
 });
 
 test("a picture can have a name in any language", async () => {

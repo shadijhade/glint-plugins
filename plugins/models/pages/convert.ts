@@ -93,7 +93,7 @@ function pictureOf({ stage, target, ups }: State, shown: Opened): Content {
 function targetFields(state: State): Content {
     const { target } = state;
     const set = (part: Partial<Target>) => {
-        state.target = { ...target, ...part };
+        state.target = { ...state.target, ...part };
         return store.set(KEY, state.target);
     };
     const { unit, up } = target.frame;
@@ -101,8 +101,8 @@ function targetFields(state: State): Content {
     return [
         ui.choice(say("New format"), target.type, formats, { change: (type) => set({ type }) }),
         !FORMATS[target.type].frame && [
-            unitField(say("New unit"), unit, (unit) => set({ frame: { unit, up } })),
-            upField(say("New up axis"), up, (up) => set({ frame: { unit, up } })),
+            unitField(say("New unit"), unit, (unit) => set({ frame: { ...state.target.frame, unit } })),
+            upField(say("New up axis"), up, (up) => set({ frame: { ...state.target.frame, up } })),
         ],
     ];
 }

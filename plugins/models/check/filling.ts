@@ -1,10 +1,9 @@
 // Finds the triangles that fill a hole.
 
 import type { Floats, Numbers } from "../model/model.ts";
-import { cornersAround } from "../model/normals.ts";
 import { cutPolygon } from "../model/polygon.ts";
 import { areaOf } from "./area.ts";
-import { nextOf } from "./edges.ts";
+import { Edges, nextOf } from "./edges.ts";
 import type { Mesh } from "./mesh.ts";
 
 /** Around a hole with more edges than this, not all ways to fill it are compared. */
@@ -13,26 +12,26 @@ const FEW = 64;
 /** Says for a ring of points which of its corners are joined to triangles: three places in the ring for each. */
 export type Fill = (ring: readonly number[]) => readonly number[];
 
+/** Whether an edge between two points would be one too many. */
+type IsTaken = (one: number, other: number) => boolean;
+
 /** Fills holes in a mesh so that the new surface is as small as it can be: that is flat, or goes on around an edge. */
-export function fillFor({ points, triangles }: Mesh): Fill {
-    const around = cornersAround(points.length / 3, triangles);
-    /** Whether there is an edge between two points. A second one there would have too many triangles. */
-    const hasEdge = (one: number, other: number): boolean => {
-        for (let at = around.starts[one]; at < around.starts[one + 1]; at += 1) {
-            const next = nextOf(around.corners[at]);
-            if (triangles[next] === other || triangles[nextOf(next)] === other) return true;
-        }
-        return false;
+export function fillFor(mesh: Mesh): Fill {
+    const edges = new Edges(mesh);
+    const isThere: IsTaken = (one, other) => edges.between(one, other).length > 0;
+    // Two holes can have the same two points, and only one of them can have the edge between those.
+    const isTaken: IsTaken = (one, other) => edges.isNew(one, other) || isThere(one, other);
+    const small = (ring: readonly number[]) =>
+        leastArea(mesh.points, ring, isTaken) ?? leastArea(mesh.points, ring, isThere);
+    return (ring) => {
+        const corners = (ring.length <= FEW ? small(ring) : undefined) ?? cutPolygon(ring, mesh.points);
+        for (let at = 0; at < corners.length; at += 1) edges.add(ring[corners[at]], ring[corners[nextOf(at)]]);
+        return corners;
     };
-    return (ring) => (ring.length <= FEW ? leastArea(points, ring, hasEdge) : undefined) ?? cutPolygon(ring, points);
 }
 
 /** Tries all ways to cut a small ring into triangles. What is best for a part of it, is part of the best for more. */
-function leastArea(
-    points: Floats,
-    ring: readonly number[],
-    hasEdge: (one: number, other: number) => boolean,
-): number[] | undefined {
+function leastArea(points: Floats, ring: readonly number[], isTaken: IsTaken): number[] | undefined {
     const count = ring.length;
     /** How small the part of the ring between two corners can be, and the corner of the triangle at its edge. */
     const least = new Float64Array(count * count);
@@ -42,7 +41,7 @@ function leastArea(
             const to = from + span;
             const part = from * count + to;
             least[part] = Infinity;
-            if (span < count - 1 && hasEdge(ring[from], ring[to])) continue;
+            if (span < count - 1 && isTaken(ring[from], ring[to])) continue;
             for (let third = from + 1; third < to; third += 1) {
                 const rest = least[from * count + third] + least[third * count + to];
                 const area = rest + areaOf(points, ring[from], ring[third], ring[to]);

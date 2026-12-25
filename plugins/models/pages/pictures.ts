@@ -100,7 +100,7 @@ function settingsFields(state: State): Content {
     const { settings, sight, ups } = state;
     const { shown } = sight;
     const set = (part: Partial<Settings>) => {
-        state.settings = { ...settings, ...part };
+        state.settings = { ...state.settings, ...part };
         return store.set(KEY, state.settings);
     };
     const side = (label: string, name: keyof Size) => {

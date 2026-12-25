@@ -107,10 +107,12 @@ function mapIn(text: string): { name: string; scale: Pair; move: Pair; isClamped
     for (;;) {
         const [option, key, value] = NUMBERS.exec(name) ?? WORD.exec(name) ?? [];
         if (option === undefined) return { name, scale, move, isClamped };
-        const [across, up = 1] = value.trim().split(/\s+/).map(Number);
-        if (key === "s") scale = [across, up];
-        if (key === "o") move = [across, value.trim().includes(" ") ? up : 0];
-        if (key === "clamp") isClamped = value === "on";
+        const kind = key.toLowerCase();
+        // The number for up can be left out.
+        const [across, up] = value.trim().split(/\s+/).map(Number);
+        if (kind === "s") scale = [across, up ?? 1];
+        if (kind === "o") move = [across, up ?? 0];
+        if (kind === "clamp") isClamped = value.toLowerCase() === "on";
         name = name.slice(option.length);
     }
 }

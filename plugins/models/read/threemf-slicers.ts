@@ -2,6 +2,7 @@
 // where to print in another way. Bambu Studio, OrcaSlicer and PrusaSlicer do it nearly alike.
 
 import type { Item } from "glint";
+import { MOST_OBJECTS, tooLarge } from "../memory.ts";
 import { tagsIn, type Tags } from "./xml.ts";
 import { unpacked, unpackedParts, type Entry } from "./zip.ts";
 
@@ -45,6 +46,8 @@ class PartsReader {
     #parts: SlicerPart[] = [];
     /** The filament of an object, for the parts that don't have one of their own. */
     #filament = 1;
+    /** How many objects and parts there are so far. */
+    #count = 0;
 
     constructor(objects: Map<number, SlicerPart[]>) {
         this.#objects = objects;
@@ -52,6 +55,8 @@ class PartsReader {
 
     take(tags: Tags): void {
         if (tags.isEnd) return;
+        if (tags.is("object") || tags.is("part") || tags.is("volume")) this.#count += 1;
+        if (this.#count > MOST_OBJECTS) throw tooLarge();
         if (tags.is("object")) {
             this.#parts = [];
             this.#filament = 1;
@@ -81,10 +86,16 @@ class PartsReader {
     }
 }
 
-/** The colors of the filaments in the settings, which are JSON from one slicer and lines from the other. */
+/** The most letters of a list of colors that are looked at. A thousand filaments have fewer. */
+const MOST_LETTERS = 1 << 16;
+
+/**
+ * The colors of the filaments in the settings, which are JSON from one slicer and lines from the other. The colors that
+ * new filaments get can stand before them, under a longer name.
+ */
 function colorsIn(settings: string): string[] {
-    const [, list] = /"?filament_colou?r"?\s*[:=]\s*(\[[^\]]*|.*)/.exec(settings) ?? [];
-    return list?.match(/#[\da-f]{6}/gi) ?? [];
+    const [, list] = /(?<![a-z_])filament_colou?r"?\s*[:=]\s*(\[[^\]]*|.*)/.exec(settings) ?? [];
+    return list?.slice(0, MOST_LETTERS).match(/#[\da-f]{6}/gi) ?? [];
 }
 
 /**

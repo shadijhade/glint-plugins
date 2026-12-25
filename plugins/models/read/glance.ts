@@ -115,7 +115,8 @@ async function usedPoints(item: Item, head: Head, pause: Pause): Promise<Uint8Ar
 
 /** How many triangles there are, if each face is one. With bytes, a file has just the right size then. */
 function trianglesBy({ written, elements, size }: Head, whole: number): number | undefined {
-    if (written === "ascii") return undefined;
+    const hasStrips = elements.some(({ name, count }) => name === "tristrips" && count > 0);
+    if (written === "ascii" || hasStrips) return undefined;
     const bytes = elements.reduce((sum, element) => sum + element.count * rowOf(element), size);
     return bytes === whole ? (elements.find(({ name }) => name === "face")?.count ?? 0) : undefined;
 }

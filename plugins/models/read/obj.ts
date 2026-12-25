@@ -3,7 +3,7 @@
 import type { Item } from "glint";
 import { Builder } from "../model/builder.ts";
 import { Cloud } from "../model/cloud.ts";
-import { colorOf, packedColor } from "../model/colors.ts";
+import { colorOf, madeSolid, packedColor } from "../model/colors.ts";
 import { moreFloats, moreNumbers } from "../model/growing.ts";
 import { PLAIN, type Floats, type Model, type Numbers, type Up } from "../model/model.ts";
 import { packedNormal } from "../model/normals.ts";
@@ -114,8 +114,9 @@ class ObjReader {
     #addUv(words: Words): void {
         const at = this.#uvCount * 2;
         this.#uvs = moreFloats(this.#uvs, at + 2);
-        this.#uvs[at] = words.number();
-        this.#uvs[at + 1] = words.number();
+        // The second number can be left out.
+        this.#uvs[at] = words.number() || 0;
+        this.#uvs[at + 1] = words.number() || 0;
         this.#uvCount += 1;
     }
 
@@ -125,19 +126,20 @@ class ObjReader {
         this.#normalCount += 1;
     }
 
-    /** Reads a polygon: corners such as 5, 5/2, 5/2/7 or 5//7. */
+    /** Reads a polygon: corners such as 5, 5/2, 5/2/7 or 5//7. One can also end with a slash. */
     #addPolygon(words: Words): void {
         const { bytes } = words;
+        const isNumberHere = () => bytes[words.at] > BLANK && bytes[words.at] !== SLASH;
         let count = 0;
         for (let next = words.next(); next !== LINE_END && next !== HASH; next = words.next(), count += 1) {
             this.#corners[count] = indexOf(words.number(), this.#pointCount);
             this.#cornerUvs[count] = this.#cornerNormals[count] = NOWHERE;
             if (bytes[words.at] !== SLASH) continue;
             words.at += 1;
-            if (bytes[words.at] !== SLASH) this.#cornerUvs[count] = indexOf(words.number(), this.#uvCount);
+            if (isNumberHere()) this.#cornerUvs[count] = indexOf(words.number(), this.#uvCount);
             if (bytes[words.at] !== SLASH) continue;
             words.at += 1;
-            this.#cornerNormals[count] = indexOf(words.number(), this.#normalCount);
+            if (isNumberHere()) this.#cornerNormals[count] = indexOf(words.number(), this.#normalCount);
         }
         const builder = this.#builder;
         const known = builder.points.count;
@@ -160,12 +162,16 @@ class ObjReader {
         const builder = this.#builder;
         const [corners, uvs, normals] = [this.#corners, this.#cornerUvs, this.#cornerNormals];
         builder.add(this.#ring[a], this.#ring[b], this.#ring[c]);
-        if (normals[a] !== NOWHERE) {
+        if (Math.min(normals[a], normals[b], normals[c]) !== NOWHERE) {
             builder.normal(this.#normals[normals[a]], this.#normals[normals[b]], this.#normals[normals[c]]);
         }
         const [colors, material] = [this.#colors, this.#material];
-        if (!material?.picture || uvs[a] === NOWHERE) {
-            if (colors) builder.color(colors[corners[a]], colors[corners[b]], colors[corners[c]]);
+        const isOnPicture = Math.max(uvs[a], uvs[b], uvs[c]) !== NOWHERE;
+        if (!material?.picture || !isOnPicture) {
+            if (!colors) return;
+            // How solid it is there, only the material says.
+            const colorAt = (corner: number) => madeSolid(colors[corners[corner]], material?.solid ?? 1);
+            builder.color(colorAt(a), colorAt(b), colorAt(c));
             return;
         }
         // The points of a scan have the colors of its picture too, and both together would be too dark.
@@ -245,6 +251,6 @@ function unitIn(head: string): number | undefined {
 
 /** Where a number of a face leads. It counts from 1 on, or backwards from the last one. */
 function indexOf(number: number, count: number): number {
-    if (number > 0) return number - 1;
+    if (number > 0) return number <= count ? number - 1 : NOWHERE;
     return number < 0 && number >= -count ? count + number : NOWHERE;
 }

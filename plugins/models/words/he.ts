@@ -72,7 +72,7 @@ export const he = {
         other: "{n} משולשים פגומים הושמטו",
     },
     "As it is": "כפי שהוא",
-    Edges: "קצוות",
+    Edges: "צלעות",
     Shape: "צורה",
     Show: "הצגה",
     "Save pictures of {n} models": {
@@ -111,7 +111,7 @@ export const he = {
     "Go on checking": "המשך לבדוק",
     "Repair {n} models": { one: "תקן", two: "תקן {n} מודלים", other: "תקן {n} מודלים" },
     "Red: holes, and triangles that face inwards. Orange: edges that more than two triangles share.":
-        "אדום: חורים ומשולשים שפונים פנימה. כתום: קצוות שיותר משני משולשים חולקים.",
+        "אדום: חורים ומשולשים שפונים פנימה. כתום: צלעות שיותר משני משולשים חולקים.",
     "It is tiny. If its numbers aren't millimeters, convert it and choose its unit there":
         "הוא זעיר. אם המספרים שלו אינם מילימטרים, המר אותו ובחר שם את היחידה שלו",
     "Loose parts": "חלקים נפרדים",
@@ -133,11 +133,11 @@ export const he = {
     "A printer will have trouble with it. Repair writes a mended copy next to it":
         "למדפסת יהיו קשיים איתו. תיקון כותב עותק מתוקן לידו",
     "Some surfaces meet at one edge, so a slicer has to guess what is inside. Most get it right":
-        "כמה משטחים נפגשים בקצה אחד, ולכן תוכנת פריסה צריכה לנחש מה בפנים. רובן צודקות",
+        "כמה משטחים נפגשים בצלע אחת, ולכן תוכנת פריסה צריכה לנחש מה בפנים. רובן צודקות",
     Ready: "מוכן",
     "Nearly ready": "כמעט מוכן",
     "Needs repair": "דורש תיקון",
-    "Shared edges": "קצוות משותפים",
+    "Shared edges": "צלעות משותפות",
     Holes: "חורים",
     "Triangles facing inwards": "משולשים שפונים פנימה",
     "Triangles there twice": "משולשים כפולים",

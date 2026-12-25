@@ -2,9 +2,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { faultsOf } from "../check/faults.ts";
+import { faultsOf, isSound } from "../check/faults.ts";
 import { repaired } from "../check/repair.ts";
-import type { Model } from "../model/model.ts";
+import type { Model, Vector } from "../model/model.ts";
 import {
     box,
     boxWithSliver,
@@ -95,6 +95,79 @@ test("triangles that are there twice or have no area go, and leave no gap", asyn
     assert.equal(model.triangles.length / 3, 14);
 });
 
+test("a triangle without area stays where four triangles would share an edge without it", async () => {
+    // The third point is in the middle of the first edge, and has an edge to the far corner already.
+    const [a, b, c, d, e, f]: Vector[] = [
+        [0, 0, 0],
+        [10, 0, 0],
+        [5, 0, 0],
+        [5, 10, 0],
+        [2, 5, 6],
+        [8, 5, 6],
+    ];
+    const [left, right]: Triangle[][] = [
+        [
+            [a, c, e],
+            [c, d, e],
+            [d, a, e],
+        ],
+        [
+            [c, b, f],
+            [b, d, f],
+            [d, c, f],
+        ],
+    ];
+    const peaks: Triangle[] = [[a, b, c], [b, a, d], ...left, ...right];
+    // The two sides of a flat body, where two of them would get the same edge.
+    const [g, h]: Vector[] = [
+        [0, 10, 0],
+        [0, 5, 0],
+    ];
+    const flat: Triangle[] = [
+        [a, c, g],
+        [a, b, c],
+        [a, h, b],
+        [g, h, a],
+        [g, c, h],
+        [c, b, h],
+    ];
+    for (const triangles of [peaks, flat]) {
+        assert.ok(isSound((await faultsOf(modelOf(triangles), noPause)).counts));
+        const { counts } = await faultsOf(await mended(triangles), noPause);
+        assert.deepEqual(counts, { holes: 0, turned: 0, crowded: 0, doubles: 0, empty: 1, loose: 1 });
+    }
+});
+
+test("a flat spike goes together with the triangle without area at its foot", async () => {
+    const [a, b, c] = BOX[0];
+    const tip: Vector = [c[0] * 2 - b[0], c[1] * 2 - b[1], c[2] * 2 - b[2]];
+    const model = await mended([...without(BOX, 0), [tip, b, c], [b, tip, a], [tip, c, a]]);
+    await assertSound(model, 1000);
+    assert.equal(model.triangles.length / 3, 12);
+});
+
+test("two holes that meet at two points don't both get the edge between those", async () => {
+    // A tunnel from the top to the bottom. Its two walls meet in a point on the left and in one on the right.
+    const [left, right]: Vector[] = [
+        [-1, 0, 0],
+        [1, 0, 0],
+    ];
+    const [front, back, low, deep]: Vector[] = [
+        [0, -3, 4],
+        [0, 3, 4],
+        [0, -3, -4],
+        [0, 3, -4],
+    ];
+    const model = await mended([
+        [left, back, deep],
+        [low, right, front],
+        [back, right, deep],
+        [left, low, front],
+    ]);
+    await assertSound(model, 24);
+    assert.equal(model.triangles.length / 3, 8);
+});
+
 test("of a surface that a program has written from both sides, one stays", async () => {
     const backs = BOX.map(turned);
     for (const missing of [[], [0], [0, 5, 6]]) {
@@ -104,14 +177,29 @@ test("of a surface that a program has written from both sides, one stays", async
     }
 });
 
+/** A cube whose corners a program has rounded in two ways, so that there are cracks at them. */
+const CRACKED = BOX.map(([a, b, c], number): Triangle =>
+    number % 2 === 0 ? [[a[0] + 1e-5, a[1], a[2] - 1e-5], b, c] : [a, b, c],
+);
+
 test("points that a program has rounded in two ways become one again", async () => {
-    const moved = BOX.map(([a, b, c], number): Triangle =>
-        number % 2 === 0 ? [[a[0] + 1e-5, a[1], a[2] - 1e-5], b, c] : [a, b, c],
-    );
-    assert.ok((await faultsOf(modelOf(moved), noPause)).counts.holes > 0);
-    const model = await mended(moved);
+    assert.ok((await faultsOf(modelOf(CRACKED), noPause)).counts.holes > 0);
+    const model = await mended(CRACKED);
     const { counts } = await faultsOf(model, noPause);
     assert.deepEqual([counts.holes, counts.empty, counts.loose, model.triangles.length / 3], [0, 0, 1, 12]);
+});
+
+test("a crack is closed where another part touches it too, and the two parts stay two", async () => {
+    // The first cube has no side where the second one stands, so its open edges meet the cracks there.
+    const open = without(box([10, 10, 10], [-10, 0, 0]), 10, 11);
+    const source = await read("a.obj", `o open\n${objLines(open)}\no cracked\n${objLines(CRACKED)}`);
+    const model = await repaired(source, noPause);
+    const { counts } = await faultsOf(model, noPause);
+    assert.deepEqual([counts.holes, counts.empty, counts.loose], [0, 0, 2]);
+    assert.deepEqual(model.parts, [
+        { name: "open", from: 0, to: 12 },
+        { name: "cracked", from: 12, to: 24 },
+    ]);
 });
 
 test("a wall between two bodies that share it goes, so that they are one", async () => {

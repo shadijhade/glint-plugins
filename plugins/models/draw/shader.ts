@@ -1,5 +1,6 @@
 // Says what color a triangle has at a place of a picture: its material's, in the light that falls on it there.
 
+import { isColored } from "../model/colors.ts";
 import type { Floats, Numbers } from "../model/model.ts";
 import type { Camera } from "./camera.ts";
 import type { Coat, Surface } from "./coats.ts";
@@ -20,6 +21,9 @@ const [EDGE_DARK, EDGE_WIDE, EDGE_FROM] = [0.7, 1.2, 2.5];
 
 /** How much darker and how much brighter a surface is where it is seen from the side. */
 const [RIM_DARK, RIM_BRIGHT] = [0.4, 0.09];
+
+/** How solid something is, from 0 to 1, by the 256 steps that a color has for that. */
+const SOLID = Float32Array.from({ length: 256 }, (_, step) => step / 255);
 
 /** How round the edge of the shadow is: it begins that much before a surface faces away from the lamp. */
 const ROUND = 0.3;
@@ -89,7 +93,7 @@ export class Shader implements Shades {
         color[1] = surface.green;
         color[2] = surface.blue;
         color[3] = surface.solid;
-        if (colors && colors[own * 3] !== 0) this.#mix(colors, own * 3);
+        if (colors && isColored(colors, own * 3)) this.#mix(colors, own * 3);
         if (uvs && surface.texels) this.#cover(surface.texels, uvs, own * 6);
         if (!surface.isLit) this.#light(surface);
         if (!this.#hasEdges) return;
@@ -193,19 +197,20 @@ export class Shader implements Shades {
         place[NEAR] = near * scale;
     }
 
-    /** Takes the packed colors of the corners, from `at` on, in place of the material's. */
+    /** Takes the packed colors of the corners, from `at` on, in place of the material's. One without any keeps that. */
     #mix(colors: Numbers, at: number): void {
         const place = this.#place;
         const color = this.color;
         const [a, b, c] = [colors[at], colors[at + 1], colors[at + 2]];
-        for (let part = 0; part < 3; part += 1) {
+        for (let part = 0; part < 4; part += 1) {
             const from = part * 8;
+            const steps = part < 3 ? BRIGHT : SOLID;
+            const own = color[part];
             color[part] =
-                place[FIRST] * BRIGHT[(a >> from) & 255] +
-                place[SECOND] * BRIGHT[(b >> from) & 255] +
-                place[THIRD] * BRIGHT[(c >> from) & 255];
+                place[FIRST] * (a === 0 ? own : steps[(a >> from) & 255]) +
+                place[SECOND] * (b === 0 ? own : steps[(b >> from) & 255]) +
+                place[THIRD] * (c === 0 ? own : steps[(c >> from) & 255]);
         }
-        color[3] *= (place[FIRST] * (a >>> 24) + place[SECOND] * (b >>> 24) + place[THIRD] * (c >>> 24)) / 255;
     }
 
     /** Lays the picture on the color, where the corners say in `uvs` from `at` on. */

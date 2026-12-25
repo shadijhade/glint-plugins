@@ -1,18 +1,19 @@
 // 3MF: a ZIP with models in it, whose objects are made of others and stand on a plate.
 
 import type { Item } from "glint";
-import { tooLarge } from "../memory.ts";
+import { MOST_OBJECTS, tooLarge } from "../memory.ts";
 import { Builder } from "../model/builder.ts";
 import { AS_IT_IS, both, isMirrored, moved, type Matrix } from "../model/matrix.ts";
 import { PLAIN, WHITE, type Material, type Model } from "../model/model.ts";
 import { NOWHERE } from "../model/points.ts";
 import { EVERY, type Pause } from "../pause.ts";
 import { say } from "../words.ts";
-import { colorFrom, type Group } from "./threemf-looks.ts";
-import { MOST_OBJECTS, readPart, type ModelObject, type ModelPart, type Use } from "./threemf-part.ts";
+import { decoded } from "./text.ts";
+import { colorFrom, type Group, type PackedPicture } from "./threemf-looks.ts";
+import { readPart, type ModelObject, type ModelPart, type Use } from "./threemf-part.ts";
 import { readSlicer, type Slicer, type SlicerPart } from "./threemf-slicers.ts";
 import { tagsIn } from "./xml.ts";
-import { entriesOf, unpacked, unpackedParts, type Entry } from "./zip.ts";
+import { entriesOf, keyOf, unpacked, unpackedParts, type Entry } from "./zip.ts";
 
 export async function readThreeMf(item: Item, pause: Pause): Promise<Model> {
     const entries = await entriesOf(item);
@@ -23,7 +24,7 @@ export async function readThreeMf(item: Item, pause: Pause): Promise<Model> {
 /** The picture that the program which wrote the 3MF `item` has put into it, if any. */
 export async function pictureIn(item: Item): Promise<Uint8Array<ArrayBuffer> | undefined> {
     const entries = await entriesOf(item);
-    const picture = entryFor(entries, (await pathOf("thumbnail", item, entries)) ?? "");
+    const picture = entries.get(keyOf((await pathOf("thumbnail", item, entries)) ?? ""));
     return picture && unpacked(item, picture);
 }
 
@@ -36,9 +37,6 @@ async function pathOf(kind: string, item: Item, entries: ReadonlyMap<string, Ent
     }
     return undefined;
 }
-
-const entryFor = (entries: ReadonlyMap<string, Entry>, path: string): Entry | undefined =>
-    entries.get(path.replace(/^\//, "").toLowerCase());
 
 /** Triangles of an object, and how they are to be added: all of them, or those from `from` on up to `to`. */
 interface Piece {
@@ -57,6 +55,8 @@ class PackageReader {
     readonly #slicer: Slicer;
     readonly #pause: Pause;
     readonly #parts = new Map<string, Promise<ModelPart>>();
+    /** The materials with a picture on them, by its file and how it goes on beyond its edges. */
+    readonly #covered = new Map<string, Material>();
     readonly #builder = new Builder();
     readonly #filaments: readonly Material[];
     /** The objects that the one which is added now is in. */
@@ -91,27 +91,35 @@ class PackageReader {
     }
 
     #part(path: string): Promise<ModelPart> {
-        const name = path.replace(/^\//, "").toLowerCase();
-        const part = this.#parts.get(name) ?? this.#readPart(name);
-        this.#parts.set(name, part);
+        const key = keyOf(path);
+        const part = this.#parts.get(key) ?? this.#readPart(key);
+        this.#parts.set(key, part);
         return part;
     }
 
-    async #readPart(name: string): Promise<ModelPart> {
-        const entry = this.#entries.get(name);
+    async #readPart(key: string): Promise<ModelPart> {
+        const entry = this.#entries.get(key);
         if (!entry) throw new Error(say("There is no 3D model in it"));
         const part = await readPart(this.#item, entry, this.#pause);
-        for (const { picture, materials } of part.looks.groups.values()) {
-            const packed = part.looks.pictures.get(picture);
-            const file = packed && entryFor(this.#entries, packed.path);
-            if (!file) continue;
-            const bytes = await unpacked(this.#item, file);
-            materials.push({
-                ...WHITE,
-                picture: { name: file.name.replace(/^.*\//, ""), bytes, beyond: packed.beyond },
-            });
+        const { groups, pictures } = part.looks;
+        for (const { picture, materials } of groups.values()) {
+            const packed = pictures.get(picture);
+            const material = packed && (await this.#coveredWith(packed));
+            if (material) materials.push(material);
         }
         return part;
+    }
+
+    /** The material with a picture on it, or nothing when that isn't there. Many groups can have the same one. */
+    async #coveredWith({ path, beyond }: PackedPicture): Promise<Material | undefined> {
+        const file = this.#entries.get(keyOf(path));
+        const use = `${beyond} ${file?.at}`;
+        const known = this.#covered.get(use);
+        if (known || !file) return known;
+        const bytes = await unpacked(this.#item, file);
+        const material = { ...WHITE, picture: { name: decoded(file.name).replace(/^.*\//, ""), bytes, beyond } };
+        this.#covered.set(use, material);
+        return material;
     }
 
     /** Adds an object with all that is in it. `sliced` is what a slicer says of the parts that it has. */

@@ -1,6 +1,6 @@
 // The colors of a model as formats have them that keep them in another way than `Model` does.
 
-import { colorOf, colorOfMaterial } from "../model/colors.ts";
+import { colorOf, colorOfMaterial, isColored } from "../model/colors.ts";
 import { PLAIN, WHITE, type Material, type Model, type Numbers } from "../model/model.ts";
 
 const ALL_WHITE = colorOf(1, 1, 1);
@@ -50,12 +50,15 @@ export function colorsOfCorners(model: Model): Numbers | undefined {
 /**
  * The same model for formats that multiply the color of a corner with that of its material. In a `Model` it stands in
  * its place, so here a material is white where the corners have colors, and corners are white where they have none.
+ *
+ * An OBJ has colors for all of its points or for none, and no room in them for how solid they are. So for one,
+ * `isObj`, corners have the color of their material instead, and the material says how solid they are.
  */
-export function multiplied(model: Model): Model {
+export function multiplied(model: Model, isObj = false): Model {
     const { colors } = model.corners;
     if (!colors) return model;
     if (model.triangles.length === 0) {
-        return { ...model, corners: { colors: colors.map((color) => color || ALL_WHITE) } };
+        return { ...model, corners: { ...model.corners, colors: colors.map((color) => color || ALL_WHITE) } };
     }
     const materials = [...model.materials];
     const whites = new Map<number, number>();
@@ -65,23 +68,24 @@ export function multiplied(model: Model): Model {
         const own = model.materialOf ? model.materialOf[number] : 0;
         const at = number * 3;
         materialOf[number] = own;
-        if ((colors[at] | colors[at + 1] | colors[at + 2]) === 0) continue;
+        if (!isColored(colors, at) && (!isObj || materials[own].picture)) continue;
         for (let corner = at; corner < at + 3; corner += 1) {
             corners[corner] = colors[corner] || colorOfMaterial(materials[own]);
         }
         const isClear = (corners[at] & corners[at + 1] & corners[at + 2]) >>> 24 < 255;
-        const key = own * 2 + Number(isClear);
-        const white = whites.get(key) ?? whiteOf(materials, own, isClear);
+        const solid = isObj ? Math.max(...[0, 1, 2].map((corner) => corners[at + corner] >>> 24)) : 255;
+        const key = (own * 2 + Number(isClear)) * 256 + solid;
+        const white = whites.get(key) ?? whiteOf(materials, own, isClear, solid / 255);
         whites.set(key, white);
         materialOf[number] = white;
     }
     return { ...model, materials, materialOf, corners: { ...model.corners, colors: corners } };
 }
 
-/** The number of a material that is as the one called `own`, but white. When there is none, it is added. */
-function whiteOf(materials: Material[], own: number, isClear: boolean): number {
+/** The number of a material that is as the one called `own`, but white and this `solid`. If there is none, it is added. */
+function whiteOf(materials: Material[], own: number, isClear: boolean, solid: number): number {
     const material = materials[own];
-    const isWhite = material.color === WHITE.color && material.solid === 1;
+    const isWhite = material.color === WHITE.color && material.solid === solid;
     if (isWhite && (material.isClear === true || !isClear)) return own;
-    return materials.push({ ...material, color: WHITE.color, solid: 1, isClear: isClear || material.isClear }) - 1;
+    return materials.push({ ...material, color: WHITE.color, solid, isClear: isClear || material.isClear }) - 1;
 }

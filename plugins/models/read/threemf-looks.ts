@@ -25,12 +25,24 @@ export interface PackedPicture {
 
 const BEYOND: Record<string, Beyond> = { wrap: "again", mirror: "mirrored", clamp: "edge", none: "edge" };
 
+/** So many numbers in a list take as much memory as an object. */
+const NUMBERS = 30;
+
 export class Looks {
     readonly groups = new Map<number, Group>();
     readonly pictures = new Map<number, PackedPicture>();
     #group = emptyGroup();
+    /** How many objects there are but for what is in the group. */
+    #others = 0;
     /** What is mixed in a group of mixtures: the colors of these materials. */
     #mixed: Vector[] = [];
+
+    /** How many objects all of this is, as far as memory goes. A file of a few kilobytes can have millions. */
+    get count(): number {
+        const { materials, colors, uvs, upper } = this.#group;
+        const numbers = colors.length + uvs.length + (upper?.numbers.length ?? 0);
+        return this.#others + materials.length + numbers / NUMBERS;
+    }
 
     /** Looks at a tag of the resources, which can be about something else. */
     take(tags: Tags): void {
@@ -43,6 +55,7 @@ export class Looks {
             const [across, up] = [tags.text("tilestyleu"), tags.text("tilestylev")];
             const beyond = [BEYOND[across ?? "wrap"] ?? "again", BEYOND[up ?? "wrap"] ?? "again"] as const;
             this.pictures.set(tags.number("id"), { path: tags.text("path") ?? "", beyond });
+            this.#others += 1;
         } else this.#beginGroup(tags);
     }
 
@@ -50,6 +63,7 @@ export class Looks {
         const id = tags.number("id");
         if (Number.isNaN(id)) return;
         const group = tags.is("multiproperties") ? numbersIn(tags, "pids").at(-1) : undefined;
+        this.#others = this.count + 1;
         this.#group = {
             ...emptyGroup(),
             picture: tags.is("texture2dgroup") ? tags.number("texid") : 0,

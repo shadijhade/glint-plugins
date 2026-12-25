@@ -6,6 +6,7 @@ import type { About, Floats, Numbers } from "../model/model.ts";
 import { say } from "../words.ts";
 import { besideOf, morePictures } from "./beside.ts";
 import { CHAR, FLOAT, SHORT, UCHAR, UINT, USHORT, type Kind } from "./kinds.ts";
+import { decoded } from "./text.ts";
 
 export interface Gltf {
     readonly asset?: {
@@ -179,27 +180,28 @@ export async function openGltf(item: Item): Promise<GltfFile> {
     const isBinary = head.byteLength === 20 && head.getUint32(0, true) === MAGIC;
     const size = isBinary ? head.getUint32(12, true) : item.size;
     if (Math.min(size, item.size) > MOST_JSON) throw tooLarge();
-    if (!isBinary) return new GltfFile(item, await item.text(), 0);
+    if (!isBinary) return new GltfFile(item, await item.text(), []);
     if (head.getUint32(4, true) !== 2 || head.getUint32(16, true) !== JSON_CHUNK) {
         throw new Error(say("It is of an old version of glTF, which can't be read here"));
     }
     const text = new TextDecoder().decode(await item.bytes(20, size));
-    const next = await item.bytes(20 + size, 8);
-    const hasData = next.length === 8 && new DataView(next.buffer).getUint32(4, true) === BINARY_CHUNK;
-    return new GltfFile(item, text, hasData ? 28 + size : 0);
+    const next = viewOf(await item.bytes(20 + size, 8));
+    // Where the file ends there, its data are cut off, and that is found out once they are read.
+    const hasData = next.byteLength < 8 || next.getUint32(4, true) === BINARY_CHUNK;
+    return new GltfFile(item, text, hasData ? [28 + size] : []);
 }
 
 export class GltfFile {
     readonly item: Item;
     readonly json: Gltf;
-    /** Where the data of a GLB begin. */
-    readonly #data: number;
+    /** Where the buffers begin that are in the file itself. That is the first one of a GLB at most. */
+    readonly #inside: readonly number[];
     readonly #sources = new Map<number, Promise<Source>>();
     readonly #views = new Map<number, Promise<Uint8Array<ArrayBuffer>>>();
 
-    constructor(item: Item, text: string, data: number) {
+    constructor(item: Item, text: string, inside: readonly number[]) {
         this.item = item;
-        this.#data = data;
+        this.#inside = inside;
         const json: Gltf | undefined = parsed(text);
         if (!json?.asset) throw new Error(say("It isn't a 3D model"));
         this.json = json;
@@ -219,7 +221,10 @@ export class GltfFile {
 
     async #sourceOf(buffer: number): Promise<Source> {
         const { uri } = entryAt(this.json.buffers, buffer);
-        if (uri === undefined) return (at, length) => this.item.bytes(this.#data + at, length);
+        if (uri === undefined) {
+            const begin = entryAt(this.#inside, buffer);
+            return (at, length) => this.item.bytes(begin + at, length);
+        }
         const bytes = dataIn(uri);
         if (bytes) return async (at, length) => bytes.subarray(at, at + length);
         const file = await besideOf(this.item, decoded(uri));
@@ -309,15 +314,6 @@ export function dataIn(uri: string): Uint8Array<ArrayBuffer> | undefined {
     const [, encoding, data] = /^data:[^,]*?(;base64)?,(.*)$/s.exec(uri) ?? [];
     if (data === undefined) return undefined;
     return encoding ? Uint8Array.fromBase64(decoded(data)) : new TextEncoder().encode(decoded(data));
-}
-
-/** An address with its blanks and other signs as they are in a file's name. */
-export function decoded(uri: string): string {
-    try {
-        return decodeURIComponent(uri);
-    } catch {
-        return uri;
-    }
 }
 
 const viewOf = (bytes: Uint8Array): DataView => new DataView(bytes.buffer, bytes.byteOffset, bytes.length);

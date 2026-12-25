@@ -238,7 +238,7 @@ function resultFor(state: State): Content {
                 [say("Loose parts"), now.counts.loose > 1 ? now.counts.loose : null],
                 ...(copy ? [] : faultsFacts(now.counts)),
             ]),
-        printerFields(printer, (changed) => void (state.printer = changed)),
+        printerFields(printer, (part) => (state.printer = { ...state.printer, ...part })),
         now &&
             ui.facts([
                 [say("Fits the printer"), fitText(now.sides, printer)],

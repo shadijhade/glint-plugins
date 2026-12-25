@@ -71,7 +71,7 @@ async function writeObj(model: Model, item: Item, stem: string, pause: Pause): P
     const hasLibrary = !isPlain(model);
     const name = await freeName(item, stem, hasLibrary ? ["obj", "mtl"] : ["obj"]);
     const names = await namesOf(pictures, item, name);
-    const colored = multiplied(model);
+    const colored = multiplied(model, true);
     const materials = namedMaterials(colored.materials, ({ picture }) => picture && names.get(picture));
     const library = hasLibrary ? `${name}.mtl` : undefined;
     const file = await item.beside(`${name}.obj`).write(objOf(colored, materials, library, pause));

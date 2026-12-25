@@ -12,6 +12,11 @@ const FEW = 48;
 export function packedNormal(x: number, y: number, z: number): number {
     const size = Math.sqrt(x * x + y * y + z * z);
     if (!(size > 0)) return 0;
+    if (size === Infinity) {
+        // The squares of large numbers have no room, though the numbers themselves have.
+        const most = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+        return packedNormal(x / most, y / most, z / most);
+    }
     const scale = 511 / size;
     return (
         (Math.round(x * scale) + 512) | ((Math.round(y * scale) + 512) << 10) | ((Math.round(z * scale) + 512) << 20)

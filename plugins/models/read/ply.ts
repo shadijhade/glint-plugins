@@ -150,20 +150,22 @@ function uvsIn(element: Element): number[] {
         ["u", "v"],
         ["texture_u", "texture_v"],
     ];
-    return names.map((pair) => columnsOf(element, pair)).find(([, up]) => up >= 0) ?? [-1, -1];
+    return names.map((pair) => columnsOf(element, pair)).find((pair) => !pair.includes(-1)) ?? [-1, -1];
 }
 
 /** Makes the color of a row, if it has one. */
 function colorsIn(element: Element): ((values: Float64Array) => number) | undefined {
-    const [red, green, blue, solid] = columnsOf(element, ["red", "green", "blue", "alpha"]);
+    const columns = columnsOf(element, ["red", "green", "blue", "alpha"]);
+    const [red, green, blue, solid] = columns;
     if (Math.min(red, green, blue) >= 0) {
-        const { full } = element.properties[red].kind;
+        // Some files have bytes for the colors, and a number from 0 to 1 for how solid they are.
+        const fulls = columns.map((column) => element.properties[column]?.kind.full ?? 1);
         return (values) =>
             colorOf(
-                values[red] / full,
-                values[green] / full,
-                values[blue] / full,
-                solid < 0 ? 1 : values[solid] / full,
+                values[red] / fulls[0],
+                values[green] / fulls[1],
+                values[blue] / fulls[2],
+                solid < 0 ? 1 : values[solid] / fulls[3],
             );
     }
     // The points of a Gaussian splat have the mean color of what is seen of them from all sides.

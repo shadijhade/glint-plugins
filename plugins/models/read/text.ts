@@ -174,3 +174,12 @@ export function textOf(bytes: Uint8Array): string {
     const text = new TextDecoder().decode(bytes);
     return text.includes("\ufffd") ? new TextDecoder("windows-1252").decode(bytes) : text;
 }
+
+/** An address with its blanks and other signs as they are in a file's name. */
+export function decoded(uri: string): string {
+    try {
+        return decodeURIComponent(uri);
+    } catch {
+        return uri;
+    }
+}

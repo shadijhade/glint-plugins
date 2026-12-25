@@ -7,7 +7,12 @@ export const pl = {
         "Żaden z jego trójkątów nie ma pola, więc nie ma powierzchni, którą można by wydrukować",
     "It is too large for the memory that a plugin has": "Jest zbyt duży dla pamięci, którą ma wtyczka",
     "There is no 3D model in it": "Nie ma w nim modelu 3D",
-    "It has {n} points, and one in {step} of them is shown": "Ma {n} punktów, a pokazywany jest co {step}",
+    "It has {n} points, and one in {step} of them is shown": {
+        one: "Ma {n} punkt, a pokazywany jest 1 na {step}",
+        few: "Ma {n} punkty, a pokazywany jest 1 na {step}",
+        many: "Ma {n} punktów, a pokazywany jest 1 na {step}",
+        other: "Ma {n} punktów, a pokazywany jest 1 na {step}",
+    },
     "{done} of {n} files are written": {
         one: "Plik nie został zapisany",
         few: "Zapisano {done} z {n} plików",

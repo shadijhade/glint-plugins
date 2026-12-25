@@ -44,6 +44,14 @@ test("the picture on the page has the shape of the one that is saved", async () 
     assert.deepEqual([width, height], [800, 267]);
 });
 
+test("both sides count when they are typed before the page is drawn again", async () => {
+    const { glint, page } = await pageFor({ "D:\\a.stl": BOX });
+    await Promise.all([page.fill("Width", 640), page.fill("Height", 360)]);
+    await page.press("Save the picture");
+    const { width, height } = glint.picture("D:\\a.png");
+    assert.deepEqual([width, height], [640, 360]);
+});
+
 test("a picture that is too large can't be saved, and the page says so", async () => {
     const { page } = await pageFor({ "D:\\a.stl": BOX });
     await page.fill("Width", 8000);

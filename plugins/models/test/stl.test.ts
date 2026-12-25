@@ -111,6 +111,14 @@ test("colors are read in both ways that programs write them", async () => {
     assert.deepEqual(await colorsOf(0x8000, "COLOR=\u0010\u0020\u0030\u0001"), [16, 32, 48, 255]);
 });
 
+test("the color of a whole model is found behind a name in any language", async () => {
+    const colorBehind = async (name: string) => {
+        const head = `${name} COLOR=\u0010\u0020\u0030\u0001`;
+        return partsOf((await read("one.stl", stlOf([ONE], { bits: 0x8000, head }))).corners.colors?.[0] ?? 0);
+    };
+    for (const name of ["Cube", "Würfel", "立方体"]) assert.deepEqual(await colorBehind(name), [16, 32, 48, 255], name);
+});
+
 test("a file that isn't a model says what it is", async () => {
     const signed = new Uint8Array(4000);
     signed.set([0x30, 0x82, 0x0f, 0x9c, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x02]);

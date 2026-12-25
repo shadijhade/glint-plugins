@@ -1,3 +1,12 @@
+## 1.3.1
+
+- Repair no longer spoils closed models that have very thin triangles in them
+- Repair also closes a crack where another part of the model touches it
+- Some 3MF, OBJ and PLY files open now that didn't before, and others have all of their colors and pictures
+- Where only some corners of a triangle have a color, the others have that of the material
+- Glass stays as clear as it is when its points have colors
+- A GLB without its data says so, and a small 3MF can't fill up the memory any more
+
 ## 1.3.0
 
 - Folders show the models themselves in the place of icons, with their own colors

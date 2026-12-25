@@ -99,6 +99,14 @@ test("an STL, an OBJ and a PLY can have another unit and another way up, for the
     }
 });
 
+test("a unit and a way up that are chosen one right after the other are both in the new file", async () => {
+    const { glint, page } = await pageFor({ "D:\\a.stl": BOX });
+    await page.fill("New format", "obj");
+    await Promise.all([page.fill("New unit", 10), page.fill("New up axis", "y")]);
+    await page.press("Convert");
+    assert.deepEqual(sidesIn(await read("a.obj", glint.bytes("D:\\a.obj"))), [1, 3, 2]);
+});
+
 test("what stays behind is said before a file is written", async () => {
     const { page } = await pageFor({ "D:\\a.obj": COLORED });
     const colors = "STL has no room for colors, so they stay behind";

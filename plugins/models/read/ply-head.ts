@@ -54,7 +54,7 @@ export async function headOf(item: Item): Promise<Head> {
     const bytes = await item.bytes(0, LONGEST);
     // One character for each byte, so that it is known at which byte the head ends.
     const text = new TextDecoder("latin1").decode(bytes);
-    const end = /\bend_header[^\S\r\n]*(\r\n|\r|\n)/.exec(text);
+    const end = /^[^\S\r\n]*end_header[^\S\r\n]*(\r\n|\r|\n)/m.exec(text);
     if (!text.startsWith("ply") || !end) throw new Error(say("It isn't a 3D model"));
     const elements: { name: string; count: number; properties: Property[] }[] = [];
     const comments: string[] = [];

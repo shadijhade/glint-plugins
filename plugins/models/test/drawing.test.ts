@@ -6,6 +6,7 @@ import type { View } from "../draw/camera.ts";
 import { coatOf } from "../draw/coats.ts";
 import { Drawing, type Wish } from "../draw/drawing.ts";
 import type { Texels } from "../draw/textures.ts";
+import { packedColor } from "../model/colors.ts";
 import { WHITE, type Beyond, type Material, type Model, type Texture, type Vector } from "../model/model.ts";
 import { box, modelOf, wallsAround, type Triangle } from "./making.ts";
 
@@ -106,6 +107,33 @@ test("one sees through glass what is behind it, and the page where there is noth
     // What is in front of the glass hides it.
     assert.equal(huesOf(drawn(inPairs([...square(0), ...square(5)], [blue, glass])).at(0.5, 0.5)), "b");
     assert.equal(drawn(inPairs(square(0), [glass])).at(0.5, 0.5)[3], 128);
+});
+
+/** Nine pixels of a square whose triangles have this `color` at one corner of their three, and `others` at two. */
+function cornered(one: Material, corner: number, color: number, others: number): number[][] {
+    const model = inPairs(square(0), [one]);
+    const colors = model.triangles.map((_, at) => (at % 3 === corner ? color : others));
+    const { at } = drawn({ ...model, corners: { colors } }, { isFitted: true });
+    const thirds = [0.2, 0.5, 0.8];
+    return thirds.flatMap((across) => thirds.map((down) => at(across, down)));
+}
+
+test("where only one corner of a triangle has a color, the others have that of the material", () => {
+    const glass = material([0, 0, 1], { solid: 0.2 });
+    const [red, ofGlass] = [packedColor(255, 0, 0), packedColor(0, 0, 255, 51)];
+    for (const corner of [0, 1, 2]) {
+        const seen = cornered(glass, corner, red, 0);
+        assert.deepEqual(seen, cornered(glass, corner, red, ofGlass));
+        assert.notDeepEqual(seen, cornered(glass, corner, 0, 0));
+    }
+});
+
+test("a triangle fades to nothing at one of its corners, whichever of them comes first", () => {
+    const [black, clear] = [packedColor(0, 0, 0), packedColor(0, 0, 0, 0)];
+    for (const corner of [0, 1, 2]) {
+        const solids = cornered(material([1, 1, 1]), corner, clear, black).map(([, , , solid]) => solid);
+        assert.ok(Math.min(...solids) < 100 && Math.max(...solids) > 200, solids.join(" "));
+    }
 });
 
 /** A square with a picture that lies on it twice from left to right: red on its left side and blue on its right. */

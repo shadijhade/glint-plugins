@@ -3,7 +3,7 @@
 
 import { bitsOf, columnsOf, joinRows, type Joined } from "../model/joined.ts";
 import type { Corners, Material, Model, Numbers } from "../model/model.ts";
-import { normalIn } from "../model/normals.ts";
+import { normalIn, normalsFor } from "../model/normals.ts";
 import type { Pause } from "../pause.ts";
 import { UNITS } from "../read/obj.ts";
 import { inOneWord, joinedLines, mostOf, numbersUpTo } from "./text.ts";
@@ -80,10 +80,12 @@ function* objLines(model: Model, materials: readonly NamedMaterial[], library: s
     }
     const points = joinRows([...columnsOf(triangles), ...columnsOf(corners.colors)], triangles.length);
     const uvs = corners.uvs && joinRows(columnsOf(bitsOf(corners.uvs), 2), triangles.length);
-    const normals = corners.normals && joinRows(columnsOf(corners.normals), triangles.length);
+    // Where only some corners have a normal of their own, the others have that of their surface.
+    const ways = corners.normals && normalsFor(model);
+    const normals = ways && joinRows(columnsOf(ways), triangles.length);
     yield* pointLines(model, points.firsts);
     yield* uvLines(corners, uvs);
-    yield* normalLines(corners, normals);
+    yield* normalLines(ways, normals);
     let used = -1;
     for (const [number, { name, from, to }] of parts.entries()) {
         yield `o ${inOneWord(name) || `part_${number + 1}`}\n`;
@@ -126,7 +128,7 @@ function* uvLines({ uvs }: Corners, joined: Joined | undefined): Generator<strin
     for (const corner of joined.firsts) yield `vt ${write(uvs[corner * 2])} ${write(1 - uvs[corner * 2 + 1])}\n`;
 }
 
-function* normalLines({ normals }: Corners, joined: Joined | undefined): Generator<string> {
+function* normalLines(normals: Numbers | undefined, joined: Joined | undefined): Generator<string> {
     if (!normals || !joined) return;
     for (const corner of joined.firsts) {
         const [x, y, z] = normalIn(normals[corner]);

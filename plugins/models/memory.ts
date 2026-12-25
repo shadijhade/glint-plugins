@@ -2,6 +2,9 @@
 
 import { say } from "./words.ts";
 
+/** The most objects that are kept while a file is read. Each takes some hundred bytes of memory. */
+export const MOST_OBJECTS = 1_000_000;
+
 /** Gives what `work` gives, or tells the person that there isn't enough memory for it. */
 export async function inMemory<Of>(work: () => Promise<Of>): Promise<Of> {
     try {

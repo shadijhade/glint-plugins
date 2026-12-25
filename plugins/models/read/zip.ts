@@ -1,8 +1,10 @@
 // Reads a ZIP without holding more of it than what is asked for. A 3MF is one.
 
 import { inflate, type Item } from "glint";
+import { tooLarge } from "../memory.ts";
 import type { Pause } from "../pause.ts";
 import { say } from "../words.ts";
+import { decoded } from "./text.ts";
 
 /** A file in a ZIP. */
 export interface Entry {
@@ -12,6 +14,8 @@ export interface Entry {
     readonly isPacked: boolean;
     /** Where its own head begins. */
     readonly at: number;
+    /** How many bytes may still come of all that is in the ZIP. */
+    readonly room: { left: number };
 }
 
 const [END, END_64, WAY_TO_END_64, LISTED] = [0x06054b50, 0x06064b50, 0x07064b50, 0x02014b50];
@@ -31,7 +35,16 @@ const BITE = 1 << 16;
 /** The most bytes that are held of a small file, which can be packed so tightly too. */
 const MOST_AT_ONCE = 100 << 20;
 
-/** The files in the ZIP `item`, by their names in small letters. */
+/**
+ * How many times as long as the ZIP all that is in it may be. A model gets ten times as long, and up to 145 times where
+ * the same part is in it thousands of times.
+ */
+const MOST_TIMES = 250;
+
+/** What a file in the ZIP is found by. A path to it can begin with a /, and have %20 where the name has a blank. */
+export const keyOf = (path: string): string => decoded(path).replace(/^\//, "").toLowerCase();
+
+/** The files in the ZIP `item`, each by its `keyOf`. */
 export async function entriesOf(item: Item): Promise<Map<string, Entry>> {
     const from = Math.max(0, item.size - LONGEST_END);
     const tail = viewOf(await item.bytes(from));
@@ -44,18 +57,19 @@ export async function entriesOf(item: Item): Promise<Map<string, Entry>> {
         if (end64.getUint32(0, true) === END_64) [size, at] = [longAt(end64, 40), longAt(end64, 48)];
     }
     if (at + size > item.size) throw new Error(say("It isn't a 3MF, or its end is missing"));
+    const room = { left: Math.max(MOST_AT_ONCE, item.size * MOST_TIMES) };
     const entries = new Map<string, Entry>();
     const list = viewOf(await item.bytes(at, size));
     for (let place = 0; place + 46 <= list.byteLength && list.getUint32(place, true) === LISTED;) {
         const [name, more, comment] = [28, 30, 32].map((offset) => list.getUint16(place + offset, true));
-        const entry = entryAt(list, place, name, more);
-        entries.set(entry.name.toLowerCase(), entry);
+        const entry = { ...entryAt(list, place, name, more), room };
+        entries.set(keyOf(entry.name), entry);
         place += 46 + name + more + comment;
     }
     return entries;
 }
 
-function entryAt(list: DataView, place: number, nameLength: number, moreLength: number): Entry {
+function entryAt(list: DataView, place: number, nameLength: number, moreLength: number): Omit<Entry, "room"> {
     const flags = list.getUint16(place + 8, true);
     const method = list.getUint16(place + 10, true);
     if (flags & 1 || (method !== 0 && method !== 8)) {
@@ -77,12 +91,11 @@ function entryAt(list: DataView, place: number, nameLength: number, moreLength: 
 /** The bytes of an `entry`, unpacked one part after another. */
 export async function* unpackedParts(item: Item, entry: Entry, pause?: Pause): AsyncGenerator<Uint8Array> {
     const packed = packedParts(item, entry, pause);
-    if (!entry.isPacked) {
-        yield* packed;
-        return;
-    }
+    const parts = entry.isPacked
+        ? ReadableStream.from(packed).pipeThrough(new DecompressionStream("deflate-raw"))
+        : packed;
     try {
-        yield* ReadableStream.from(packed).pipeThrough(new DecompressionStream("deflate-raw"));
+        for await (const part of parts) yield counted(entry, part);
     } catch (error) {
         if (error instanceof TypeError) throw new Error(say("“{name}” in it is broken", { name: entry.name }));
         throw error;
@@ -104,7 +117,14 @@ async function* packedParts(item: Item, entry: Entry, pause?: Pause): AsyncGener
 /** All bytes of an `entry`, for a small one such as a picture. */
 export async function unpacked(item: Item, entry: Entry): Promise<Uint8Array<ArrayBuffer>> {
     const bytes = await item.bytes(await beginOf(item, entry), entry.packed);
-    return entry.isPacked ? inflate(bytes, { format: "raw", most: MOST_AT_ONCE }).bytes : bytes;
+    return counted(entry, entry.isPacked ? inflate(bytes, { format: "raw", most: MOST_AT_ONCE }).bytes : bytes);
+}
+
+/** The same `bytes` of an entry, unless too many have come of the ZIP with them. */
+function counted<Of extends Uint8Array>({ room }: Entry, bytes: Of): Of {
+    room.left -= bytes.length;
+    if (room.left < 0) throw tooLarge();
+    return bytes;
 }
 
 /** Where the bytes of an entry begin, behind its own head. Its name can be another one there. */

@@ -1,6 +1,7 @@
 // Puts a model together while its file is read.
 
 import { say } from "../words.ts";
+import { hasColors } from "./colors.ts";
 import { floatsOf, moreFloats, moreNumbers, numbersOf } from "./growing.ts";
 import {
     PLAIN,
@@ -101,8 +102,8 @@ export class Builder {
     uv(corner: number, across: number, down: number): void {
         const at = this.count * 6 - 6;
         const uvs = moreFloats(this.#uvs ?? new Float32Array(6 << 10), at + 6);
-        uvs[at + corner * 2] = across;
-        uvs[at + corner * 2 + 1] = down;
+        uvs[at + corner * 2] = placeOf(across);
+        uvs[at + corner * 2 + 1] = placeOf(down);
         this.#uvs = uvs;
     }
 
@@ -142,6 +143,7 @@ export class Builder {
         if (this.count === 0) throw new Error(say("There is no 3D model in it"));
         this.#endPart();
         const corners = this.count * 3;
+        const colors = this.#colors && hasColors(this.#colors) ? this.#colors : undefined;
         const points = floatsOf(this.points.places, this.points.count * 3);
         return {
             ...used({ points, triangles: numbersOf(this.#triangles, corners) }),
@@ -150,7 +152,7 @@ export class Builder {
             materials: this.#materials.size > 0 ? [...this.#materials.keys()] : [PLAIN],
             materialOf: this.#materialOf && numbersOf(this.#materialOf, this.count),
             corners: {
-                colors: this.#colors && numbersOf(this.#colors, corners),
+                colors: colors && numbersOf(colors, corners),
                 normals: this.#normals && numbersOf(this.#normals, corners),
                 uvs: this.#uvs && floatsOf(this.#uvs, corners * 2),
             },
@@ -158,6 +160,9 @@ export class Builder {
         };
     }
 }
+
+/** A place on a picture, which is at its edge when a broken file has no number for it, or none that has room. */
+const placeOf = (number: number): number => (Number.isFinite(Math.fround(number)) ? number : 0);
 
 /** Where a coordinate begins to count in a model with a point at `first`, unless that has no room in 32 bits. */
 export const originOf = (first: number): number =>

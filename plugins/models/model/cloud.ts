@@ -2,6 +2,7 @@
 
 import { say } from "../words.ts";
 import { originOf } from "./builder.ts";
+import { hasColors } from "./colors.ts";
 import { floatsOf, moreFloats, moreNumbers, numbersOf } from "./growing.ts";
 import { WHITE, type About, type Model, type Vector } from "./model.ts";
 
@@ -54,7 +55,7 @@ export class Cloud {
             parts: [],
             materials: [WHITE],
             corners: {
-                colors: this.#colors.some(Boolean) ? numbersOf(this.#colors, this.count) : undefined,
+                colors: hasColors(this.#colors) ? numbersOf(this.#colors, this.count) : undefined,
                 normals: this.#normals.some(Boolean) ? numbersOf(this.#normals, this.count) : undefined,
             },
             about: { ...about, broken: 0, notes: this.#step > 1 ? [some] : [] },
