@@ -20,6 +20,7 @@ export const de = {
     "Best, {width} × {height}": "Bestes, {width} × {height}",
     "{like}% alike, {width} × {height}": "{like} % ähnlich, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} Bilder",
+    "Keep only this one": "Nur diese Datei behalten",
     "Page {page} of {n}": "Seite {page} von {n}",
     Back: "Zurück",
     Next: "Weiter",

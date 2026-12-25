@@ -7,6 +7,7 @@ Right-click a video or a sound and choose:
 
 - **Cut…** Keep one part or several, in one file or in several, or all but them. Without loss it takes a moment, but a
   video can only begin with certain pictures then, and the page says where that is. "Exactly" encodes it anew.
+  Right-click a picture along the video to begin or end there.
 - **Make smaller…** Type a size, such as 10 MB for a chat, or choose a quality. You see beforehand how good the picture
   will be. The graphics card does the work where it can.
 - **Convert…** To MP4, WebM, MKV, MOV, GIF, MP3, M4A, Opus, FLAC or WAV. What the new file can have as it is, is copied

@@ -13,6 +13,7 @@ import { filterOf, FIRST, placeFields, type Wanted } from "./filters.ts";
 import {
     decide,
     isTicked,
+    keepOnly,
     noChoices,
     onlyStaying,
     outOf,
@@ -200,6 +201,7 @@ function filterFields(state: State, call: Call): Content {
 function shownGroup(group: Photo[], number: number, state: State): Content {
     const files = filesOf(group);
     const [best] = group;
+    const compare = (photo: Photo) => void (state.close = { photo, group });
     const detail = ({ file, width, height, look }: Photo) => {
         // No more fits below a tile. The close-up says the rest.
         const values = { width: `${width}`, height: `${height}` };
@@ -220,7 +222,15 @@ function shownGroup(group: Photo[], number: number, state: State): Content {
             pick: "many",
             picked: group.filter(({ file }) => isTicked(file, files, state.choices)),
             change: (picked) => decide([files], state.choices, filesOf(picked)),
-            open: (photo) => void (state.close = { photo, group }),
+            open: compare,
+            item: ({ file }) => file,
+            menu: [
+                {
+                    label: say("Keep only this one"),
+                    press: ({ file }) => keepOnly(file, files, state.choices),
+                    icon: "list-checks",
+                },
+            ],
         }),
     ];
 }

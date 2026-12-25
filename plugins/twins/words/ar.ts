@@ -26,6 +26,7 @@ export const ar = {
     "Best, {width} × {height}": "الأفضل، {width} × {height}",
     "{like}% alike, {width} × {height}": "تشابه {like}%، {width} × {height}",
     "{number}. {n} pictures": "{number}. الصور: {n}",
+    "Keep only this one": "الاحتفاظ بهذا فقط",
     "Page {page} of {n}": "الصفحة {page} من {n}",
     Back: "رجوع",
     Next: "التالي",

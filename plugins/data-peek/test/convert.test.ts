@@ -65,11 +65,12 @@ test("a table that can't be read is named with the reason, and the others are ma
 test("several files are converted at once, and one that can't be read is named", async () => {
     const glint = await started({ "prices.csv": PRICES, "days.csv": "day\n2026-10-01\n", "bad.db": "nothing" });
     const page = await glint.run(CONVERT, at("prices.csv"), at("days.csv"), at("bad.db"));
+    const shown = (file: string) => ({ file, isFolder: false, path: at(file) });
     assert.deepEqual(tablesIn(page), {
         "File,What to know": [["bad.db", "This is no SQLite database"]],
         "Table,File,Rows": [
-            ["prices", { file: "prices.csv", isFolder: false }, 2],
-            ["days", { file: "days.csv", isFolder: false }, 1],
+            ["prices", shown("prices.csv"), 2],
+            ["days", shown("days.csv"), 1],
         ],
     });
     assert.ok(page.texts.includes("The new files go beside the old ones."));

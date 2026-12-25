@@ -94,7 +94,7 @@ const COMMANDS: Record<string, (state: State, args: string[], about: Started) =>
     },
     "for-each-ref": () => "",
     log: (state) => commitAt(state, "HEAD")?.message,
-    "ls-files": (state) => ended(...unknownIn(state)),
+    "ls-files": (state, args) => ended(...(args.includes("--others") ? unknownIn(state) : Object.keys(indexOf(state)))),
     "read-tree"(state, args, { env = {} }) {
         const output = args.find((arg) => arg.startsWith("--index-output="))?.slice("--index-output=".length);
         state.indexes.set(output ?? env.GIT_INDEX_FILE, args.includes("HEAD") ? { ...filesAt(state, "HEAD") } : {});

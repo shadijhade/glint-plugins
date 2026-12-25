@@ -8,6 +8,7 @@ import { say } from "../words.ts";
 import { filterOf, FIRST, kindFields, placeFields, type Wanted } from "./filters.ts";
 import {
     decide,
+    keepOnly,
     noChoices,
     onlyStaying,
     outOf,
@@ -177,11 +178,15 @@ function filterFields(state: State, call: Call): Content {
 function tableOf(groups: Group[], state: State, { open }: Call): Block {
     const { folders, search, choices, round } = state;
     const heads = new Map<Item, string>();
+    const groupOf = new Map<Item, Group>();
     for (const [number, group] of groups.entries()) {
         // With a number, as rows whose heads say the same would stand below one.
         const size = format.size(group[0].size);
         const head = say("{number}. {n} files of {size}", { number: number + 1, n: group.length, size });
-        for (const file of group) heads.set(file, head);
+        for (const file of group) {
+            heads.set(file, head);
+            groupOf.set(file, group);
+        }
     }
     return ui.table(
         [
@@ -198,6 +203,13 @@ function tableOf(groups: Group[], state: State, { open }: Call): Block {
             picked: ticked(groups, choices),
             change: (picked) => decide(groups, state.choices, picked),
             open: (file) => open(file),
+            menu: [
+                {
+                    label: say("Keep only this one"),
+                    press: (file) => keepOnly(file, groupOf.get(file) ?? [], state.choices),
+                    icon: "list-checks",
+                },
+            ],
         },
     );
 }

@@ -192,6 +192,16 @@ test("a part can begin and end at the pictures along the video, and be moved by 
     assert.deepEqual(ends, [18.033, 41.967 - 1 / 30]);
 });
 
+test("a right click on a picture along the video has the part begin or end there, whichever is ticked", async () => {
+    const { glint } = await openDesk({ files: { "C:\\a.mp4": minute } });
+    const page = await glint.run(CUT, "C:\\a.mp4");
+    await page.tick(4);
+    assert.deepEqual(page.menu(1), ["Begin here", "End here"]);
+    await page.choose("Begin here", 1);
+    await page.choose("End here", 3);
+    assert.deepEqual([page.fields["from time"], page.fields["to time"]], ["0:18", "0:42"]);
+});
+
 test("several parts become one file, or one each", async () => {
     const { glint, asked } = await openDesk({ files: { "C:\\a.mp3": film([SOUND]) } });
     const page = await glint.run(CUT, "C:\\a.mp3");
@@ -253,6 +263,21 @@ test("a part can be chosen in the table and removed, and the one before it is sh
     // One part can't be kept as several files.
     assert.deepEqual([page.fields["from time"], page.fields.keeps], ["0:20", "one"]);
     assert.ok(!page.buttons.includes("Remove this part"));
+});
+
+test("a part can be removed with a right click, and the fields stay with theirs", async () => {
+    const { glint } = await openDesk({ files: { "C:\\a.mp3": film([SOUND]) } });
+    const page = await glint.run(CUT, "C:\\a.mp3");
+    await page.fill("to time", "10");
+    await page.press("Another part");
+    await page.fill("to time", "20");
+    await page.press("Another part");
+    const shown = () => [page.rows.map(([, from]) => from), page.fields["from time"]];
+    assert.deepEqual(shown(), [["0:00", "0:10", "0:20"], "0:20"]);
+    await page.choose("Remove this part", 0);
+    assert.deepEqual(shown(), [["0:10", "0:20"], "0:20"]);
+    await page.choose("Remove this part", 1);
+    assert.deepEqual(shown(), [[], "0:10"]);
 });
 
 test("a sound shows how loud it is, and what of it is chosen", async () => {

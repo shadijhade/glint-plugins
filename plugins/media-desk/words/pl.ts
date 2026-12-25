@@ -150,6 +150,7 @@ export const pl = {
         many: "Połącz {n} plików",
         other: "Połącz {n} plików",
     },
+    "Leave it out": "Pomiń ten plik",
     "Together they are {time} long": "Razem trwają {time}",
     "At most {n} files that differ can be joined at once": "Naraz można połączyć najwyżej {n} różnych plików",
     "A chapter for each file": "Rozdział dla każdego pliku",

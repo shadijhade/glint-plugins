@@ -1,3 +1,8 @@
+## 1.3.0
+
+- In "Cut…", a right click on a picture along the video has the part begin or end there, and one on a part removes it
+- In "Join…", a right click on a file leaves it out
+
 ## 1.2.2
 
 - "Convert…" says "Copied" only of files that it makes something of, not of those it leaves alone

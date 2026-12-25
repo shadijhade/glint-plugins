@@ -98,6 +98,45 @@ test("a stash that was dropped can be brought back", async () => {
     assert.deepEqual(repository.folder, folder);
 });
 
+test("a right click on a stash takes it back or drops it", async () => {
+    const repository = makeRepository({ committed, folder });
+    const page = await (await start(repository.git)).run(PUT_AWAY, ROOT);
+    // One of the files is gone, so there is nothing to open or to show.
+    const [a, , e, d, size] = ["a.txt", "b.txt", "new\\“مرحبا”.txt", "new\\d.txt", "src\\größe.ts"];
+    const items = [a, undefined, e, d, size].map((path) => path && `${ROOT}\\${path}`);
+    assert.deepEqual(page.list("table").items, items);
+    await page.press("Put 5 files away");
+    assert.deepEqual(page.menu(0), ["Take it back", "Drop"]);
+    await page.choose("Take it back", 0);
+    assert.deepEqual([repository.folder, page.rows.length], [folder, 1]);
+    await page.choose("Drop", 0);
+    assert.deepEqual(page.rows, []);
+});
+
+test("from what was put away before, a way leads back to what can be put away now", async () => {
+    const repository = makeRepository({ committed, folder });
+    const page = await (await start(repository.git)).run(PUT_AWAY, ROOT);
+    await page.press("Put 5 files away");
+    assert.deepEqual(page.buttons, []);
+    repository.folder["b.txt"] = "b 2";
+
+    const next = await (await start(repository.git)).run(PUT_AWAY, ROOT);
+    await next.fill("Name", "The second one");
+    await next.press("What was put away before");
+    await next.press("Back");
+    assert.deepEqual([next.title, next.fields.Name], ["Put changes away", "The second one"]);
+    // What is done there doesn't take the way away, and the files are looked at anew.
+    await next.press("What was put away before");
+    await next.choose("Drop", 0);
+    assert.deepEqual(next.buttons.slice(0, 1), ["Back"]);
+    repository.folder["src/größe.ts"] = "c 2";
+    await next.press("Back");
+    assert.deepEqual(
+        next.rows.map(([name]) => name),
+        ["b.txt", "src\\größe.ts"],
+    );
+});
+
 test("nothing is taken back while one of its files has other changes, and the page names that file", async () => {
     const repository = makeRepository({ committed, folder });
     const glint = await start(repository.git);

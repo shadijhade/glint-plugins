@@ -11,6 +11,8 @@ import { say } from "../words.ts";
 
 /** Where the page was opened from, when that isn't a menu. */
 interface Before {
+    /** Whether it was opened for one project, so that all of it is meant. */
+    isForOne: boolean;
     back(): void;
     /** Hears how many bytes have gone of the project at a path. */
     freed(gone: { path: string; size: number }[]): Promise<void>;
@@ -42,6 +44,9 @@ export async function freeUp({ items, ...page }: Call): Promise<void> {
 
 export function showSpace(page: Showing, known: () => Known, before?: Before): void {
     let gone = 0;
+    /** What the person ticked, or took the tick from. */
+    const chosen = new Map<Spare, boolean>();
+    const isTicked = (spare: Spare) => chosen.get(spare) ?? (before?.isForOne || spare.isOld);
     const recycle = async ({ picked }: Filled) => {
         const ticked: Spare[] = picked;
         const steps = ticked.flatMap((spare) =>
@@ -57,19 +62,18 @@ export function showSpace(page: Showing, known: () => Known, before?: Before): v
     page.show(() => {
         const { unsure, isAll, hasGit, ...all } = known();
         const spares = all.spares.filter(({ folders }) => folders.length);
-        const ticked = spares.filter(({ isTicked }) => isTicked);
+        const ticked = spares.filter(isTicked);
         const told = say("{size} is in the Recycle Bin. It is free once you empty that", { size: format.size(gone) });
         return ui.page(
             say("Free up space"),
             gone > 0 && ui.note(told, "good"),
             aboutUnsure(unsure, hasGit),
             spares.length > 0 && [
-                say(
-                    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.",
-                ),
+                say("Builds, packages and caches, which the tools of a project make again when they need them."),
+                !before?.isForOne && say("At first, those are ticked that nobody has touched for a month."),
                 // A table with the same id drops the tick of a row that has changed, unless others are to be ticked now.
                 // After some of the folders have gone, that is every row which still has some.
-                table(`gone ${gone}`, spares, ticked),
+                table(`gone ${gone}`, spares, ticked, chosen),
             ],
             isAll && !spares.length && say("There is nothing here that the tools of a project could make again."),
             before && ui.button(say("Back"), before.back, { icon: "arrow-left", keys: "Escape" }),
@@ -84,12 +88,12 @@ function freeing(spares: Spare[]): string {
     return say("Move {size} to the Recycle Bin", { size: format.size(sizeOf(spares)) });
 }
 
-function table(id: string, spares: Spare[], ticked: Spare[]): Content {
+function table(id: string, spares: Spare[], ticked: Spare[], chosen: Map<Spare, boolean>): Content {
     // The same name can be in two folders.
     const isOne = new Set(spares.map(({ root }) => root.path)).size === 1;
     const change = (now: Spare[]) => {
         const picked = new Set(now);
-        for (const spare of spares) spare.isTicked = picked.has(spare);
+        for (const spare of spares) chosen.set(spare, picked.has(spare));
     };
     return ui.table(
         [
@@ -100,7 +104,7 @@ function table(id: string, spares: Spare[], ticked: Spare[]): Content {
             { title: say("Size"), value: (spare) => sizeOf([spare]), kind: "size" },
         ],
         spares.toSorted((one, other) => sizeOf([other]) - sizeOf([one])),
-        { id, pick: "many", picked: ticked, change },
+        { id, pick: "many", picked: ticked, change, item: ({ path }) => ({ path, isFolder: true }) },
     );
 }
 

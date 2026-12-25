@@ -1,6 +1,6 @@
 // The page of a repository's branches: which there are, and what can be done with them.
 
-import { ui, type Block, type Call, type Content, type Filled, type Value } from "glint";
+import { ui, type Block, type Call, type Content, type Filled, type ListOptions, type Value } from "glint";
 import { branchesOf, fetch, make, pull, push, remotesOf, remove, switchTo, type Branch } from "../branches.ts";
 import { commitsFrom, hasCommit, short } from "../log.ts";
 import { showOutcome, type Outcome } from "../outcome.ts";
@@ -35,9 +35,27 @@ export async function branches({ items, ...page }: Call): Promise<void> {
         picked = state.branches.find(({ name }) => name === ticked?.name);
         page.show(view);
     };
-    const open = ({ name, hash }: Branch) => {
-        const title = say("History of “{name}”", { name });
-        return showHistory(page, { title, repository, commits: commitsFrom(repository, hash), back });
+    const uses: ListOptions<Branch> = {
+        change: ([branch]) => void (picked = branch),
+        open({ name, hash }) {
+            const title = say("History of “{name}”", { name });
+            return showHistory(page, { title, repository, commits: commitsFrom(repository, hash), back });
+        },
+        menu: [
+            {
+                label: say("Switch to it"),
+                icon: "git-branch",
+                when: ({ isCurrent }) => state.status && !isCurrent,
+                press: (branch, filled) => does(() => switchTo(page, repository, branch))(filled),
+            },
+            {
+                label: say("Delete"),
+                icon: "trash",
+                danger: true,
+                when: ({ isHere, isCurrent }) => state.status && isHere && !isCurrent,
+                press: (branch, filled) => does(() => remove(repository, branch))(filled),
+            },
+        ],
     };
     const view = () => {
         const { status, branches, remotes } = state;
@@ -46,7 +64,7 @@ export async function branches({ items, ...page }: Call): Promise<void> {
             say("Branches"),
             outcome && showOutcome(outcome),
             aboutHead(state),
-            table(branches, picked, (branch) => void (picked = branch), open),
+            table(branches, picked, uses),
             remotes.length > 0 && [
                 ui.button(
                     say("Fetch"),
@@ -135,12 +153,7 @@ function aboutHead({ status, work }: State): Content {
     ];
 }
 
-function table(
-    branches: Branch[],
-    picked: Branch | undefined,
-    pick: (branch: Branch) => void,
-    open: (branch: Branch) => unknown,
-): Block {
+function table(branches: Branch[], picked: Branch | undefined, uses: ListOptions<Branch>): Block {
     return ui.table(
         [
             { title: say("Branch"), value: "name" },
@@ -154,9 +167,8 @@ function table(
         {
             pick: "one",
             picked: picked && [picked],
-            change: ([branch]) => pick(branch),
-            open,
             group: ({ isHere }) => (isHere ? say("On this PC") : say("Only on the server")),
+            ...uses,
         },
     );
 }

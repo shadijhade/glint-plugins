@@ -15,10 +15,13 @@ interface About {
 export async function showFolders(page: Showing, { list, back, changed }: About): Promise<void> {
     const all = await folders.all();
     let ticked: Item[] = [];
-    const takeAway = async ({ picked }: Filled) => {
-        for (const folder of picked) await folders.forget(folder);
+    const takeAway = async (some: Item[]) => {
+        for (const folder of some) await folders.forget(folder);
         await changed();
     };
+    const label = say("Remove from the list");
+    // One that isn't ticked is meant by itself.
+    const press = (one: Item, { picked }: Filled) => takeAway(picked.includes(one) ? picked : [one]);
     page.show(() =>
         ui.page(
             say("Folders with projects"),
@@ -28,10 +31,10 @@ export async function showFolders(page: Showing, { list, back, changed }: About)
                     { title: say("Projects"), value: ({ path }) => countIn(list, path) },
                 ],
                 all,
-                { pick: "many", picked: ticked, change: (now) => void (ticked = now) },
+                { pick: "many", picked: ticked, change: (now) => void (ticked = now), menu: [{ label, press }] },
             ),
             ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
-            ui.button(say("Remove from the list"), takeAway, { off: !ticked.length }),
+            ui.button(label, ({ picked }) => takeAway(picked), { off: !ticked.length }),
             ui.button(say("Add a folder…"), () => add(changed), { main: true, icon: "folder-plus" }),
         ),
     );

@@ -13,6 +13,8 @@ Right-click one or more folders, or the empty space in an open one, and choose:
 - **Compare two folders…** Shows what only one of them has, what differs, and what is only in another place or has
   another name. What is missing can be copied over. You can also choose one folder and pick the other, such as a backup.
 
+To keep another one of a group than Twins does, right-click it and choose **Keep only this one**.
+
 Good to know:
 
 - Files go to the Recycle Bin, and only once you agree. It warns you when nothing would be left of a file.

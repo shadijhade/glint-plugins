@@ -20,6 +20,7 @@ export const tr = {
     "Best, {width} × {height}": "En iyisi, {width} × {height}",
     "{like}% alike, {width} × {height}": "%{like} benzer, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} resim",
+    "Keep only this one": "Yalnızca bunu sakla",
     "Page {page} of {n}": "Sayfa {page} / {n}",
     Back: "Geri",
     Next: "Sonraki",

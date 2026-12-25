@@ -4,6 +4,7 @@ import { folders, ui, type Content } from "glint";
 import { installButton, markOf, sourceOf } from "./alike.ts";
 import type { Desk } from "./desk.ts";
 import { readLists, saveLists } from "./lists.ts";
+import { menuOf } from "./menu.ts";
 import type { Program } from "./program.ts";
 import { exported } from "./scoop.ts";
 import { say } from "./words.ts";
@@ -37,8 +38,8 @@ export function along(desk: Desk): () => Content {
         note = "";
     }
 
-    async function install() {
-        desk.start([...(await missingBuckets(wanted())), ...wanted().map(installing)]);
+    async function install(wanted: Program[]) {
+        desk.start([...(await missingBuckets(wanted)), ...wanted.map(installing)]);
     }
 
     /** What adds the buckets of `wanted` that Scoop doesn't have here. */
@@ -71,9 +72,14 @@ export function along(desk: Desk): () => Content {
                     { title: "", value: (program) => markOf(stock, program) },
                 ],
                 programs,
-                { pick: "many", picked: ticked, change: (picked) => void (ticked = picked) },
+                {
+                    pick: "many",
+                    picked: ticked,
+                    change: (picked) => void (ticked = picked),
+                    menu: menuOf(desk, (program) => install([program])),
+                },
             ),
-            installButton(wanted().length, install),
+            installButton(wanted().length, () => install(wanted())),
         ],
     ];
 }

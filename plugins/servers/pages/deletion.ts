@@ -40,8 +40,8 @@ export async function deletion(desk: Desk, folder: Folder, chosen: Entry[], sign
                 [say("Size"), { size }],
             ]),
             ui.table<Entry>([{ title: say("Name"), value: "name" }], chosen),
-            ui.button(say("Delete for good"), ({ signal }) => deletes(signal), { danger: true, icon: "trash-2" }),
-            ui.button(say("Cancel"), desk.goBack),
+            ui.button(say("Delete for good"), ({ signal }) => deletes(signal), { danger: true, icon: "trash" }),
+            ui.button(say("Cancel"), desk.goBack, { keys: "Escape" }),
         ),
     );
 }

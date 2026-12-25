@@ -66,6 +66,15 @@ test("two pictures can be seen one over the other, and it can be decided there w
     assert.ok(page.buttons.includes("Recycle 2 files and free 290 B"));
 });
 
+test("another picture than the best one can be kept, with a right click on it", async () => {
+    const glint = await startTwins({ files: photos });
+    const page = await glint.run(FIND, "D:\\Photos");
+    await page.choose("Keep only this one", 2);
+    assert.deepEqual(Object.values(page.ticked), [[0, 1, 3]]);
+    await page.press("Recycle 3 files and free 990 B");
+    assert.deepEqual(glint.paths, ["D:\\Photos\\2025\\Lake.txt", "D:\\Photos\\2025\\Lake.webp"]);
+});
+
 test("a picture that can't be read or is only online is named, and the others are compared", async () => {
     const online = { ...picture(4_000, 3_000, 800), isOnline: true };
     const files = { ...photos, "D:\\Photos\\Broken.jpg": "no picture", "D:\\Photos\\Boat.jpg": online };

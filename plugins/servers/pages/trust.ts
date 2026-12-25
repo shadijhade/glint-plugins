@@ -38,6 +38,6 @@ export function trust(
                 },
                 { danger: isChanged },
             ),
-            ui.button(say("Cancel"), desk.goBack),
+            ui.button(say("Cancel"), desk.goBack, { keys: "Escape" }),
         );
 }

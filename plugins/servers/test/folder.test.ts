@@ -34,8 +34,12 @@ for (const [kind, made] of Object.entries({ WebDAV: madeDav, S3: madeS3 })) {
         assert.deepEqual(page.buttons.slice(0, 3), [server.name, "docs", "猫🐈"]);
         const { buttons } = page.blocks.find(({ buttons }) => buttons);
         assert.deepEqual(
-            buttons.map(({ icon }: { icon?: string }) => icon),
-            [undefined, undefined, "refresh-cw"],
+            buttons.map(({ icon, keys }: { icon?: string; keys?: string }) => [icon, keys]),
+            [
+                [undefined, undefined],
+                [undefined, "Alt+Up"],
+                ["refresh-cw", "F5"],
+            ],
         );
         await page.press("docs");
         assert.equal(names(page).length, 3);
@@ -169,6 +173,31 @@ test("A button means what was ticked right before it was pressed", async () => {
     assert.equal(page.title, "Rename “file 10.txt”");
 });
 
+test("A right click means that file alone, or all that are ticked when it is one of them", async () => {
+    const { server, ...others } = madeS3(FILES);
+    const page = await openPlace(await startWith({ server, ...others }));
+    const number = (name: string) => names(page).indexOf(name);
+    const ofAll = ["Open", "Download…", "Rename…"];
+    assert.deepEqual(page.menu(number("docs")), [...ofAll, "Delete…"]);
+    assert.deepEqual(page.menu(number("file 9.txt")), [...ofAll, "Copy a link…", "Delete…"]);
+    await tick(page, "docs", "file 10.txt");
+    for (const [name, meant] of Object.entries({ "file 9.txt": ["file 9.txt"], docs: ["docs", "file 10.txt"] })) {
+        await page.choose("Delete…", number(name));
+        assert.deepEqual(names(page), meant);
+        await page.press("Cancel");
+    }
+    for (const [label, title] of [
+        ["Rename…", "Rename “file 10.txt”"],
+        ["Copy a link…", "A link to “file 10.txt”"],
+    ]) {
+        await page.choose(label, number("file 10.txt"));
+        assert.equal(page.title, title);
+        await page.press("Cancel");
+    }
+    await page.choose("Open", number("docs"));
+    assert.deepEqual(names(page), ["猫🐈", "100% #1 + ü.md", "a & b.txt"]);
+});
+
 test("A folder on S3 that can't be copied whole for a new name leaves no copies, and can be tried again", async () => {
     const server = madeS3({ "docs/a.txt": "a", "docs/b.txt": "b" });
     let isBroken = true;
@@ -221,6 +250,7 @@ test("In a list of buckets there is nothing to change", async () => {
     for (const label of ["New folder…", "Rename…", "Delete…"]) {
         await assert.rejects(page.press(label), /can't be pressed now/);
     }
+    assert.deepEqual(page.menu(0), ["Open", "Download…"]);
     await open(page, "photos");
     assert.ok(names(page).includes("docs"));
 });

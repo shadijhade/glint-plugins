@@ -13,6 +13,8 @@ In a folder on a server you can:
 - make folders, and rename or delete what is there
 - copy a link to a file. On S3 it works without a sign-in, for an hour, a day or a week
 
+Tick several to download or delete them together, or right-click one.
+
 To send files and folders, right-click them and choose **Send to a server…**. When a name is taken there, keep both,
 replace the old one or skip it. If a transfer breaks off or you stop it, you can go on with the rest.
 

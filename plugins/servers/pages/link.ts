@@ -42,7 +42,7 @@ export async function link(desk: Desk, { server }: Folder, file: Entry, signal: 
                 },
                 { main: true, icon: "copy" },
             ),
-            ui.button(say("Cancel"), desk.goBack),
+            ui.button(say("Cancel"), desk.goBack, { keys: "Escape" }),
         ),
     );
 }

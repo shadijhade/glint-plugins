@@ -1,6 +1,6 @@
 // The list of the messages in mailboxes and folders: to search it, to read a message from it, and to save some of them.
 
-import { type Column, type Page, type Place, type Showing, ui } from "glint";
+import { type Column, type MenuEntry, type Page, type Place, type Showing, ui } from "glint";
 import { type Entry, MOST_ENTRIES, openEntry } from "../boxes/entries.ts";
 import { type Order, select } from "../boxes/select.ts";
 import { say } from "../words.ts";
@@ -51,9 +51,9 @@ export function listOf({ title, entries, unread, folder, isWide, isFromMany }: L
         opened = top;
     }
 
-    async function save() {
+    async function save(some: ReadonlySet<Entry>) {
         unsaved.length = 0;
-        await saveEntries(picked, folder, unsaved, showing);
+        await saveEntries(some, folder, unsaved, showing);
     }
 
     const search = () => [
@@ -75,12 +75,45 @@ export function listOf({ title, entries, unread, folder, isWide, isFromMany }: L
             }),
     ];
 
+    /** The menu of a message is for all that are ticked when it is one of them, or else for it alone. */
+    const menu = (): MenuEntry<Entry>[] => {
+        const isTicked = (entry: Entry) => picked.has(entry);
+        const theseWith = (entry: Entry) => (isTicked(entry) ? picked : new Set([entry]));
+        return [
+            { label: say("Read here"), press: read, icon: "mail-open" },
+            {
+                label: say("Open in the mail program"),
+                press: (entry) => openEntries(theseWith(entry), showing),
+                icon: "external-link",
+                when: (entry) => theseWith(entry).size <= MOST_WINDOWS,
+            },
+            {
+                label: say("Save {n} messages", { n: picked.size }),
+                press: () => save(picked),
+                icon: "save",
+                when: isTicked,
+            },
+            {
+                label: say("Save {n} messages", { n: 1 }),
+                press: (entry) => save(new Set([entry])),
+                icon: "save",
+                when: (entry) => !isTicked(entry),
+            },
+            {
+                label: say("Show in its folder"),
+                press: ({ item }) => showing.reveal(item),
+                icon: "folder-input",
+                when: () => isFromMany,
+            },
+        ];
+    };
+
     const buttons = () => {
         const n = picked.size;
         const [first] = picked;
         const reveal = () => showing.reveal(first.item);
         return [
-            ui.button(say("Save {n} messages", { n }), save, { off: n === 0 }),
+            ui.button(say("Save {n} messages", { n }), () => save(picked), { off: n === 0 }),
             ui.button(say("Open in the mail program"), () => openEntries(picked, showing), {
                 off: n === 0 || n > MOST_WINDOWS,
             }),
@@ -96,6 +129,7 @@ export function listOf({ title, entries, unread, folder, isWide, isFromMany }: L
             picked,
             change: (now) => tick(picked, shown.rows, now),
             open: read,
+            menu: menu(),
             total: shown.count,
         }),
         entries.length >= MOST_ENTRIES &&

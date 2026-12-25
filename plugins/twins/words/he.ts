@@ -19,6 +19,7 @@ export const he = {
     "Best, {width} × {height}": "הטובה ביותר, {width} × {height}",
     "{like}% alike, {width} × {height}": "{like}% דמיון, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} תמונות",
+    "Keep only this one": "השאר רק את זה",
     "Page {page} of {n}": "עמוד {page} מתוך {n}",
     Back: "אחורה",
     Next: "הבא",

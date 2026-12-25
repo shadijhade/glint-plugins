@@ -46,6 +46,15 @@ function view(state: State, call: Call): Page {
             detail: ({ seconds }) => format.duration(seconds),
             ratio: ratioOf(clips[0]),
             order: (clips) => void (state.clips = clips),
+            item: ({ file }) => file,
+            menu: [
+                {
+                    label: say("Leave it out"),
+                    press: (clip) => void (state.clips = clips.filter((other) => other !== clip)),
+                    icon: "list-x",
+                    when: () => clips.length > 1,
+                },
+            ],
         }),
         ui.text(say("Together they are {time} long", { time: format.duration(lengthOf(pieces)) })),
         howJoined(clips),

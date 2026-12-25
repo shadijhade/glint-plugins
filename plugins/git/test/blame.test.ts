@@ -107,6 +107,37 @@ test("a line that is opened shows its commit, with the file under the name that 
     assert.deepEqual([page.rows.length, page.notices], [4, ["This line isn't in a commit yet"]]);
 });
 
+test("from a line that a commit changed, one goes back to the file as it was before that", async () => {
+    const asked: string[][] = [];
+    const first = said.slice(0, said.indexOf(RENAMED)) + `${FIRST} 2 2\n\ttwo\n`;
+    const blame: Git = (args) => {
+        asked.push(args);
+        return args.includes(FIRST) ? first : said;
+    };
+    let size = "8\n";
+    const glint = await start(answering({ ...answers, blame, "cat-file": () => size }), { files });
+    const page = await glint.run(BLAME, FILE);
+    const [show, copy] = ["Show the commit", "Copy the commit's ID"];
+    assert.deepEqual(
+        page.rows.map((_, row) => page.menu(row)),
+        // There was no file before the first commit, and the last line is in none.
+        [[show, copy], [show, "Show the file before this commit", copy], [show, copy], []],
+    );
+    await page.choose(copy, 1);
+    assert.deepEqual(glint.copied, [RENAMED]);
+    await page.choose("Show the file before this commit", 1);
+    assert.equal(page.title, "Who wrote “it's new.txt” before 59800ec");
+    assert.deepEqual(asked.at(-1)?.slice(4), [FIRST, "--", "docs/größe.txt"]);
+    assert.deepEqual(page.rows, [
+        [1, "one"],
+        [2, "two"],
+    ]);
+    await page.press("Back");
+    assert.equal(page.rows.length, 4);
+    size = "0\n";
+    await assert.rejects(page.choose("Show the file before this commit", 1), /It was empty before that/);
+});
+
 /** Git with a file of so many lines, of which the first is very long. */
 function gitWith(lines: number): Git {
     const blame: Git = ([, , , range]) => {

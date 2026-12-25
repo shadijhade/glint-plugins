@@ -123,6 +123,7 @@ export const es = {
         "El sonido se vuelve a codificar, porque ffmpeg no puede copiar este tipo a un AVI",
     "Choose only videos or only sounds": "Elige solo videos o solo sonidos",
     "Join {n} files": { one: "Unir {n} archivo", other: "Unir {n} archivos" },
+    "Leave it out": "Dejarlo fuera",
     "Together they are {time} long": "Juntos duran {time}",
     "At most {n} files that differ can be joined at once": "Como máximo se pueden unir {n} archivos distintos a la vez",
     "A chapter for each file": "Un capítulo por archivo",

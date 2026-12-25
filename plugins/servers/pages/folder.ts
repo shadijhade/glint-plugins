@@ -1,6 +1,6 @@
 // A folder on a server as the person sees it: the way to it, and what is in it.
 
-import { app, ui, type Content, type Filled } from "glint";
+import { app, ui, type Content, type Filled, type MenuEntry } from "glint";
 import type { Entry, Step } from "../remote.ts";
 import type { Server } from "../server.ts";
 import { say } from "../words.ts";
@@ -18,6 +18,12 @@ export interface Folder {
     ticked: Entry[];
     /** What came of the last thing that was done here. */
     said?: Content;
+}
+
+/** What can be done with the files and folders in one, where they aren't only looked at. */
+interface Uses {
+    openFile(file: Entry, signal: AbortSignal): Promise<void>;
+    menu: MenuEntry<Entry>[];
 }
 
 /** How many folders of a way have a button. Of a longer one, those after the first are left out. */
@@ -60,6 +66,9 @@ function shownIn({ entries, filter }: Folder): Entry[] {
     return entries.filter(({ name }) => words.every((word) => name.toLowerCase().includes(word)));
 }
 
+/** The keys that Windows has for these: to look anew at a folder, and to go to the one above. */
+const [AGAIN, UP] = ["F5", "Alt+Up"];
+
 /** A button for each folder on the way. That of the folder itself looks anew at what is in it. */
 export function wayTo(desk: Desk, folder: Folder): Content {
     const { server, way } = folder;
@@ -70,19 +79,18 @@ export function wayTo(desk: Desk, folder: Folder): Content {
         if (at > 0 && at < lastHidden) return null;
         const label = at > 0 && at === lastHidden ? "…" : name || server.name;
         const opens = ({ signal }: Filled) => go(desk, folder, way.slice(0, at + 1), signal);
-        return ui.button(label, opens, { icon: at === last ? "refresh-cw" : undefined });
+        if (at === last) return ui.button(label, opens, { icon: "refresh-cw", keys: AGAIN });
+        return ui.button(label, opens, { keys: at === last - 1 ? UP : undefined });
     });
 }
 
-/** What is in the folder. A double click opens a folder in it, and gives a file to `openFile`. */
-export function contentsOf(
-    desk: Desk,
-    folder: Folder,
-    openFile?: (file: Entry, signal: AbortSignal) => Promise<void>,
-): Content {
+/** What is in the folder. A double click opens a folder in it. Files are there to be ticked where they have `uses`. */
+export function contentsOf(desk: Desk, folder: Folder, uses?: Uses): Content {
     const { entries, filter, way } = folder;
     if (!entries.length) return ui.text(say("There is nothing in it."));
     const shown = shownIn(folder);
+    const open = (entry: Entry, { signal }: Filled) =>
+        entry.isFolder ? go(desk, folder, [...way, entry], signal) : uses?.openFile(entry, signal);
     return [
         ui.input(say("Find"), filter, {
             placeholder: say("A part of the name"),
@@ -96,12 +104,12 @@ export function contentsOf(
             ],
             shown,
             {
-                pick: openFile && "many",
+                pick: uses && "many",
                 picked: tickedIn(folder),
                 change: (picked) => void (folder.ticked = picked),
                 group: ({ isFolder }) => (isFolder ? say("Folders") : say("Files")),
-                open: (entry, { signal }) =>
-                    entry.isFolder ? go(desk, folder, [...way, entry], signal) : openFile?.(entry, signal),
+                open,
+                menu: uses && [{ label: say("Open"), press: open, icon: "folder-open" }, ...uses.menu],
             },
         ),
         filter !== "" && ui.text(say("Shown: {n} of {all}", { n: shown.length, all: entries.length })),

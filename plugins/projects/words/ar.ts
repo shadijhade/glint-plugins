@@ -1,11 +1,11 @@
 // What Projects says in Arabic, by the sentences of its code.
 
 export const ar = {
+    "Remove from the list": "إزالة من القائمة",
     "Folders with projects": "مجلدات المشاريع",
     Folder: "المجلد",
     Projects: "المشاريع",
     Back: "رجوع",
-    "Remove from the list": "إزالة من القائمة",
     "Add a folder…": "إضافة مجلد…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "في أي مجلدات توجد مشاريعك؟ يُعثر على كل ما تحتها: كل مستودع Git، وكل مجلد فيه ملف مثل package.json أو Cargo.toml أو App.csproj.",
@@ -55,8 +55,10 @@ export const ar = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} الآن في سلة المحذوفات. ستتحرر المساحة عند إفراغها",
     "Free up space": "تحرير مساحة",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "ملفات البناء والحزم وذاكرات التخزين المؤقت التي تعيد أدوات المشروع إنشاءها عند الحاجة. تُحدَّد في البداية تلك التي لم يلمسها أحد منذ شهر.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "ملفات البناء والحزم وذاكرات التخزين المؤقت التي تعيد أدوات المشروع إنشاءها عند الحاجة.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "تُحدَّد في البداية تلك التي لم يلمسها أحد منذ شهر.",
     "There is nothing here that the tools of a project could make again.":
         "لا يوجد هنا ما يمكن لأدوات المشروع إعادة إنشائه.",
     "Move {size} to the Recycle Bin": "نقل {size} إلى سلة المحذوفات",

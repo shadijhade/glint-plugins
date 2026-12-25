@@ -45,7 +45,7 @@ function page(desk: Desk, program: Program, about: About): Page {
         about.notes && ui.code(about.notes),
         about.news && [ui.text(`## ${say("What is new")}`), ui.text(withBreaks(about.news))],
         ui.button(say("Back"), desk.goBack, { icon: "arrow-left", keys: "Escape" }),
-        here && ui.button(say("Remove…"), () => desk.turnTo(removalOf(desk, here, about.folder)), { icon: "trash-2" }),
+        here && ui.button(say("Remove…"), () => desk.turnTo(removalOf(desk, here, about.folder)), { icon: "trash" }),
         here?.newer && [skipButton(desk, here), updateButton(desk, here)],
         !here && ui.button(say("Install"), () => desk.start([installing(program)]), { main: true, icon: "download" }),
     );
@@ -55,14 +55,17 @@ const updateButton = (desk: Desk, program: Program) =>
     ui.button(say("Update"), () => desk.start(updating([program])), { main: true, icon: "download" });
 
 /** Leaves the program out of the updates for good, or no longer. */
-function skipButton({ skipped, goBack }: Desk, program: Program): Content {
+export async function skip({ skipped }: Desk, program: Program): Promise<void> {
     const key = keyOf(program);
-    const isSkipped = skipped.has(key);
+    if (!skipped.delete(key)) skipped.add(key);
+    await store.set("skipped", [...skipped]);
+}
+
+function skipButton(desk: Desk, program: Program): Content {
+    const isSkipped = desk.skipped.has(keyOf(program));
     return ui.button(isSkipped ? say("Don't skip it any more") : say("Skip this one"), async () => {
-        if (isSkipped) skipped.delete(key);
-        else skipped.add(key);
-        await store.set("skipped", [...skipped]);
-        goBack();
+        await skip(desk, program);
+        desk.goBack();
     });
 }
 
@@ -95,7 +98,7 @@ function removalOf(desk: Desk, program: Program, folder?: string): () => Page {
                           : say("Its own uninstaller does this, and can ask you something. What it saved often stays."),
                   ),
             ui.button(say("Back"), desk.goBack, { icon: "arrow-left", keys: "Escape" }),
-            ui.button(say("Remove"), () => desk.start([removing(program, purges)]), { danger: true, icon: "trash-2" }),
+            ui.button(say("Remove"), () => desk.start([removing(program, purges)]), { danger: true, icon: "trash" }),
         );
 }
 

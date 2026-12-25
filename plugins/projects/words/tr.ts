@@ -1,11 +1,11 @@
 // What Projects says in Turkish, by the sentences of its code.
 
 export const tr = {
+    "Remove from the list": "Listeden kaldır",
     "Folders with projects": "Proje klasörleri",
     Folder: "Klasör",
     Projects: "Projeler",
     Back: "Geri",
-    "Remove from the list": "Listeden kaldır",
     "Add a folder…": "Klasör ekle…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "Projeleriniz hangi klasörlerde? Altlarındaki her şey bulunur: her Git deposu ve package.json, Cargo.toml veya App.csproj gibi bir dosya içeren her klasör.",
@@ -49,8 +49,10 @@ export const tr = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} Geri Dönüşüm Kutusu'nda. Onu boşaltınca yer açılır",
     "Free up space": "Yer aç",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "Projenin araçlarının gerektiğinde yeniden oluşturduğu derlemeler, paketler ve önbellekler. Başlangıçta bir aydır kimsenin dokunmadıkları işaretlidir.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "Projenin araçlarının gerektiğinde yeniden oluşturduğu derlemeler, paketler ve önbellekler.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "Başlangıçta bir aydır kimsenin dokunmadıkları işaretlidir.",
     "There is nothing here that the tools of a project could make again.":
         "Burada bir projenin araçlarının yeniden oluşturabileceği bir şey yok.",
     "Move {size} to the Recycle Bin": "{size} kadarını Geri Dönüşüm Kutusu'na taşı",

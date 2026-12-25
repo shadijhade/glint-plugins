@@ -67,7 +67,7 @@ function view(state: State, call: Call): Page {
         clip.video && truth(state),
         chaptersNote(filesOf(state)),
         ui.button(say("Another part"), () => change(state, () => addPart(state))),
-        parts.length > 1 && ui.button(say("Remove this part"), () => change(state, () => removePart(state))),
+        parts.length > 1 && ui.button(say("Remove this part"), () => change(state, () => removePart(state, current))),
         shownOutcome(state.outcome),
         ui.button(say("Cut"), () => cutAll(state, call), { main: true, off: pieces.length === 0 || isWhole }),
     );
@@ -78,7 +78,7 @@ function overview(state: State): Content {
     const { clip, moment } = state;
     // Not the first picture of all: it mostly is a black one.
     const moments = Array.from({ length: PICTURES }, (_, number) => ((number + 0.5) * clip.seconds) / PICTURES);
-    const move = (end: keyof Part) => () => change(state, () => moveTo(state, end, moment ?? 0));
+    const move = (end: keyof Part, second: number) => change(state, () => moveTo(state, end, second));
     return [
         ui.tiles(moments, {
             picture: (at) => clip.file.picture({ at }).fit(320),
@@ -87,9 +87,13 @@ function overview(state: State): Content {
             pick: "one",
             picked: moments.filter((at) => at === moment),
             change: ([at]) => void (state.moment = at),
+            menu: [
+                { label: say("Begin here"), press: (at) => move("from", at), icon: "arrow-right-from-line" },
+                { label: say("End here"), press: (at) => move("to", at), icon: "arrow-right-to-line" },
+            ],
         }),
-        ui.button(say("Begin here"), move("from"), { off: moment === undefined }),
-        ui.button(say("End here"), move("to"), { off: moment === undefined }),
+        ui.button(say("Begin here"), () => move("from", moment ?? 0), { off: moment === undefined }),
+        ui.button(say("End here"), () => move("to", moment ?? 0), { off: moment === undefined }),
     ];
 }
 
@@ -134,6 +138,13 @@ function partsTable(state: State): Content {
         pick: "one",
         picked: [parts[current]],
         change: ([part = parts[current]]) => void (state.current = parts.indexOf(part)),
+        menu: [
+            {
+                label: say("Remove this part"),
+                press: (part) => change(state, () => removePart(state, parts.indexOf(part))),
+                icon: "trash",
+            },
+        ],
     });
 }
 
@@ -241,10 +252,11 @@ function addPart(state: State): void {
     state.current = parts.length - 1;
 }
 
-function removePart(state: State): void {
+/** Removes the part of that `number`. The fields stay with theirs, or go to the one before it. */
+function removePart(state: State, number: number): void {
     const { parts, current, keeps } = state;
-    parts.splice(current, 1);
-    state.current = Math.max(0, current - 1);
+    parts.splice(number, 1);
+    if (number <= current) state.current = Math.max(0, current - 1);
     if (parts.length === 1 && keeps === "each") state.keeps = "one";
 }
 

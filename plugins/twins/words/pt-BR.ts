@@ -19,6 +19,7 @@ export const ptBR = {
     "Best, {width} × {height}": "A melhor, {width} × {height}",
     "{like}% alike, {width} × {height}": "{like}% parecida, {width} × {height}",
     "{number}. {n} pictures": "{number}. {n} imagens",
+    "Keep only this one": "Manter só este arquivo",
     "Page {page} of {n}": "Página {page} de {n}",
     Back: "Voltar",
     Next: "Próxima",

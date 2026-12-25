@@ -50,6 +50,15 @@ export function decide(groups: readonly Group[], choices: Choices, picked: Itera
     choices.mayLoseAll = false;
 }
 
+/** Ticks all files of the `group` but this one. */
+export function keepOnly(file: Item, group: Group, choices: Choices): void {
+    decide(
+        [group],
+        choices,
+        group.filter((other) => other !== file),
+    );
+}
+
 /** The groups in which every file is ticked. */
 function lostGroups(groups: readonly Group[], choices: Choices): Group[] {
     return groups.filter((group) => group.every((file) => isTicked(file, group, choices)));
@@ -75,7 +84,7 @@ export function removeButton(groups: readonly Group[], choices: Choices, remove:
     const files = ticked(groups, choices);
     const label = say("Recycle {n} files and free {size}", { n: files.length, size: format.size(bytesOf(files)) });
     const isOff = files.length === 0 || (lostGroups(groups, choices).length > 0 && !choices.mayLoseAll);
-    return ui.button(label, remove, { main: true, off: isOff, icon: "trash-2" });
+    return ui.button(label, remove, { main: true, off: isOff, icon: "trash" });
 }
 
 /** Has Glint recycle what is ticked in the `groups`, once the person agrees. */

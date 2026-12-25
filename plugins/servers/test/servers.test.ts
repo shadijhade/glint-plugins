@@ -226,6 +226,26 @@ test("A button means the server that was picked right before it was pressed", as
     }
 });
 
+test("The menu of a server is for that one, whichever is picked", async () => {
+    const made = madeDav({ "a.txt": "a" });
+    const another = { ...made.server, id: "another", name: "Another" };
+    const secrets = { "server dav": made.secret, "server another": made.secret };
+    const glint = await startWith(made, { stored: { servers: [made.server, another] }, secrets });
+    const page = await glint.place("Servers");
+    const number = names(page).indexOf("Another");
+    await tick(page, "Cloud");
+    assert.deepEqual(page.menu(number), ["Open", "Change…", "Remove…"]);
+    for (const [label, title] of [
+        ["Remove…", "Remove “Another”?"],
+        ["Change…", "Change “Another”"],
+        ["Open", "Another"],
+    ]) {
+        await page.choose(label, number);
+        assert.equal(page.title, title);
+        if (label !== "Open") await page.press("Cancel");
+    }
+});
+
 test("Glint still reaches an address that another server of the list has", async () => {
     const made = madeDav({});
     const another = { ...made.server, id: "another", name: "Another" };
@@ -291,6 +311,7 @@ test("The servers of the SSH settings are in the list, each once and no patterns
     ]);
     await page.tick(0);
     await assert.rejects(page.press("Remove…"), /can't be pressed now/);
+    assert.deepEqual(page.menu(0), ["Open", "Change…"]);
     await page.press("Change…");
     assert.equal(page.fields.host, "nas");
 });

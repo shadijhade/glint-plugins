@@ -25,6 +25,7 @@ export const pl = {
     "Best, {width} × {height}": "Najlepszy, {width} × {height}",
     "{like}% alike, {width} × {height}": "Podobne w {like}%, {width} × {height}",
     "{number}. {n} pictures": "{number}. Obrazy: {n}",
+    "Keep only this one": "Zachowaj tylko ten plik",
     "Page {page} of {n}": "Strona {page} z {n}",
     Back: "Wstecz",
     Next: "Dalej",

@@ -99,10 +99,20 @@ test("what is ticked is saved beside the message, with its time and never over a
     assert.deepEqual(page.notices, ["2 files are saved beside “offer.eml”"]);
 });
 
+test("one attachment can be saved alone, whatever is ticked", async () => {
+    const files = ["plan.pdf", "logo.gif"].map((name) => file(name, name));
+    const { glint, page } = await show(mail({}, several("mixed", ...files)));
+    await page.choose("Save 1 file", 1);
+    assert.deepEqual(glint.paths, [PATH, "C:\\Mail\\logo.gif"]);
+    await page.choose("Open", 0);
+    assert.match(glint.opened.join(), /\\plan\.pdf$/);
+});
+
 test("a program isn't ticked by itself, and where it can't be saved, the others are", async () => {
     const { glint, page } = await show(mail({}, several("mixed", file("setup.exe", "MZ"), file("plan.pdf", "12345"))));
     assert.equal(page.texts[0], "“setup.exe” is a program. Open it only if you know what it does");
     assert.deepEqual(page.list("files").ticked, [1]);
+    assert.deepEqual([page.menu(0), page.menu(1)], [[], ["Open", "Save 1 file"]]);
     await page.tick(0);
     await page.press("Save 2 files");
     assert.deepEqual(page.notices, ["1 file is saved beside “offer.eml”"]);

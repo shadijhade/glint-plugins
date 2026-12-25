@@ -210,8 +210,9 @@ test("the pictures come in the order in which the person puts them, without thos
     const pictures = { "1.jpg": jpegOf(1, 9), "2.jpg": jpegOf(2, 9), "3.jpg": jpegOf(3, 9), "4.jpg": jpegOf(4, 9) };
     const bytes = await made(pictures, async (page) => {
         await page.order(3, 0, 1, 2);
-        await page.tick(1);
-        await page.press("Take out");
+        await page.tick(0);
+        await page.choose("Take out", 1);
+        assert.deepEqual(Object.values(page.ticked), [[0]]);
         assert.deepEqual(
             page.tiles.map(({ title }) => title),
             ["4.jpg", "2.jpg", "3.jpg"],

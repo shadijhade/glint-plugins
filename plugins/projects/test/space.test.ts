@@ -142,3 +142,21 @@ test("from the list of projects, the same page has what the list has found", asy
     const { [ROOT]: kept } = Object(glint.stored.get("projects"));
     assert.deepEqual(kept.map(({ space }: { space: number }) => space).toSorted(), [0, 5_001_000]);
 });
+
+test("the menu of a project has the same page for it alone, where all of it is ticked", async () => {
+    const empty = { "empty\\Cargo.toml": sized(1, 1) };
+    const page = await (await start({ files: { ...files, ...empty } })).place("Projects");
+    assert.deepEqual(cells(page, "Project"), [["empty"], ["new"], ["old"]]);
+    assert.deepEqual(page.menu(0), []);
+    await page.choose("Free up space…", 1);
+    assert.deepEqual(cells(page, "Project", "Folders"), [
+        ["new", "target"],
+        ["new", "__pycache__"],
+    ]);
+    assert.deepEqual(new Set(page.list("gone 0").items), new Set([`${ROOT}\\new`]));
+    assert.deepEqual(page.ticked, { "gone 0": [0, 1] });
+    await page.press("Back");
+    await page.press("Free up space…");
+    assert.equal(page.rows.length, 3);
+    assert.deepEqual(page.ticked, { "gone 0": [1] });
+});

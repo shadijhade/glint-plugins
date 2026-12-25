@@ -4,6 +4,7 @@ import { ui, type Content } from "glint";
 import { sourceOf } from "./alike.ts";
 import type { Desk } from "./desk.ts";
 import { look } from "./look.ts";
+import { menuOf } from "./menu.ts";
 import { keyOf, type Program } from "./program.ts";
 import { say } from "./words.ts";
 import { isGlint, renewing, updating } from "./work.ts";
@@ -13,7 +14,7 @@ const GROUPS = ["Newer versions", "The version on this PC isn't known", "These u
 
 export function updates(desk: Desk): () => Content {
     const { stock, skipped } = desk;
-    /** What the person ticked, or took the tick from. */
+    /** What the person ticked, or took the tick from, in the group where it stood then. */
     const chosen = new Map<string, boolean>();
 
     function groupOf(program: Program): number {
@@ -22,7 +23,8 @@ export function updates(desk: Desk): () => Content {
         return program.version ? 0 : 1;
     }
 
-    const isTicked = (program: Program) => chosen.get(keyOf(program)) ?? groupOf(program) === 0;
+    const placeOf = (program: Program) => `${groupOf(program)} ${keyOf(program)}`;
+    const isTicked = (program: Program) => chosen.get(placeOf(program)) ?? groupOf(program) === 0;
 
     return () => {
         const isAsked = stock.isAsked();
@@ -36,7 +38,7 @@ export function updates(desk: Desk): () => Content {
         const isOff = n === 0 || ticked.some(({ manager }) => stock[manager].isAsked);
 
         function tick(picked: Program[]) {
-            for (const program of newer) chosen.set(keyOf(program), picked.includes(program));
+            for (const program of newer) chosen.set(placeOf(program), picked.includes(program));
         }
 
         return [
@@ -59,6 +61,8 @@ export function updates(desk: Desk): () => Content {
                         picked: ticked,
                         change: tick,
                         open: (program) => look(desk, program),
+                        // The programs that are ticked have a button. An entry is for the one alone.
+                        menu: menuOf(desk),
                         group: (program) => say(GROUPS[groupOf(program)]),
                     },
                 ),

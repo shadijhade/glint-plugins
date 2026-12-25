@@ -216,6 +216,7 @@ export const ar = {
         other: "حُفظ {n} ملف بجانب «{name}»",
     },
     Size: "الحجم",
+    Open: "فتح",
     "Save {n} files": {
         one: "حفظ ملف واحد",
         two: "حفظ ملفين",
@@ -226,6 +227,8 @@ export const ar = {
     Search: "بحث",
     "Name, subject or label": "الاسم أو الموضوع أو التصنيف",
     Order: "الترتيب",
+    "Read here": "قراءة هنا",
+    "Open in the mail program": "فتح في برنامج البريد",
     "Save {n} messages": {
         one: "حفظ رسالة واحدة",
         two: "حفظ رسالتين",
@@ -233,7 +236,6 @@ export const ar = {
         many: "حفظ {n} رسالة",
         other: "حفظ {n} رسالة",
     },
-    "Open in the mail program": "فتح في برنامج البريد",
     "Show in its folder": "إظهار في مجلدها",
     "The list ends at {n} messages, and there are more": "تنتهي القائمة عند {n} رسالة، وهناك المزيد",
     "Newest first": "الأحدث أولًا",

@@ -150,6 +150,7 @@ export const ru = {
         many: "Соединить {n} файлов",
         other: "Соединить {n} файлов",
     },
+    "Leave it out": "Не включать",
     "Together they are {time} long": "Вместе они длятся {time}",
     "At most {n} files that differ can be joined at once": "За один раз можно соединить не больше {n} разных файлов",
     "A chapter for each file": "Глава для каждого файла",

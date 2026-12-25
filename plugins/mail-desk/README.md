@@ -14,6 +14,7 @@ Select a file to read it in the preview:
 Right-click files or folders and choose:
 
 - **Look through mail…** All messages in them as one list. Read them there, or save those that you tick as single files.
+  Right-click one to open it in your mail program or to see where it is.
 - **Save attachments…** Everything that is attached to them, each file once. It unpacks winmail.dat, too.
 - **Convert…** Outlook's .msg to .eml, a mailbox to single messages or the other way round, messages to HTML or plain
   text, contacts and events to a table for Excel.

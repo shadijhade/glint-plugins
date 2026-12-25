@@ -203,6 +203,7 @@ export const pl = {
         other: "Zapisano {n} plików obok „{name}”",
     },
     Size: "Rozmiar",
+    Open: "Otwórz",
     "Save {n} files": {
         one: "Zapisz {n} plik",
         few: "Zapisz {n} pliki",
@@ -212,13 +213,14 @@ export const pl = {
     Search: "Szukaj",
     "Name, subject or label": "Nazwisko, temat lub etykieta",
     Order: "Kolejność",
+    "Read here": "Przeczytaj tutaj",
+    "Open in the mail program": "Otwórz w programie pocztowym",
     "Save {n} messages": {
         one: "Zapisz {n} wiadomość",
         few: "Zapisz {n} wiadomości",
         many: "Zapisz {n} wiadomości",
         other: "Zapisz {n} wiadomości",
     },
-    "Open in the mail program": "Otwórz w programie pocztowym",
     "Show in its folder": "Pokaż w jej folderze",
     "The list ends at {n} messages, and there are more": "Lista kończy się na {n} wiadomościach, a jest ich więcej",
     "Newest first": "Od najnowszych",

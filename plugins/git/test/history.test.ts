@@ -12,6 +12,8 @@ const FIRST = "0f2e9a0f4dbad9d9d94d35887209562f909c4f10";
 const DAY = 86_400;
 const START = 1_790_000_000;
 
+const SINCE = "What has changed since";
+
 const file = `${ROOT}\\docs\\it's new.txt`;
 const files = { [file]: "one\n2\nthree\n" };
 
@@ -65,6 +67,7 @@ function git(others: Record<string, Written | Git> = {}): Git {
             return args.includes("--follow") ? ofFile : all;
         },
         "diff-tree": (args) => filesOf[args.at(-1) ?? ""],
+        "ls-files": ended("a.txt", "docs/it's new.txt"),
         diff: difference,
         show: "",
         ...others,
@@ -152,6 +155,45 @@ test("a commit shows its message, its files and what it changed in them", async 
     assert.equal(page.rows.length, 3);
 });
 
+test("a right click on a commit copies its ID, and one on a file of it leads to the history of that", async () => {
+    const glint = await start(git());
+    const page = await glint.run("History…", ROOT);
+    assert.deepEqual(page.menu(1), ["Copy its ID"]);
+    await page.choose("Copy its ID", 1);
+    assert.deepEqual(glint.copied, [RENAMED]);
+
+    await page.open(2);
+    // The second file has another name by now.
+    assert.deepEqual(page.list("table").items, [`${ROOT}\\a.txt`, undefined]);
+    assert.deepEqual([page.menu(0), page.menu(1)], [["Show its history", SINCE], ["Show its history"]]);
+    await page.choose(SINCE, 0);
+    assert.equal(page.title, "“a.txt” since 0f2e9a0");
+    await page.press("Back");
+    await page.choose("Show its history", 1);
+    assert.equal(page.title, "History of “größe.txt”");
+    // Nothing can be written beside a file that the person hasn't chosen, or have changed since in one that is gone.
+    assert.deepEqual(page.menu(0), ["Copy its ID"]);
+    await page.open(0);
+    assert.deepEqual([page.title, page.buttons], ["Commit 59800ec", ["Back", "Copy its ID"]]);
+    await page.press("Back");
+    await page.press("Back");
+    assert.equal(page.title, "Commit 0f2e9a0");
+});
+
+test("a file can be saved as it was in a commit, or compared with that, without a look at the commit", async () => {
+    const asked: string[][] = [];
+    const glint = await start(git({ "cat-file": "one\n", diff: (args) => (asked.push(args), difference) }), { files });
+    const page = await glint.run("History…", file);
+    assert.deepEqual(page.menu(1), ["Save it as it was then", SINCE, "Copy its ID"]);
+    await page.choose("Save it as it was then", 1);
+    assert.equal(glint.text(`${ROOT}\\docs\\it's new (0f2e9a0).txt`), "one\n");
+    await page.choose(SINCE, 1);
+    assert.equal(page.title, "“it's new.txt” since 0f2e9a0");
+    assert.deepEqual(asked.at(-1)?.slice(4), [`${FIRST}:docs/größe.txt`, "--", "docs/it's new.txt"]);
+    await page.press("Back");
+    assert.equal(page.title, "History of “it's new.txt”");
+});
+
 test("a file can be saved beside itself as it was in a commit, byte by byte and from under the name it had", async () => {
     // This is "Größe" in the encoding of Western Europe, and the end of a line on Windows.
     const then = Uint8Array.of(0x47, 0x72, 0xf6, 0xdf, 0x65, 0x0d, 0x0a);
@@ -196,7 +238,8 @@ test("a file that a commit deleted can be brought back, but not over one that is
     );
     const page = await glint.run("History…", ROOT);
     await page.open(1);
-    await page.press("Bring the file back");
+    assert.deepEqual(page.menu(0), ["Show its history", "Bring the file back"]);
+    await page.choose("Bring the file back", 0);
     assert.deepEqual(run, [
         // The file is as it was in the commit before.
         ["read-tree", "--index-output=.git/glint-index", "--reset", "-i", FIRST],

@@ -120,6 +120,7 @@ export const ptBR = {
         "O som é codificado de novo, porque o ffmpeg não consegue copiar esse tipo para um AVI",
     "Choose only videos or only sounds": "Escolha só vídeos ou só sons",
     "Join {n} files": { one: "Juntar {n} arquivo", other: "Juntar {n} arquivos" },
+    "Leave it out": "Deixar de fora",
     "Together they are {time} long": "Juntos duram {time}",
     "At most {n} files that differ can be joined at once":
         "No máximo {n} arquivos diferentes podem ser juntados de uma vez",

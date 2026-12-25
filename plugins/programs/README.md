@@ -15,6 +15,8 @@ Open **Programs** in the sidebar. There are four lists:
 - **Take along**: save the list of your programs in a folder, for example on a stick, and install them from it on
   another PC. The lists are winget's and Scoop's own, so both can read them without Glint, too.
 
+Right-click a program in any of them for what can be done with it alone.
+
 What to know:
 
 - Keep the page open until all is done. When you close it, what is under way is still done to its end, but nothing after

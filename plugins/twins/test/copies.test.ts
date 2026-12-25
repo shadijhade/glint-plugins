@@ -191,6 +191,21 @@ test("when all copies of a file are ticked it warns, and the button waits until 
     assert.deepEqual(glint.paths, ["D:\\Photos\\Dog.jpg"]);
 });
 
+test("one of a group can be kept in place of the others, with a right click on it", async () => {
+    const glint = await startTwins({ files: holiday });
+    const page = await glint.run(FIND, "D:\\Photos");
+    assert.deepEqual(page.menu(1), ["Keep only this one"]);
+    await page.choose("Keep only this one", 1);
+    const all = ["✓ IMG_0001.jpg", "Cat.jpg", "✓ Cat - Copy.jpg", "Note.txt", "✓ Milk.txt"];
+    assert.deepEqual(shown(page), all);
+    assert.ok(page.buttons.includes("Recycle 3 files and free 34 B"));
+    // Other ticks of the group don't count then.
+    await page.untick(0);
+    await page.untick(2);
+    await page.choose("Keep only this one", 1);
+    assert.deepEqual(shown(page), all);
+});
+
 test("a copy that has changed since stays, and so do all when the one to keep is gone", async () => {
     const files = {
         "D:\\a\\1.txt": file("the same", 1),

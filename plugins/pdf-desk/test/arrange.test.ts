@@ -38,6 +38,30 @@ test("the pages of several files can be sorted, turned and taken out, and are sa
     assert.ok(!page.isOpen);
 });
 
+test("a right click means that page alone, or all that are ticked when it is one of them", async () => {
+    const glint = await desk({ files: { [A]: book(4) } });
+    const page = await glint.run("Arrange pages…", A);
+    const titles = () => page.tiles.map(({ title }) => title);
+    await page.tick(0, 1);
+    assert.deepEqual(page.menu(2), ["Turn left", "Turn right", "Take out"]);
+    await page.choose("Turn right", 2);
+    await page.choose("Turn left", 1);
+    assert.deepEqual(Object.values(page.ticked), [[0, 1]]);
+    await page.choose("Take out", 3);
+    assert.deepEqual(titles(), ["Page 1", "Page 2", "Page 3"]);
+    assert.deepEqual(Object.values(page.ticked), [[0, 1]]);
+    await page.press("Take back");
+    await page.press("Save");
+    assert.deepEqual(await turnsIn(glint.bytes("D:\\Letters\\A (arranged).pdf")), [270, 270, 90, 0]);
+    const again = await glint.run("Arrange pages…", A);
+    await again.tick(0, 1);
+    await again.choose("Take out", 0);
+    assert.deepEqual(
+        again.tiles.map(({ title }) => title),
+        ["Page 3", "Page 4"],
+    );
+});
+
 test("each change can be taken back", async () => {
     const glint = await desk({ files: { [A]: book(3) } });
     const page = await glint.run("Arrange pages…", A);

@@ -218,6 +218,7 @@ export const ru = {
         other: "Рядом с «{name}» сохранено {n} файлов",
     },
     Size: "Размер",
+    Open: "Открыть",
     "Save {n} files": {
         one: "Сохранить {n} файл",
         few: "Сохранить {n} файла",
@@ -227,13 +228,14 @@ export const ru = {
     Search: "Искать",
     "Name, subject or label": "Имя, тема или ярлык",
     Order: "Порядок",
+    "Read here": "Прочитать здесь",
+    "Open in the mail program": "Открыть в почтовой программе",
     "Save {n} messages": {
         one: "Сохранить {n} письмо",
         few: "Сохранить {n} письма",
         many: "Сохранить {n} писем",
         other: "Сохранить {n} писем",
     },
-    "Open in the mail program": "Открыть в почтовой программе",
     "Show in its folder": "Показать в папке",
     "The list ends at {n} messages, and there are more": "Список обрывается на {n} письмах, но есть и другие",
     "Newest first": "Сначала новые",

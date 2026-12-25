@@ -116,6 +116,20 @@ test("a list from another PC is installed, but for what is here already", async 
     ]);
 });
 
+test("the menu of a program in a list installs that one alone, from the bucket that it needs", async () => {
+    const buckets = [{ Name: "extras", Source: "https://github.com/ScoopInstaller/Extras" }];
+    const apps = ["neovim", "fzf"].map((Name) => ({ Name, Version: "1.0", Source: "extras", Info: "" }));
+    const list = JSON.stringify({ buckets, apps });
+    const { asked, page } = await openList({ winget: [], scoop: scoop() }, { "C:\\Lists\\scoop.json": list });
+    assert.deepEqual(page.menu(1), ["Show more", "Install"]);
+    await page.choose("Install", 1);
+    await until(() => page.buttons.includes("Back"));
+    assert.deepEqual(changes(asked), [
+        "scoop bucket add extras https://github.com/ScoopInstaller/Extras",
+        "scoop install extras/fzf",
+    ]);
+});
+
 test("a list that was saved again stands beside the old one, and what is in both is installed once", async () => {
     const { glint } = await startPc(
         { winget: winget(), scoop: scoop() },
@@ -189,5 +203,6 @@ test("programs of Scoop aren't ticked where there is no Scoop", async () => {
     const apps = [{ Name: "ripgrep", Version: "15.0.0", Source: "main", Info: "" }];
     const { page } = await openList({ winget: [] }, { "C:\\Lists\\scoop.json": JSON.stringify({ apps }) });
     assert.deepEqual(page.ticked.table, []);
+    assert.deepEqual(page.menu(0), []);
     assert.ok(page.texts.some((text) => text.includes("Get it at scoop.sh first")));
 });

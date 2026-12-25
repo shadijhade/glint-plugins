@@ -1,3 +1,8 @@
+## 1.2.0
+
+- A right click on a file has “Keep only this one”, which ticks all others of its group
+- A right click on a file or a picture opens it, shows it in its folder or copies its path
+
 ## 1.1.1
 
 - Percentages are written as in the rest of Glint

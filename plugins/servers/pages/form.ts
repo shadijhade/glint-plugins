@@ -42,7 +42,7 @@ export function form(desk: Desk, door: Door, old?: Server): () => Page {
             ui.button(old ? say("Save") : say("Add"), ({ signal }) => open(signal), { main: true }),
             // It can be out of reach just now.
             hasFailed && ui.button(say("Keep it anyway"), async () => door.keeps(serverOf(draft, id), await secret())),
-            ui.button(say("Cancel"), desk.goBack),
+            ui.button(say("Cancel"), desk.goBack, { keys: "Escape" }),
         );
 }
 

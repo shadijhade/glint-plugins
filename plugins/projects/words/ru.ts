@@ -1,11 +1,11 @@
 // What Projects says in Russian, by the sentences of its code.
 
 export const ru = {
+    "Remove from the list": "Убрать из списка",
     "Folders with projects": "Папки с проектами",
     Folder: "Папка",
     Projects: "Проекты",
     Back: "Назад",
-    "Remove from the list": "Убрать из списка",
     "Add a folder…": "Добавить папку…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "В каких папках лежат ваши проекты? Находится всё, что в них есть: каждый репозиторий Git и каждая папка с файлом вроде package.json, Cargo.toml или App.csproj.",
@@ -53,8 +53,10 @@ export const ru = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} в Корзине. Место освободится, когда вы её очистите",
     "Free up space": "Освободить место",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "Сборки, пакеты и кэши, которые инструменты проекта при необходимости создают заново. Сначала отмечены те, которых никто не трогал месяц.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "Сборки, пакеты и кэши, которые инструменты проекта при необходимости создают заново.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "Сначала отмечены те, которых никто не трогал месяц.",
     "There is nothing here that the tools of a project could make again.":
         "Здесь нет ничего, что инструменты проекта могли бы создать заново.",
     "Move {size} to the Recycle Bin": "Переместить {size} в Корзину",

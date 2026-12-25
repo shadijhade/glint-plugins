@@ -4,6 +4,7 @@ import { ui, type Content } from "glint";
 import { sourceOf } from "./alike.ts";
 import type { Desk } from "./desk.ts";
 import { confirmRemoval, look } from "./look.ts";
+import { menuOf } from "./menu.ts";
 import type { Program } from "./program.ts";
 import { say } from "./words.ts";
 
@@ -40,13 +41,14 @@ export function installed(desk: Desk): () => Content {
                     picked: program ? [program] : [],
                     change: ([picked]) => void (chosen = picked),
                     open: (program) => look(desk, program),
+                    menu: menuOf(desk),
                 },
             ),
             ui.text(say("{n} of {all} programs", { n: shown.length, all: all.length })),
             ui.button(say("Show more"), () => program && look(desk, program), { off: !program, icon: "info" }),
             ui.button(say("Remove…"), () => program && confirmRemoval(desk, program), {
                 off: !program,
-                icon: "trash-2",
+                icon: "trash",
             }),
         ];
     };

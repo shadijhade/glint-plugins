@@ -11,7 +11,7 @@ All your code in one list, with what isn't committed or pushed yet. It also free
 
 Show only those that need something, or type part of a name. A double click opens the project's folder, and Ctrl+K finds projects by name.
 
-**Free up space…** lists builds, packages and caches with their sizes: `target`, `node_modules`, `obj`, `.venv` and many more. Those that nobody has touched for a month are ticked. What you leave ticked goes to the Recycle Bin, and the space is free once you empty that. Right-click a folder to look only there.
+**Free up space…** lists builds, packages and caches with their sizes: `target`, `node_modules`, `obj`, `.venv` and many more. Those that nobody has touched for a month are ticked. What you leave ticked goes to the Recycle Bin, and the space is free once you empty that. Right-click a project in the list, or any folder in Glint, to look only there.
 
 Good to know:
 

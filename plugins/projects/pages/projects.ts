@@ -19,11 +19,11 @@ interface Row extends Project {
     root: string;
 }
 
-/** What the buttons do, and a double click on a project. */
+/** What the buttons do, and what a project has: a double click opens it, and its menu can free up its space alone. */
 interface Presses {
     lookAgain(): unknown;
     showFolders(): unknown;
-    freeUp(): unknown;
+    freeUp(only?: Row): unknown;
     open(row: Row): unknown;
 }
 
@@ -64,7 +64,12 @@ export async function projects(page: Stay): Promise<void> {
     const presses: Presses = {
         lookAgain,
         showFolders: () => showFolders(page, { list, back, changed }),
-        freeUp: () => showSpace(page, () => spaceIn(list), { back, freed: (gone) => takeOff(list, gone) }),
+        freeUp: (only) =>
+            showSpace(page, () => spaceIn(list, only?.path), {
+                isForOne: only !== undefined,
+                back,
+                freed: (gone) => takeOff(list, gone),
+            }),
         open: ({ path }) => page.open(path),
     };
 
@@ -88,7 +93,8 @@ function hearsFor(page: Showing, list: List): Hears {
     };
 }
 
-function overview({ roots, hasGit }: List, wanted: Wanted, { lookAgain, showFolders, freeUp, open }: Presses): Page {
+function overview({ roots, hasGit }: List, wanted: Wanted, presses: Presses): Page {
+    const { lookAgain, showFolders, freeUp } = presses;
     const rows = roots.flatMap(({ folder, projects }) => rowsOf(folder.path, projects));
     const { need, name } = wanted;
     const shown = rows.filter((row) => (need === "all" || NEEDS[need](row)) && isCalled(row, name));
@@ -107,12 +113,12 @@ function overview({ roots, hasGit }: List, wanted: Wanted, { lookAgain, showFold
                 ui.input(say("Name"), name, { id: "name", change: (now) => void (wanted.name = now) }),
                 ui.choice(say("Show"), need, needs, { id: "need", change: (now) => void (wanted.need = now) }),
             ),
-            shown.length > 0 ? table(shown, roots.length > 1, open) : say("None of your projects is like this."),
+            shown.length > 0 ? table(shown, roots.length > 1, presses) : say("None of your projects is like this."),
         ],
         !rows.length && roots.every(({ left }) => left < Infinity) && say("There are no projects in these folders."),
         ui.button(say("Folders…"), showFolders),
         ui.button(say("Look again"), lookAgain, { icon: "refresh-cw" }),
-        ui.button(say("Free up space…"), freeUp, { icon: "recycle" }),
+        ui.button(say("Free up space…"), () => freeUp(), { icon: "recycle" }),
     );
 }
 
@@ -145,7 +151,7 @@ function isCalled({ root, path }: Row, name: string): boolean {
     return words.every((word) => own.includes(word));
 }
 
-function table(rows: Row[], isGrouped: boolean, open: (row: Row) => unknown): Block {
+function table(rows: Row[], isGrouped: boolean, { open, freeUp }: Presses): Block {
     const columns: (Column<Row> | false)[] = [
         { title: say("Project"), value: ({ root, path }) => from(root, path) },
         { title: say("Kind"), value: ({ kinds }) => kinds.join(", ") },
@@ -160,7 +166,12 @@ function table(rows: Row[], isGrouped: boolean, open: (row: Row) => unknown): Bl
     return ui.table(
         columns.filter((column) => column !== false),
         rows,
-        { open, ...(isGrouped && { group: ({ root }: Row) => root }) },
+        {
+            open,
+            menu: [{ label: say("Free up space…"), press: freeUp, icon: "recycle", when: ({ space }) => space }],
+            item: ({ path }) => ({ path, isFolder: true }),
+            ...(isGrouped && { group: ({ root }: Row) => root }),
+        },
     );
 }
 

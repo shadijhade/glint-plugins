@@ -32,6 +32,28 @@ test("all programs are listed with where they are from, and a part of a name fin
     assert.ok(page.texts.includes("1 of 4 programs"));
 });
 
+test("the menu of a program has what can be done with it", async () => {
+    const { glint, asked } = await startPc({ winget: winget() });
+    const page = await glint.place("Programs");
+    await page.fill("Show", "Installed");
+    assert.deepEqual(page.menu(0), ["Show more", "Remove…"]);
+    await page.choose("Remove…", 0);
+    assert.equal(page.title, "Remove “7-Zip”");
+    await page.press("Back");
+
+    await page.fill("Show", "Get more");
+    const row = (name: string) => page.rows.findIndex(([other]) => other === name);
+    // One of these is on the PC.
+    assert.deepEqual(page.menu(row("VLC")), ["Show more", "Remove…"]);
+    assert.deepEqual(page.menu(row("Firefox")), ["Show more", "Install"]);
+    await page.tick(row("Notepad++"));
+    await page.choose("Install", row("Firefox"));
+    await untilDone(page);
+    assert.deepEqual(changes(asked), [
+        "winget install --exact --id Mozilla.Firefox --source winget --disable-interactivity",
+    ]);
+});
+
 test("a removal says what goes before anything does", async () => {
     const details = "7-Zip [7zip.7zip]\r\nVersion: 26.06\r\nInstalled Location: C:\\Program Files\\7-Zip\\\r\n";
     const { glint, asked } = await startPc({

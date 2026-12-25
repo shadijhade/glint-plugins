@@ -27,26 +27,25 @@ export async function arrange({ items, progress, notify }: Call): Promise<View> 
         [pages, ticked] = [newPages, newTicked];
     }
 
-    // What these get is what Glint shows as ticked at that moment, which can be nothing.
+    // What these get is what Glint shows as ticked at that moment, which can be nothing, or the page of a menu.
     function turn(chosen: readonly Placed[], degrees: number) {
         if (!chosen.length) return;
         const turned = new Map(
             chosen.map((placed) => [placed, { ...placed, turn: (placed.turn + degrees + 360) % 360 }]),
         );
-        change(
-            pages.map((placed) => turned.get(placed) ?? placed),
-            [...turned.values()],
-        );
+        const asNow = (placed: Placed) => turned.get(placed) ?? placed;
+        change(pages.map(asNow), ticked.map(asNow));
     }
 
     function takeOut(chosen: readonly Placed[]) {
         if (!chosen.length) return;
         const out = new Set(chosen);
-        change(
-            pages.filter((placed) => !out.has(placed)),
-            [],
-        );
+        const isLeft = (placed: Placed) => !out.has(placed);
+        change(pages.filter(isLeft), ticked.filter(isLeft));
     }
+
+    /** What the menu of a page is for: all that are ticked when it is one of them, or else that page alone. */
+    const theseWith = (placed: Placed) => (ticked.includes(placed) ? ticked : [placed]);
 
     function takeBack() {
         const last = before.pop();
@@ -99,10 +98,15 @@ export async function arrange({ items, progress, notify }: Call): Promise<View> 
                 change: (picked) => void (ticked = picked),
                 order: (ordered) => change(ordered, ticked),
                 open: (placed) => void (large = placed),
+                menu: [
+                    { label: say("Turn left"), press: (placed) => turn(theseWith(placed), -90), icon: "rotate-ccw" },
+                    { label: say("Turn right"), press: (placed) => turn(theseWith(placed), 90), icon: "rotate-cw" },
+                    { label: say("Take out"), press: (placed) => takeOut(theseWith(placed)), icon: "trash" },
+                ],
             }),
             ui.button(say("Turn left"), ({ picked }) => turn(picked, -90), { icon: "rotate-ccw", off }),
             ui.button(say("Turn right"), ({ picked }) => turn(picked, 90), { icon: "rotate-cw", off }),
-            ui.button(say("Take out"), ({ picked }) => takeOut(picked), { icon: "trash-2", off }),
+            ui.button(say("Take out"), ({ picked }) => takeOut(picked), { icon: "trash", off }),
             ui.button(say("Take back"), takeBack, { icon: "undo-2", off: !before.length }),
             ui.button(say("Save only the ticked pages"), ({ picked }) => saveOnly(picked), { off }),
             ui.button(say("Save"), () => save(pages), { main: true, closes: true, icon: "save", off: !pages.length }),

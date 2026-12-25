@@ -156,6 +156,7 @@ export const ar = {
         many: "دمج {n} ملفًا",
         other: "دمج {n} ملف",
     },
+    "Leave it out": "استبعاد هذا الملف",
     "Together they are {time} long": "مدتها معًا {time}",
     "At most {n} files that differ can be joined at once": "لا يمكن دمج أكثر من {n} ملفًا مختلفًا دفعة واحدة",
     "A chapter for each file": "فصل لكل ملف",

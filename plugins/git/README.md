@@ -17,6 +17,9 @@ Right-click files, or the empty space of a folder, and choose:
 - **Put changes away…** Puts what has changed into a stash with a name, and takes it back later.
 - **Branches…** Switch, begin a new branch or delete a merged one. Fetch, pull and push.
 
+Right-click a commit, a file, a branch or a stash on these pages for what else can be done with it. From a line of a file
+you get to its commit, and to the file as it was before that.
+
 The columns **Last commit** and **Changed by** have the date and the name for each file.
 
 Good to know:

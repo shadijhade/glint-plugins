@@ -1,9 +1,9 @@
 // The list in which the person ticks what goes into a commit, and beside it what is different in a file.
 
-import { ui, type Content } from "glint";
+import { ui, type Content, type ListOptions } from "glint";
 import { ofChange, showDifferences } from "../diff.ts";
 import { listChanges, type Listing } from "../listing.ts";
-import { written, type Repository } from "../repository.ts";
+import { onDisk, written, type Repository } from "../repository.ts";
 import { chipOf, pathOf, type Change, type Group, type Status } from "../status.ts";
 import { say } from "../words.ts";
 
@@ -22,8 +22,8 @@ const GROUPS: Record<Group, string> = { conflict: "In conflict", staged: "Staged
 /** As many rows as a table shows. */
 const MOST_ROWS = 5_000;
 
-/** Makes such a list, with nothing in it yet. */
-export function startChoice(repository: Repository): Choice {
+/** Makes such a list, with nothing in it yet. The `menu` has what else can be done with one of the changes. */
+export function startChoice(repository: Repository, menu: ListOptions<Change>["menu"]): Choice {
     const opened = new Set<string>();
     let differences: Content;
 
@@ -56,6 +56,7 @@ export function startChoice(repository: Repository): Choice {
         show() {
             const { changes } = choice.listing;
             if (!changes.length) return ui.note(say("Nothing has changed here since the last commit"));
+            const gone = new Set(changes.filter(({ kind }) => kind === "deleted").map(({ path }) => path));
             const table = ui.table(
                 [
                     { title: say("File"), value: nameOfRow },
@@ -68,6 +69,12 @@ export function startChoice(repository: Repository): Choice {
                     change: choice.tick,
                     open,
                     group: ({ group }) => say(GROUPS[group]),
+                    item: ({ path, files }) =>
+                        !gone.has(path) && {
+                            path: onDisk(repository, path.replace(/\/$/, "")),
+                            isFolder: files !== undefined,
+                        },
+                    menu,
                 },
             );
             return differences

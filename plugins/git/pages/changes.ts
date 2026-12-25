@@ -2,8 +2,8 @@
 
 import { ui, type Call, type Content, type Item, type Value } from "glint";
 import { ofChange, showDifferences, sinceLast, type Comparison } from "../diff.ts";
-import { ask, askAbout } from "../git.ts";
-import { chosenFiles, written, type Repository } from "../repository.ts";
+import { askAbout } from "../git.ts";
+import { chosenFiles, keptIn, written, type Repository } from "../repository.ts";
 import { chipOf, statusOf, type Change } from "../status.ts";
 import { say } from "../words.ts";
 import { showHistoryOfFile } from "./history.ts";
@@ -39,7 +39,7 @@ export async function changes({ items, ...page }: Call): Promise<void> {
         [picked, part] = [file, shown];
     };
     const view = () => {
-        const { item, path, changes, isKept } = picked;
+        const { item, changes, isKept } = picked;
         const before = changes.find(({ from }) => from)?.from;
         const parts: { value: Part; label: string }[] = [
             { value: "all", label: say("All since the last commit") },
@@ -62,18 +62,24 @@ export async function changes({ items, ...page }: Call): Promise<void> {
                         picked: [picked],
                         change: ([file]) => file && look(file),
                         open: (file) => look(file),
+                        menu: [
+                            {
+                                label: say("Show its history"),
+                                icon: "rotate-ccw-clock",
+                                when: ({ isKept }) => isKept,
+                                press: follow,
+                            },
+                        ],
                     },
                 ),
             before && ui.note(say("It was called “{path}” before", { path: written(before) })),
             changes.length > 1 && ui.choice(say("Show"), part, parts, { change: (value) => look(picked, value) }),
             differences,
-            isKept &&
-                ui.button(say("Show its history"), () =>
-                    showHistoryOfFile(page, repository, { item, now: path }, back),
-                ),
+            isKept && ui.button(say("Show its history"), () => follow(picked)),
         );
     };
     const back = () => page.show(view);
+    const follow = ({ item, path }: File) => showHistoryOfFile(page, repository, { item, now: path }, back);
 
     await look(picked);
     page.show(view);
@@ -83,16 +89,16 @@ async function lookAt(repository: Repository, items: Item[], paths: string[]): P
     const { root } = repository;
     const [status, kept, unknown] = await Promise.all([
         statusOf(root),
-        ask(root, ["ls-files", "-z"]),
+        keptIn(repository),
         askAbout(root, ["ls-files", "-z", "--others", "--exclude-standard"], paths),
     ]);
-    const [names, news] = [new Set(kept.split("\0")), new Set(unknown)];
+    const news = new Set(unknown);
     return paths.map((path, at) => ({
         item: items[at],
         path,
         // Of a new folder, the status has only the folder itself, and there can be files in it that Git ignores.
         changes: status.changes.filter((change) => change.path === path || (news.has(path) && isIn(path, change))),
-        isKept: names.has(path),
+        isKept: kept.has(path),
     }));
 }
 

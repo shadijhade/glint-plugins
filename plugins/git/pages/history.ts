@@ -1,10 +1,10 @@
 // The history of files, folders or a branch: its commits, each of which can be opened.
 
-import { ui, type Block, type Call, type Showing } from "glint";
-import { commitsFrom, commitsOfFile, hasCommit, short, titleOf, type Commit } from "../log.ts";
-import { chosen, written, type Repository } from "../repository.ts";
+import { ui, type Block, type Call, type ListOptions, type Showing } from "glint";
+import { commitsFrom, commitsOfFile, hasCommit, short, titleOf, wholeCommit, type Commit } from "../log.ts";
+import { chosen, nameOf, written, type Repository } from "../repository.ts";
 import { say } from "../words.ts";
-import { showCommit, type Traced } from "./one-commit.ts";
+import { save, showCommit, showSince, type Followed, type Visit } from "./one-commit.ts";
 
 /** More commits than that would take too much memory. */
 const MOST = 100_000;
@@ -17,7 +17,7 @@ export interface Told {
     repository: Repository;
     commits: AsyncIterable<Commit>;
     /** The file whose history this is, if it is that of one. */
-    file?: Omit<Traced, "then">;
+    file?: Followed;
     /** Shows the page that led here, if one did. */
     back?(): void;
 }
@@ -37,24 +37,29 @@ export async function history(given: Call): Promise<void> {
 export function showHistoryOfFile(
     page: Showing,
     repository: Repository,
-    file: Omit<Traced, "then">,
+    file: Followed,
     back?: () => void,
 ): Promise<void> {
-    const title = say("History of “{name}”", { name: file.item.name });
+    const title = say("History of “{name}”", { name: nameOf(file.now) });
     return showHistory(page, { title, repository, commits: commitsOfFile(repository, file.now), file, back });
+}
+
+/** Shows a commit. The history of each of its files can be opened there. */
+export function openCommit(page: Showing, visit: Omit<Visit, "follow">): Promise<void> {
+    const follow = (file: Followed, back: () => void) => showHistoryOfFile(page, visit.repository, file, back);
+    return showCommit(page, { ...visit, follow });
 }
 
 /** Shows commits, from the first ones that come. */
 export async function showHistory(page: Showing, { title, repository, commits, file, back }: Told): Promise<void> {
     const known: Commit[] = [];
     let wanted = "";
-    const open = ({ hash, path }: Commit) =>
-        showCommit(page, {
-            repository,
-            hash,
-            file: file && { ...file, then: path ?? file.now },
-            back: () => page.show(view),
-        });
+    const again = () => page.show(view);
+    const uses: ListOptions<Commit> = {
+        open: ({ hash, path }) =>
+            openCommit(page, { repository, hash, file: file && { ...file, then: path ?? file.now }, back: again }),
+        menu: menuOf(page, repository, file, again),
+    };
     const view = () =>
         ui.page(
             title,
@@ -65,7 +70,7 @@ export async function showHistory(page: Showing, { title, repository, commits, f
                           placeholder: say("Words, a name or the beginning of an ID"),
                           change: (typed) => void (wanted = typed),
                       }),
-                      table(filtered(known, wanted), open, file && known.some(({ path }) => path !== file.now)),
+                      table(filtered(known, wanted), uses, file && known.some(({ path }) => path !== file.now)),
                   ]
                 : ui.note(say("No commit has it yet")),
             back && ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
@@ -89,7 +94,33 @@ export async function showHistory(page: Showing, { title, repository, commits, f
     draw();
 }
 
-function table(commits: Commit[], open: (commit: Commit) => unknown, hadOtherNames = false): Block {
+/** What can be done with one of the commits, and with the file as it was in that. */
+function menuOf(
+    page: Showing,
+    repository: Repository,
+    file: Followed | undefined,
+    again: () => void,
+): ListOptions<Commit>["menu"] {
+    const item = file?.item;
+    return [
+        item && {
+            label: say("Save it as it was then"),
+            icon: "save",
+            press: async ({ hash, path = file.now }) =>
+                save(page, repository, await wholeCommit(repository, hash), item, path),
+        },
+        file &&
+            !file.isGone && {
+                label: say("What has changed since"),
+                icon: "file-diff",
+                press: async ({ hash, path = file.now }) =>
+                    showSince(page, repository, await wholeCommit(repository, hash), { ...file, then: path }, again),
+            },
+        { label: say("Copy its ID"), icon: "copy", press: ({ hash }) => page.copy(hash) },
+    ];
+}
+
+function table(commits: Commit[], uses: ListOptions<Commit>, hadOtherNames = false): Block {
     return ui.table(
         [
             { title: say("Commit"), value: titleOf },
@@ -101,7 +132,7 @@ function table(commits: Commit[], open: (commit: Commit) => unknown, hadOtherNam
                 : []),
         ],
         commits,
-        { open },
+        uses,
     );
 }
 

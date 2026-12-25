@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Git",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",
   "author": "Glint",
   "license": "MIT",
@@ -10,12 +10,20 @@
   "main": "main.ts",
   "commands": [
     { "label": "Commit…", "call": "commit", "within": [".git"], "scope": "both", "icon": "git-commit-horizontal" },
-    { "label": "History…", "call": "history", "within": [".git"], "scope": "both", "icon": "history" },
-    { "label": "What changed…", "call": "changes", "within": [".git"], "kinds": "files", "icon": "file-diff" },
+    { "label": "History…", "call": "history", "within": [".git"], "scope": "both", "icon": "rotate-ccw-clock" },
+    {
+      "label": "What changed…",
+      "call": "changes",
+      "within": [".git"],
+      "scope": "items",
+      "kinds": "files",
+      "icon": "file-diff"
+    },
     {
       "label": "Who wrote this…",
       "call": "blame",
       "within": [".git"],
+      "scope": "items",
       "kinds": "files",
       "atMost": 1,
       "icon": "user-pen"

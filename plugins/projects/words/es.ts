@@ -1,11 +1,11 @@
 // What Projects says in Spanish, by the sentences of its code.
 
 export const es = {
+    "Remove from the list": "Quitar de la lista",
     "Folders with projects": "Carpetas con proyectos",
     Folder: "Carpeta",
     Projects: "Proyectos",
     Back: "Atrás",
-    "Remove from the list": "Quitar de la lista",
     "Add a folder…": "Agregar una carpeta…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "¿En qué carpetas están tus proyectos? Se encuentra todo lo que hay debajo: cada repositorio de Git y cada carpeta con un archivo como package.json, Cargo.toml o App.csproj.",
@@ -49,8 +49,10 @@ export const es = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} en la Papelera. El espacio queda libre cuando la vacíes",
     "Free up space": "Liberar espacio",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "Compilaciones, paquetes y cachés que las herramientas de un proyecto vuelven a crear cuando los necesitan. Al principio están marcados los que nadie ha tocado en un mes.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "Compilaciones, paquetes y cachés que las herramientas de un proyecto vuelven a crear cuando los necesitan.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "Al principio están marcados los que nadie ha tocado en un mes.",
     "There is nothing here that the tools of a project could make again.":
         "Aquí no hay nada que las herramientas de un proyecto puedan volver a crear.",
     "Move {size} to the Recycle Bin": "Mover {size} a la Papelera",

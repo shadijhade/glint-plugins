@@ -1,6 +1,6 @@
 // The page on which a commit is made: what goes into it, and what is written about it.
 
-import { agents, ui, type Agent, type Call, type Content, type Filled, type Page } from "glint";
+import { agents, ui, type Agent, type Call, type Content, type Page } from "glint";
 import { push, remotesOf } from "../branches.ts";
 import { ask } from "../git.ts";
 import { showOutcome, type Outcome } from "../outcome.ts";
@@ -11,6 +11,8 @@ import { suggest, type Message } from "../suggest.ts";
 import { sayWork, workIn, type Work } from "../under-way.ts";
 import { say } from "../words.ts";
 import { startChoice, type Choice } from "./choice.ts";
+import { showHistoryOfFile } from "./history.ts";
+import { canBePutAway, putPathAway } from "./stashes.ts";
 
 /** How the repository is. */
 interface State {
@@ -49,12 +51,34 @@ export async function commit(page: Call): Promise<void> {
     const { repository, paths } = await chosenFiles(page.items);
     const [state, found] = await Promise.all([read(repository), agents.found()]);
     const message = { title: "", more: "" };
+    const show = () => page.show(() => view(page, draft));
     const draft: Draft = {
         repository,
         paths,
         isWhole: false,
         state,
-        choice: startChoice(repository),
+        choice: startChoice(repository, [
+            {
+                label: say("Show its history"),
+                icon: "rotate-ccw-clock",
+                // The last commit has one that was renamed under the name before.
+                when: ({ group, kind, from }) => group !== "new" && (kind !== "new" || from),
+                press: ({ path, from, kind }) => {
+                    const file = { now: from ?? path, isGone: kind === "deleted" || from !== undefined };
+                    return showHistoryOfFile(page, repository, file, show);
+                },
+            },
+            {
+                label: say("Put it away"),
+                icon: "archive",
+                when: (change) => canBePutAway(change) && draft.state.status.commit && !draft.state.isBound,
+                press: async ({ path }) => {
+                    const outcome = await putPathAway(repository, path);
+                    await list(draft);
+                    draft.outcomes = [outcome];
+                },
+            },
+        ]),
         message,
         typed: message,
         agents: found,
@@ -62,7 +86,7 @@ export async function commit(page: Call): Promise<void> {
         outcomes: [],
     };
     await listAnew(draft);
-    page.show(() => view(page, draft));
+    show();
 }
 
 function view(page: Call, draft: Draft): Page {
@@ -71,11 +95,6 @@ function view(page: Call, draft: Draft): Page {
     const n = new Set([...choice.ticked].flatMap(({ path, files = [path] }) => files)).size;
     const label = isAmended ? say("Change the last commit") : say("Commit {n} files", { n });
     const off = !n && !isAmended;
-    // When a button is pressed right after a tick, the table's `change` isn't called for that tick any more.
-    const withTicks = (work: () => Promise<void>) => (filled: Filled) => {
-        choice.tick(filled.picked);
-        return work();
-    };
     return ui.page(
         status.branch ? say("Commit to “{branch}”", { branch: status.branch }) : say("Commit"),
         outcomes.map(showOutcome),
@@ -86,7 +105,7 @@ function view(page: Call, draft: Draft): Page {
             draft.agents.map((agent, at) =>
                 ui.button(
                     at === 0 ? say("Ask {agent} what to write", { agent: agent.name }) : agent.name,
-                    withTicks(() => askAgent(page, draft, agent)),
+                    () => askAgent(page, draft, agent),
                     { icon: at === 0 ? "sparkles" : undefined, off },
                 ),
             ),
@@ -95,24 +114,12 @@ function view(page: Call, draft: Draft): Page {
         ],
         choice.show(),
         work && isBound
-            ? ui.button(
-                  say("Go on with the {work}", { work }),
-                  withTicks(() => finish(page, draft, work)),
-                  { main: true },
-              )
+            ? ui.button(say("Go on with the {work}", { work }), () => finish(page, draft, work), { main: true })
             : [
                   status.branch !== undefined &&
                       remotes.length > 0 &&
-                      ui.button(
-                          say("Commit and push"),
-                          withTicks(() => make(page, draft, true)),
-                          { off },
-                      ),
-                  ui.button(
-                      label,
-                      withTicks(() => make(page, draft, false)),
-                      { main: true, off },
-                  ),
+                      ui.button(say("Commit and push"), () => make(page, draft, true), { off }),
+                  ui.button(label, () => make(page, draft, false), { main: true, off }),
               ],
     );
 }

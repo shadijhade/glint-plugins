@@ -1,6 +1,6 @@
 // A table of the files that something changed, and below it what is different in one of them.
 
-import { ui, type Content } from "glint";
+import { ui, type Content, type ListOptions } from "glint";
 import { showDifferences, type Comparison } from "../diff.ts";
 import { type Changed } from "../log.ts";
 import { type Repository } from "../repository.ts";
@@ -14,11 +14,17 @@ export interface FileList<File> {
     show(): Content;
 }
 
-/** Makes such a table. `compare` says between which states of a file the differences are. */
+/** What the page that has the table knows of its files. */
+interface About<File> extends Pick<ListOptions<File>, "item" | "menu"> {
+    /** Says between which states of a file the differences are. */
+    compare(file: File): Comparison;
+}
+
+/** Makes such a table. */
 export function listFiles<File extends Changed>(
     repository: Repository,
     files: File[],
-    compare: (file: File) => Comparison,
+    { compare, item, menu }: About<File>,
 ): FileList<File> {
     const isCounted = files.some(({ added }) => added !== undefined);
     let differences: Content;
@@ -50,6 +56,8 @@ export function listFiles<File extends Changed>(
                     picked: list.picked && [list.picked],
                     change: ([file]) => list.pick(file),
                     open: list.pick,
+                    item,
+                    menu,
                 },
             ),
             differences,

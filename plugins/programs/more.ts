@@ -4,6 +4,7 @@ import { ui, type Content } from "glint";
 import { installButton, markOf, sourceOf } from "./alike.ts";
 import type { Desk } from "./desk.ts";
 import { look } from "./look.ts";
+import { menuOf } from "./menu.ts";
 import { PICKS } from "./picks.ts";
 import type { Program } from "./program.ts";
 import { scoop } from "./scoop.ts";
@@ -61,11 +62,13 @@ export function more(desk: Desk): () => Content {
     }
 
     const mark = (program: Program) => markOf(stock, program);
-    const options = {
-        pick: "many",
-        change: (programs: Program[]) => void (ticked = programs),
-        open: (program: Program) => look(desk, program),
-    } as const;
+    const options = () =>
+        ({
+            pick: "many",
+            change: (programs: Program[]) => void (ticked = programs),
+            open: (program: Program) => look(desk, program),
+            menu: menuOf(desk),
+        }) as const;
 
     const results = ({ words, programs, isWhole }: Found): Content => [
         !isWhole && ui.progress(say("Scoop is still looking")),
@@ -81,7 +84,7 @@ export function more(desk: Desk): () => Content {
                     { title: "", value: mark },
                 ],
                 programs,
-                { ...options, id: "found", picked: ticked },
+                { ...options(), id: "found", picked: ticked },
             ),
     ];
 
@@ -95,7 +98,7 @@ export function more(desk: Desk): () => Content {
             ],
             picks,
             {
-                ...options,
+                ...options(),
                 id: "picks",
                 picked: picks.filter((pick) => ticked.includes(pick)),
                 group: ({ kind }) => say(kind),

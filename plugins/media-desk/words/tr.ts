@@ -120,6 +120,7 @@ export const tr = {
         "Ses yeniden kodlanır, çünkü ffmpeg bu türü bir AVI dosyasına kopyalayamaz",
     "Choose only videos or only sounds": "Yalnızca videoları ya da yalnızca sesleri seçin",
     "Join {n} files": { one: "{n} dosyayı birleştir", other: "{n} dosyayı birleştir" },
+    "Leave it out": "Bunu dışarıda bırak",
     "Together they are {time} long": "Birlikte {time} sürüyorlar",
     "At most {n} files that differ can be joined at once": "Bir seferde en çok {n} farklı dosya birleştirilebilir",
     "A chapter for each file": "Her dosya için bir bölüm",

@@ -129,11 +129,12 @@ async function measureIn({ root, found, project }: Seen, hasGit: boolean): Promi
     if (project) project.space = sizeOf(spares);
 }
 
-/** What can go of all the projects, as far as that is known. */
-export function spaceIn({ roots, hasGit }: List): Known {
+/** What can go of all the projects, or of the one at the path `only`, as far as that is known. */
+export function spaceIn({ roots, hasGit }: List, only?: string): Known {
+    const isMeant = (path: string) => only === undefined || path === only;
     return {
-        spares: roots.flatMap(({ space }) => space.spares),
-        unsure: roots.flatMap(({ space }) => space.unsure),
+        spares: roots.flatMap(({ space }) => space.spares.filter(({ path }) => isMeant(path))),
+        unsure: roots.flatMap(({ space }) => space.unsure.filter(isMeant)),
         isAll: roots.every(({ left }) => left === 0),
         hasGit,
     };

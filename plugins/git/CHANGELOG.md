@@ -1,3 +1,10 @@
+## 1.4.0
+
+- A right click on a commit, a file, a branch or a stash has what can be done with it
+- “Commit…” can put away what has changed in one file
+- “Who wrote this” shows the commit of a line, and the file as it was before that commit
+- A right click in the empty space of a folder doesn't have “What changed…” and “Who wrote this…” any more, as they are for files
+
 ## 1.3.0
 
 - Your own agent, such as Claude Code, can suggest what to write about a commit

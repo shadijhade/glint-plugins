@@ -1,11 +1,11 @@
 // What Projects says in German, by the sentences of its code.
 
 export const de = {
+    "Remove from the list": "Aus der Liste entfernen",
     "Folders with projects": "Ordner mit Projekten",
     Folder: "Ordner",
     Projects: "Projekte",
     Back: "Zurück",
-    "Remove from the list": "Aus der Liste entfernen",
     "Add a folder…": "Ordner hinzufügen…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "In welchen Ordnern liegen Ihre Projekte? Alles darunter wird gefunden: jedes Git-Repository und jeder Ordner mit einer Datei wie package.json, Cargo.toml oder App.csproj.",
@@ -46,8 +46,10 @@ export const de = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} liegen im Papierkorb. Der Platz wird frei, sobald Sie ihn leeren",
     "Free up space": "Speicherplatz freigeben",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "Builds, Pakete und Caches, die die Werkzeuge eines Projekts bei Bedarf neu erstellen. Anfangs sind die angehakt, die seit einem Monat niemand angerührt hat.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "Builds, Pakete und Caches, die die Werkzeuge eines Projekts bei Bedarf neu erstellen.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "Anfangs sind die angehakt, die seit einem Monat niemand angerührt hat.",
     "There is nothing here that the tools of a project could make again.":
         "Hier gibt es nichts, was die Werkzeuge eines Projekts neu erstellen könnten.",
     "Move {size} to the Recycle Bin": "{size} in den Papierkorb verschieben",

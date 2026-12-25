@@ -15,8 +15,8 @@ export interface Spare {
     folders: { item: Item; size: number }[];
     /** When a file of the project or one of these folders was changed last, in milliseconds since 1970. */
     changed: number;
-    /** Whether it goes when the person says so. At first that is what nobody has touched for a month. */
-    isTicked: boolean;
+    /** Whether that is more than a month ago. */
+    isOld: boolean;
 }
 
 export interface Space {
@@ -55,8 +55,8 @@ export async function measure({ root, path, worked, builds }: Found, hasGit: boo
         const folders = [];
         for (const { item } of some) folders.push({ item, size: await bytesIn(item) });
         const changed = Math.max(worked, ...some.map(({ item }) => item.modified.getTime()));
-        const isTicked = changed < Date.now() - MONTH;
-        space.spares.push({ path, root, by, folders: folders.filter(({ size }) => size > 0), changed, isTicked });
+        const isOld = changed < Date.now() - MONTH;
+        space.spares.push({ path, root, by, folders: folders.filter(({ size }) => size > 0), changed, isOld });
     }
     return space;
 }

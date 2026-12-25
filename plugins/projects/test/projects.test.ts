@@ -206,6 +206,27 @@ test("a folder that is ticked right before the button is pressed goes, too", asy
     assert.deepEqual(glint.stored.get("projects"), {});
 });
 
+test("the menu of a folder takes that one off the list, or all that are ticked with it", async () => {
+    const files = { "D:\\Clients\\acme\\go.mod": "", "E:\\Own\\best\\go.mod": "" };
+    const glint = await start({ files, picked: [ROOT, "D:\\Clients", "E:\\Own"] });
+    const page = await glint.place("Projects");
+    const takeOff = async (ticked: number[], row: number) => {
+        await page.press("Folders…");
+        await page.tick(...ticked);
+        await page.choose("Remove from the list", row);
+    };
+    await takeOff([0], 1);
+    assert.deepEqual(names(cells(page, "Project")), ["best"]);
+    await page.press("Folders…");
+    assert.deepEqual(page.rows, [
+        [ROOT, 0],
+        ["E:\\Own", 1],
+    ]);
+    await page.press("Back");
+    await takeOff([0, 1], 1);
+    assert.deepEqual(glint.stored.get("projects"), {});
+});
+
 test("a folder in another one of the list is looked through once", async () => {
     const files = { "shop\\go.mod": "", "Acme\\api\\go.mod": "" };
     const page = await (await start({ files, picked: [`${ROOT}\\Acme\\api`, ROOT] })).place("Projects");

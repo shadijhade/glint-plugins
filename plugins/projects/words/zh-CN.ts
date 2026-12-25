@@ -1,11 +1,11 @@
 // What Projects says in Chinese, by the sentences of its code.
 
 export const zhCN = {
+    "Remove from the list": "从列表中移除",
     "Folders with projects": "包含项目的文件夹",
     Folder: "文件夹",
     Projects: "项目",
     Back: "返回",
-    "Remove from the list": "从列表中移除",
     "Add a folder…": "添加文件夹…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "你的项目在哪些文件夹中？其下的所有项目都会被找到：每个 Git 仓库，以及每个含有 package.json、Cargo.toml 或 App.csproj 等文件的文件夹。",
@@ -43,8 +43,9 @@ export const zhCN = {
     "no server": "无服务器",
     "{size} is in the Recycle Bin. It is free once you empty that": "{size} 已移到回收站。清空回收站后即可释放空间",
     "Free up space": "释放空间",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "构建结果、软件包和缓存，项目工具会在需要时重新生成它们。默认勾选一个月内没有人动过的内容。",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "构建结果、软件包和缓存，项目工具会在需要时重新生成它们。",
+    "At first, those are ticked that nobody has touched for a month.": "默认勾选一个月内没有人动过的内容。",
     "There is nothing here that the tools of a project could make again.": "这里没有项目工具可以重新生成的内容。",
     "Move {size} to the Recycle Bin": "将 {size} 移到回收站",
     Folders: "文件夹",

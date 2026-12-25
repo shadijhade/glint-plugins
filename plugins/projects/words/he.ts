@@ -1,11 +1,11 @@
 // What Projects says in Hebrew, by the sentences of its code.
 
 export const he = {
+    "Remove from the list": "הסר מהרשימה",
     "Folders with projects": "תיקיות עם פרויקטים",
     Folder: "תיקייה",
     Projects: "פרויקטים",
     Back: "אחורה",
-    "Remove from the list": "הסר מהרשימה",
     "Add a folder…": "הוסף תיקייה…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "באילו תיקיות נמצאים הפרויקטים שלך? כל מה שתחתיהן נמצא: כל מאגר Git, וכל תיקייה עם קובץ כמו package.json, Cargo.toml או App.csproj.",
@@ -50,8 +50,9 @@ export const he = {
     "no server": "ללא שרת",
     "{size} is in the Recycle Bin. It is free once you empty that": "{size} בסל המיחזור. המקום יתפנה ברגע שתרוקן אותו",
     "Free up space": "פנה מקום",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "תוצרי בנייה, חבילות ומטמונים, שכלי הפרויקט יוצרים מחדש כשהם נחוצים. בהתחלה מסומנים אלה שאיש לא נגע בהם חודש.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "תוצרי בנייה, חבילות ומטמונים, שכלי הפרויקט יוצרים מחדש כשהם נחוצים.",
+    "At first, those are ticked that nobody has touched for a month.": "בהתחלה מסומנים אלה שאיש לא נגע בהם חודש.",
     "There is nothing here that the tools of a project could make again.": "אין כאן דבר שכלי פרויקט יכולים ליצור מחדש.",
     "Move {size} to the Recycle Bin": "העבר {size} לסל המיחזור",
     Folders: "תיקיות",

@@ -58,6 +58,8 @@ export async function serverList(desk: Desk, title: string, page: (folder: Folde
     }
 
     const isOwn = (server: Server) => own.some(({ id }) => id === server.id);
+    const change = (server: Server) => desk.turnTo(form(desk, { enter, keeps }, server));
+    const remove = (server: Server) => desk.turnTo(removal(desk, server, () => removes(server)));
     return () => {
         const all = [...own, ...suggested.filter((server) => !isOwn(server))];
         const picked = () => all.find(({ id }) => id === chosen?.id);
@@ -69,7 +71,6 @@ export async function serverList(desk: Desk, title: string, page: (folder: Folde
                 return server && work(server, signal);
             };
         const server = picked();
-        const door = { enter, keeps };
         return ui.page(
             title,
             all.length
@@ -86,20 +87,25 @@ export async function serverList(desk: Desk, title: string, page: (folder: Folde
                           change: ([picked]) => void (chosen = picked),
                           group: (server) => (isOwn(server) ? say("Your servers") : say("In your SSH settings")),
                           open: (server, { signal }) => enter(server, signal),
+                          menu: [
+                              {
+                                  label: say("Open"),
+                                  press: (server, { signal }) => enter(server, signal),
+                                  icon: "folder-open",
+                              },
+                              { label: say("Change…"), press: change, icon: "pencil" },
+                              { label: say("Remove…"), press: remove, icon: "trash", danger: true, when: isOwn },
+                          ],
                       },
                   )
                 : ui.text(say("There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.")),
             ui.button(say("Open"), withPicked(enter), { main: true, off: !server }),
-            ui.button(say("Add a server…"), () => desk.turnTo(form(desk, door)), { icon: "plus" }),
-            ui.button(
-                say("Change…"),
-                withPicked((server) => desk.turnTo(form(desk, door, server))),
-                { off: !server, icon: "pencil" },
-            ),
+            ui.button(say("Add a server…"), () => desk.turnTo(form(desk, { enter, keeps })), { icon: "plus" }),
+            ui.button(say("Change…"), withPicked(change), { off: !server, icon: "pencil" }),
             ui.button(
                 say("Remove…"),
-                withPicked((server) => isOwn(server) && desk.turnTo(removal(desk, server, () => removes(server)))),
-                { off: !server || !isOwn(server), icon: "trash-2" },
+                withPicked((server) => isOwn(server) && remove(server)),
+                { off: !server || !isOwn(server), icon: "trash" },
             ),
         );
     };
@@ -117,7 +123,7 @@ function removal(desk: Desk, { name }: Server, remove: () => Promise<void>): () 
         ui.page(
             say("Remove “{name}”?", { name }),
             ui.text(say("It goes from this list, with its password or key. On the server itself nothing changes.")),
-            ui.button(say("Remove"), remove, { danger: true, icon: "trash-2" }),
-            ui.button(say("Cancel"), desk.goBack),
+            ui.button(say("Remove"), remove, { danger: true, icon: "trash" }),
+            ui.button(say("Cancel"), desk.goBack, { keys: "Escape" }),
         );
 }

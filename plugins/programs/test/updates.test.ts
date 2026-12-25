@@ -188,6 +188,25 @@ test("a program that is skipped stays out of the updates until the person wants 
     assert.deepEqual(glint.stored.get("skipped"), []);
 });
 
+test("the menu of a program updates it alone, or skips it, whatever is ticked", async () => {
+    const { glint, asked } = await startPc({ winget: winget(), scoop: scoop() });
+    const page = await glint.place("Programs");
+    assert.deepEqual(page.menu(0), ["Show more", "Update", "Skip this one", "Remove…"]);
+    // The person has a say in the ticks, which one that is skipped loses nonetheless.
+    await page.tick(3);
+    await page.choose("Skip this one", 0);
+    assert.deepEqual(page.rows.at(-1)?.[0], "7-Zip");
+    assert.ok(page.buttons.includes("Update 3 programs"));
+    assert.deepEqual(page.menu(4), ["Show more", "Update", "Don't skip it any more", "Remove…"]);
+    await page.choose("Don't skip it any more", 4);
+    assert.ok(page.buttons.includes("Update 4 programs"));
+    await page.choose("Update", 2);
+    await untilDone(page);
+    assert.deepEqual(changes(asked), [
+        "winget upgrade --exact --id VideoLAN.VLC --source winget --disable-interactivity",
+    ]);
+});
+
 test("Glint is updated only when somebody ticks it, and last, as it closes then", async () => {
     const glints = { id: "shadijhade.Glint", name: "Glint", version: "0.27.0", newest: "0.28.0" };
     const music = { id: "Spotify.Spotify", name: "Spotify", version: "1.2", newest: "1.3", updatesItself: true };

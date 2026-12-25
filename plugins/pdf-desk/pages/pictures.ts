@@ -19,8 +19,8 @@ export function pictures({ items, progress, notify }: Call): View {
     let margin = 0;
 
     function takeOut(chosen: readonly Item[]) {
-        ordered = ordered.filter((item) => !chosen.includes(item));
-        ticked = [];
+        const isLeft = (item: Item) => !chosen.includes(item);
+        [ordered, ticked] = [ordered.filter(isLeft), ticked.filter(isLeft)];
     }
 
     async function make() {
@@ -64,8 +64,15 @@ export function pictures({ items, progress, notify }: Call): View {
                 picked: ticked,
                 change: (picked) => void (ticked = picked),
                 order: (moved) => void (ordered = moved),
+                menu: [
+                    {
+                        label: say("Take out"),
+                        press: (item) => takeOut(ticked.includes(item) ? ticked : [item]),
+                        icon: "trash",
+                    },
+                ],
             }),
-            ui.button(say("Take out"), ({ picked }) => takeOut(picked), { icon: "trash-2", off: !ticked.length }),
+            ui.button(say("Take out"), ({ picked }) => takeOut(picked), { icon: "trash", off: !ticked.length }),
             ui.button(say("Make the PDF"), make, { main: true, closes: true, off: !ordered.length }),
         );
 }

@@ -1,11 +1,11 @@
 // What Projects says in Polish, by the sentences of its code.
 
 export const pl = {
+    "Remove from the list": "Usuń z listy",
     "Folders with projects": "Foldery z projektami",
     Folder: "Folder",
     Projects: "Projekty",
     Back: "Wstecz",
-    "Remove from the list": "Usuń z listy",
     "Add a folder…": "Dodaj folder…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "W których folderach są twoje projekty? Znajdowane jest wszystko poniżej: każde repozytorium Git i każdy folder z plikiem takim jak package.json, Cargo.toml lub App.csproj.",
@@ -53,8 +53,10 @@ export const pl = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} jest w Koszu. Miejsce się zwolni, gdy go opróżnisz",
     "Free up space": "Zwolnij miejsce",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "Kompilacje, pakiety i pamięci podręczne, które narzędzia projektu tworzą ponownie, gdy ich potrzebują. Na początku zaznaczone są te, których nikt nie ruszał od miesiąca.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "Kompilacje, pakiety i pamięci podręczne, które narzędzia projektu tworzą ponownie, gdy ich potrzebują.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "Na początku zaznaczone są te, których nikt nie ruszał od miesiąca.",
     "There is nothing here that the tools of a project could make again.":
         "Nie ma tu niczego, co narzędzia projektu mogłyby utworzyć ponownie.",
     "Move {size} to the Recycle Bin": "Przenieś {size} do Kosza",

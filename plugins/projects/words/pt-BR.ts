@@ -1,11 +1,11 @@
 // What Projects says in Brazilian Portuguese, by the sentences of its code.
 
 export const ptBR = {
+    "Remove from the list": "Remover da lista",
     "Folders with projects": "Pastas com projetos",
     Folder: "Pasta",
     Projects: "Projetos",
     Back: "Voltar",
-    "Remove from the list": "Remover da lista",
     "Add a folder…": "Adicionar uma pasta…",
     "In which folders are your projects? All that is below them is found: each Git repository, and each folder with a file such as package.json, Cargo.toml or App.csproj.":
         "Em quais pastas estão os seus projetos? Tudo o que está abaixo delas é encontrado: cada repositório Git e cada pasta com um arquivo como package.json, Cargo.toml ou App.csproj.",
@@ -46,8 +46,10 @@ export const ptBR = {
     "{size} is in the Recycle Bin. It is free once you empty that":
         "{size} na Lixeira. O espaço fica livre quando você a esvaziar",
     "Free up space": "Liberar espaço",
-    "Builds, packages and caches, which the tools of a project make again when they need them. At first, those are ticked that nobody has touched for a month.":
-        "Compilações, pacotes e caches que as ferramentas de um projeto criam de novo quando precisam. No início, estão marcados os que ninguém tocou há um mês.",
+    "Builds, packages and caches, which the tools of a project make again when they need them.":
+        "Compilações, pacotes e caches que as ferramentas de um projeto criam de novo quando precisam.",
+    "At first, those are ticked that nobody has touched for a month.":
+        "No início, estão marcados os que ninguém tocou há um mês.",
     "There is nothing here that the tools of a project could make again.":
         "Não há nada aqui que as ferramentas de um projeto possam criar de novo.",
     "Move {size} to the Recycle Bin": "Mover {size} para a Lixeira",

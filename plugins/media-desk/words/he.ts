@@ -128,6 +128,7 @@ export const he = {
         "השמע מקודד מחדש, כי ffmpeg לא יכול להעתיק את הסוג הזה לתוך AVI",
     "Choose only videos or only sounds": "תבחר רק סרטונים או רק קובצי שמע",
     "Join {n} files": { one: "חבר קובץ אחד", two: "חבר {n} קבצים", other: "חבר {n} קבצים" },
+    "Leave it out": "השמט את הקובץ",
     "Together they are {time} long": "יחד הם נמשכים {time}",
     "At most {n} files that differ can be joined at once": "אפשר לחבר לכל היותר {n} קבצים שונים בבת אחת",
     "A chapter for each file": "פרק לכל קובץ",

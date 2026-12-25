@@ -61,7 +61,7 @@ function naming(
                 },
                 { main: true },
             ),
-            ui.button(say("Cancel"), desk.goBack),
+            ui.button(say("Cancel"), desk.goBack, { keys: "Escape" }),
         );
 }
 

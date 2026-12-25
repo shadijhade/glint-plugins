@@ -153,6 +153,67 @@ test("a new folder with more files than a function takes as arguments can be ope
     assert.deepEqual([page.title, page.rows[0][0]], ["Commit to “idea”", "parts\\0.js"]);
 });
 
+test("a right click on a change puts it away, and nothing else, and what is written stays", async () => {
+    const staged = { ...committed, "a.txt": "a 2" };
+    const folder = { ...staged, "a.txt": "a 3", "b.txt": "b 2", "new/d.txt": "d" };
+    const repository = makeRepository({ committed, staged, folder });
+    const page = await (await start(repository.git)).run(COMMIT, ROOT);
+    await page.fill(TITLE, "Only this");
+    const [history, away] = ["Show its history", "Put it away"];
+    // No commit has the new folder.
+    assert.deepEqual(
+        page.rows.map(([name], row) => [name, ...page.menu(row)]),
+        [
+            ["a.txt", history, away],
+            ["a.txt", history, away],
+            ["b.txt", history, away],
+            ["new\\ (1 file)", away],
+        ],
+    );
+    assert.deepEqual(page.list("table").items.at(-1), `${ROOT}\\new`);
+    // What is staged of a file is put away with the rest of it.
+    await page.choose(away, 0);
+    assert.equal(
+        page.texts[0],
+        "“a.txt” is as in the last commit now. “Put changes away…” can bring back what had changed",
+    );
+    await page.choose(away, 1);
+    assert.deepEqual(repository.folder, { ...committed, "b.txt": "b 2" });
+    assert.deepEqual([page.rows.length, page.fields.title], [1, "Only this"]);
+});
+
+test("the history of a file that is to be committed is there, also under the name that the last commit has", async () => {
+    const asked: string[][] = [];
+    const answers = {
+        "rev-parse": inRepository,
+        status: ended(
+            ...["# branch.oid 5f0c2f2f", "# branch.head main"],
+            ...["2 R. N... 100644 100644 100644 4cb29ea3 4cb29ea3 R100 new.txt", "old.txt"],
+            "1 A. N... 000000 100644 100644 00000000 f04eb265 more.txt",
+            "1 .D N... 100644 100644 000000 4cb29ea3 4cb29ea3 gone.txt",
+        ),
+        log: (args: string[]) => (
+            asked.push(args),
+            ended("\x014cb29ea3", "Ada", "1790000000", "Begin\n", "\nA", "old.txt")
+        ),
+        "cat-file": (_: string[], { input = "" }: Started) => input.replaceAll("\n", " missing\n"),
+        ...{ remote: "", "for-each-ref": "" },
+    };
+    const page = await (await start(answering(answers))).run(COMMIT, ROOT);
+    await page.fill(TITLE, "Another name");
+    const menus = page.rows.map(([name], row) => [name, page.menu(row)[0]]);
+    assert.deepEqual(menus, [
+        ["new.txt (was old.txt)", "Show its history"],
+        ["more.txt", "Put it away"],
+        ["gone.txt", "Show its history"],
+    ]);
+    assert.deepEqual(page.list("table").items, [`${ROOT}\\new.txt`, `${ROOT}\\more.txt`, undefined]);
+    await page.choose("Show its history", 0);
+    assert.deepEqual([page.title, asked.at(-1)?.at(-1)], ["History of “old.txt”", "old.txt"]);
+    await page.press("Back");
+    assert.equal(page.fields.title, "Another name");
+});
+
 test("a file that is opened shows what is different in it", async () => {
     const glint = await start(makeRepository({ committed, folder: { ...committed, "a.txt": "a 2" } }).git);
     const page = await glint.run(COMMIT, ROOT);

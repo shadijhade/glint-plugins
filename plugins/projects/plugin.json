@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Projects",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
   "author": "Glint",
   "license": "MIT",

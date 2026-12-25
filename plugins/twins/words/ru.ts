@@ -24,6 +24,7 @@ export const ru = {
     "Best, {width} × {height}": "Лучшее, {width} × {height}",
     "{like}% alike, {width} × {height}": "Сходство {like}%, {width} × {height}",
     "{number}. {n} pictures": "{number}. Изображений: {n}",
+    "Keep only this one": "Оставить только этот файл",
     "Page {page} of {n}": "Страница {page} из {n}",
     Back: "Назад",
     Next: "Далее",

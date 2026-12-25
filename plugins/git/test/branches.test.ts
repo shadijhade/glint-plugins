@@ -87,6 +87,21 @@ test("the person can switch to a branch, also to one that only a server has", as
     assert.equal(page.texts[0], "The folder has the files of “main” now");
 });
 
+test("a right click on a branch switches to it or deletes it, whichever is ticked", async () => {
+    const { run, glint } = startGit(() => "");
+    const page = await (await glint).run(BRANCHES, ROOT);
+    assert.deepEqual(
+        page.rows.map((_, row) => page.menu(row)),
+        [["Switch to it", "Delete"], [], ["Switch to it", "Delete"], ["Switch to it", "Delete"], ["Switch to it"]],
+    );
+    await page.tick(0);
+    await page.choose("Switch to it", 4);
+    await page.choose("Delete", 2);
+    assert.deepEqual(run, ["switch --progress --track origin/idea", "branch -d -- merged"]);
+    assert.deepEqual(page.ticked, { table: [0] });
+    assert.equal(page.texts[0], "“merged” is deleted. Its last commit was b3def83");
+});
+
 test("a branch called like a tag goes by its own name, and a new one begins there and not at the tag", async () => {
     const run: string[] = [];
     const doing: Git = (args) => void run.push(args.filter((arg) => arg !== "aloud").join(" "));

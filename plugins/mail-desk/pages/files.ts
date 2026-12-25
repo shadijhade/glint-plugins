@@ -34,18 +34,20 @@ export function filesOn(
         await open(await write(await file.bytes(), name, () => folder.inside(name), sent));
     }
 
-    async function save() {
+    async function save(some: readonly Attachment[]) {
         failures.length = 0;
         let n = 0;
-        for (const [done, file] of picked.entries()) {
+        for (const [done, file] of some.entries()) {
             const name = nameOf(file);
-            await progress(done, picked.length, name);
+            await progress(done, some.length, name);
             const work = async () => write(await file.bytes(), name, () => item.beside(name), sent);
             if (await tried(failures, name, work)) n += 1;
         }
         if (n > 0) notify(say("{n} files are saved beside “{name}”", { n, name: item }));
     }
 
+    // Glint neither opens nor writes a program for a plugin.
+    const when = (file: Attachment) => !isProgram(file);
     const table = () => [
         ui.table<Attachment>(
             [
@@ -53,13 +55,23 @@ export function filesOn(
                 { title: say("Size"), value: ({ size }) => size || undefined, kind: "size" },
             ],
             files,
-            { id: "files", pick: "many", picked, change: (now) => void (picked = now), open: openFile },
+            {
+                id: "files",
+                pick: "many",
+                picked,
+                change: (now) => void (picked = now),
+                open: openFile,
+                menu: [
+                    { label: say("Open"), press: openFile, icon: "external-link", when },
+                    { label: say("Save {n} files", { n: 1 }), press: (file) => save([file]), icon: "save", when },
+                ],
+            },
         ),
         failuresOn(failures),
     ];
     const button = () => {
         const n = picked.length;
-        return ui.button(say("Save {n} files", { n }), save, { main: true, off: n === 0 });
+        return ui.button(say("Save {n} files", { n }), () => save(picked), { main: true, off: n === 0 });
     };
     return { table, button };
 }

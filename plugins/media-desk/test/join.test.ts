@@ -25,6 +25,21 @@ test("files that fit together are copied in their order, and each is a chapter",
     assert.deepEqual(valuesOf(args, "-metadata"), ["title="]);
 });
 
+test("a file can be left out again, but for the last one", async () => {
+    const { glint, asked } = await openDesk({
+        files: { "C:\\1.mp4": minute, "C:\\2.mp4": minute, "C:\\3.mp4": minute },
+    });
+    const page = await glint.run(JOIN, "C:\\1.mp4", "C:\\2.mp4", "C:\\3.mp4");
+    await page.choose("Leave it out", 1);
+    assert.equal(page.title, "Join 2 files");
+    await page.press("Join");
+    assert.deepEqual(asked[0].input?.split("\n").slice(1), ["file 'C:\\1.mp4'", "file 'C:\\3.mp4'"]);
+    const next = await glint.run(JOIN, "C:\\1.mp4", "C:\\2.mp4");
+    await next.choose("Leave it out", 0);
+    assert.deepEqual(next.menu(0), []);
+    await assert.rejects(next.press("Join"), /can't be pressed/);
+});
+
 test("files that differ are made like the first, with silence where one has no sound", async () => {
     const files = {
         "C:\\1.mp4": minute,

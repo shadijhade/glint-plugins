@@ -88,6 +88,23 @@ test("a message opens in the mail program as a file of its own", async () => {
     assert.equal(glint.text(glint.opened[0]), `${later(0)}\r\n`);
 });
 
+test("a right click means that message alone, or all that are ticked when it is one of them", async () => {
+    const { glint, page } = await show(INBOX);
+    await page.tick(0, 1);
+    const [here, inProgram] = ["Read here", "Open in the mail program"];
+    assert.deepEqual(page.menu(0), [here, inProgram, "Save 2 messages"]);
+    assert.deepEqual(page.menu(2), [here, inProgram, "Save 1 message"]);
+    await page.choose("Save 1 message", 2);
+    await page.choose("Save 2 messages", 0);
+    assert.deepEqual(page.notices, ["1 message is saved in “Inbox”", "2 messages are saved in “Inbox (2)”"]);
+    await page.choose(inProgram, 2);
+    assert.match(glint.opened.join(), /Anna Berg, Offer for the roof\.eml$/);
+    await page.choose(inProgram, 1);
+    assert.equal(glint.opened.length, 3);
+    await page.choose(here, 0);
+    assert.equal(page.title, "The plan");
+});
+
 test("a long mailbox is read from its end, and whoever stops that has the last messages", async () => {
     const text = part("text/plain", "x".repeat(1_000_000));
     const messages = Array.from({ length: 40 }, (_, at) => later(at, { Subject: `Number ${at}` }, text));

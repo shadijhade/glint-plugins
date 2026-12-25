@@ -19,6 +19,7 @@ export const zhCN = {
     "Best, {width} × {height}": "最佳，{width} × {height}",
     "{like}% alike, {width} × {height}": "相似度 {like}%，{width} × {height}",
     "{number}. {n} pictures": "{number}. {n} 张图片",
+    "Keep only this one": "只保留这一个",
     "Page {page} of {n}": "第 {page} 页，共 {n} 页",
     Back: "返回",
     Next: "下一页",

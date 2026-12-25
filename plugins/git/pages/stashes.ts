@@ -5,7 +5,7 @@ import { betweenCommits, sinceLast } from "../diff.ts";
 import { listChanges } from "../listing.ts";
 import { filesBetween, hasCommit, short } from "../log.ts";
 import { showOutcome, type Outcome } from "../outcome.ts";
-import { chosenFiles, nameOf, type Repository } from "../repository.ts";
+import { chosenFiles, keptIn, nameOf, onDisk, type Repository } from "../repository.ts";
 import { bringBack, drop, putAway, stashesOf, takeBack, type Stash } from "../stashes.ts";
 import { statusOf, type Change, type Status } from "../status.ts";
 import { sayWork, workIn } from "../under-way.ts";
@@ -22,31 +22,62 @@ const SUBMODULE = "160000";
 export async function stash({ items, ...page }: Call): Promise<void> {
     const { repository, paths } = await chosenFiles(items);
     if (!(await hasCommit(repository))) throw new Error(say("Nothing can be put away before there is a commit"));
+    await showChanges(page, repository, paths);
+}
+
+/** Shows what has changed at the paths by now. `typed` is the name that the person has given it before. */
+async function showChanges(page: Showing, repository: Repository, paths: string[], typed?: string): Promise<void> {
     const { status, changes } = await read(repository, paths);
     const hindrance = await hindranceIn(repository, status, changes);
-    if (hindrance) return showStashes(page, repository, { tone: "info", note: hindrance });
+    if (hindrance) return showStashes(page, repository, { said: { tone: "info", note: hindrance } });
 
     const changed = eachOnce(changes);
     // What has changed since a file was staged comes after that.
     const last = new Map(changes.map(({ path, kind }) => [path, kind]));
-    const files = listFiles(repository, changed, (change) => sinceLast(change, last.get(change.path) === "deleted"));
+    const isGone = ({ path }: Change) => last.get(path) === "deleted";
+    const files = listFiles(repository, changed, {
+        compare: (change) => sinceLast(change, isGone(change)),
+        item: (change) => !isGone(change) && onDisk(repository, change.path),
+    });
     const names = changed.slice(0, NAMED).map(({ path }) => nameOf(path));
     const usual = names.join(", ") + (changed.length > NAMED ? "…" : "");
-    let name = usual;
+    let name = typed ?? usual;
     const put = async () => {
         // The person can have gone on in the meantime.
         const now = await read(repository, paths);
-        await showStashes(page, repository, await putAway(repository, now.status, now.changes, name.trim() || usual));
+        const said = await putAway(repository, now.status, now.changes, name.trim() || usual);
+        await showStashes(page, repository, { said });
     };
+    const back = () => showChanges(page, repository, paths, name === usual ? undefined : name);
     page.show(() =>
         ui.page(
             say("Put changes away"),
             ui.input(say("Name"), name, { change: (typed) => void (name = typed) }),
             files.show(),
-            ui.button(say("What was put away before"), () => showStashes(page, repository)),
+            ui.button(say("What was put away before"), () => showStashes(page, repository, { back })),
             ui.button(say("Put {n} files away", { n: changed.length }), put, { main: true }),
         ),
     );
+}
+
+/** Whether a change can be put away, as those of submodules can't. One in conflict has to be resolved first. */
+export function canBePutAway({ group, entry }: Change): boolean {
+    return group !== "conflict" && entry?.mode !== SUBMODULE;
+}
+
+/** Puts away all that has changed in a file, or a new folder. */
+export async function putPathAway(repository: Repository, path: string): Promise<Outcome> {
+    const folder = path.replace(/\/$/, "");
+    const { status, changes } = await read(repository, [folder]);
+    const hindrance = await hindranceIn(repository, status, changes);
+    if (hindrance) return { tone: "info", note: hindrance };
+    const name = nameOf(folder);
+    const outcome = await putAway(repository, status, changes, name);
+    if (outcome.tone !== "good") return outcome;
+    const note = say("“{name}” is as in the last commit now. “Put changes away…” can bring back what had changed", {
+        name,
+    });
+    return { tone: "good", note };
 }
 
 /** The changes at the paths, with each new file by itself. Those of submodules can't be put away. */
@@ -72,9 +103,31 @@ async function hindranceIn({ root }: Repository, status: Status, changes: Change
     return conflict && say("“{name}” is in conflict. Resolve that first", { name: nameOf(conflict.path) });
 }
 
-/** Shows what was put away, and what came of what was done last. */
-async function showStashes(page: Showing, repository: Repository, said?: Outcome, dropped?: Stash): Promise<void> {
+/** What the page of all stashes has beside them. */
+interface Beside {
+    /** What came of what was done last. */
+    said?: Outcome;
+    /** The stash that was dropped by that. */
+    dropped?: Stash;
+    /** Goes to the page that it was opened from. */
+    back?: () => Promise<void>;
+}
+
+/** What can be done with a stash. The page of all of them says then what came of it. */
+function usesOf(page: Showing, repository: Repository, { back }: Beside) {
+    return {
+        takeBack: async (stash: Stash) =>
+            showStashes(page, repository, { said: await takeBack(repository, stash), back }),
+        drop: async (stash: Stash) =>
+            showStashes(page, repository, { said: await drop(repository, stash), dropped: stash, back }),
+    };
+}
+
+/** Shows what was put away. */
+async function showStashes(page: Showing, repository: Repository, beside: Beside): Promise<void> {
+    const { said, dropped, back } = beside;
     const stashes = await stashesOf(repository);
+    const uses = usesOf(page, repository, beside);
     const view = () =>
         ui.page(
             say("What is put away"),
@@ -86,30 +139,46 @@ async function showStashes(page: Showing, repository: Repository, said?: Outcome
                           { title: say("Put away"), value: "when", kind: "date" },
                       ],
                       stashes,
-                      { open: (stash) => showStash(page, repository, stash, back) },
+                      {
+                          open: (stash) => showStash(page, repository, stash, uses, show),
+                          menu: [
+                              { label: say("Take it back"), icon: "undo-2", press: uses.takeBack },
+                              { label: say("Drop"), icon: "trash", danger: true, press: uses.drop },
+                          ],
+                      },
                   )
                 : ui.note(say("Nothing is put away")),
+            back && ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
             dropped &&
                 ui.button(say("Bring “{name}” back", { name: dropped.name }), async () =>
-                    showStashes(page, repository, await bringBack(repository, dropped)),
+                    showStashes(page, repository, { said: await bringBack(repository, dropped), back }),
                 ),
         );
-    const back = () => page.show(view);
-    back();
+    const show = () => page.show(view);
+    show();
 }
 
 /** Shows what is in a stash. */
-async function showStash(page: Showing, repository: Repository, stash: Stash, back: () => void): Promise<void> {
+async function showStash(
+    page: Showing,
+    repository: Repository,
+    stash: Stash,
+    uses: ReturnType<typeof usesOf>,
+    back: () => void,
+): Promise<void> {
     const { hash, name, when, base, added } = stash;
-    const [changed, news] = await Promise.all([
+    const [changed, news, kept] = await Promise.all([
         filesBetween(repository, base, hash),
         added ? filesBetween(repository, undefined, added) : [],
+        keptIn(repository),
     ]);
     const isNew = new Set(news);
     const all = [...changed, ...news];
-    const files = listFiles(repository, all, (file) =>
-        added && isNew.has(file) ? betweenCommits(undefined, added, file) : betweenCommits(base, hash, file),
-    );
+    const files = listFiles(repository, all, {
+        compare: (file) =>
+            added && isNew.has(file) ? betweenCommits(undefined, added, file) : betweenCommits(base, hash, file),
+        item: ({ path }) => kept.has(path) && onDisk(repository, path),
+    });
     await files.pick(all.at(0));
     page.show(() =>
         ui.page(
@@ -120,16 +189,8 @@ async function showStash(page: Showing, repository: Repository, stash: Stash, ba
             ]),
             files.show(),
             ui.button(say("Back"), back, { icon: "arrow-left", keys: "Escape" }),
-            ui.button(say("Drop"), async () => showStashes(page, repository, await drop(repository, stash), stash), {
-                danger: true,
-            }),
-            ui.button(
-                say("Take it back"),
-                async () => showStashes(page, repository, await takeBack(repository, stash)),
-                {
-                    main: true,
-                },
-            ),
+            ui.button(say("Drop"), () => uses.drop(stash), { danger: true }),
+            ui.button(say("Take it back"), () => uses.takeBack(stash), { main: true }),
         ),
     );
 }

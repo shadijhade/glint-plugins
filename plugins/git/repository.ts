@@ -1,7 +1,7 @@
 // Finds the repository that something is in, and how Git calls it there.
 
 import { type Item } from "glint";
-import { git } from "./git.ts";
+import { ask, git } from "./git.ts";
 import { say } from "./words.ts";
 
 export interface Repository {
@@ -41,6 +41,11 @@ export async function chosenFiles(items: readonly Item[]): Promise<Chosen> {
     const found = await chosen(items);
     if (!found.repository.hasFiles) throw new Error(say("Here is only what Git itself keeps, and no files to work on"));
     return found;
+}
+
+/** The paths of all files that Git keeps in the repository. */
+export async function keptIn({ root, hasFiles }: Repository): Promise<Set<string>> {
+    return new Set(hasFiles ? (await ask(root, ["ls-files", "-z"])).split("\0") : []);
 }
 
 /** Where on the PC a `path` of the repository is. */

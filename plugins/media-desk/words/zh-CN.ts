@@ -117,6 +117,7 @@ export const zhCN = {
         "声音会重新编码，因为 ffmpeg 无法将这种类型复制到 AVI 中",
     "Choose only videos or only sounds": "请只选择视频或只选择音频",
     "Join {n} files": "合并 {n} 个文件",
+    "Leave it out": "不合并此文件",
     "Together they are {time} long": "总时长 {time}",
     "At most {n} files that differ can be joined at once": "一次最多合并 {n} 个规格不同的文件",
     "A chapter for each file": "每个文件一个章节",

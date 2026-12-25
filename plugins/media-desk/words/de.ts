@@ -124,6 +124,7 @@ export const de = {
         "Der Ton wird neu kodiert, weil ffmpeg diese Art nicht in eine AVI-Datei kopieren kann",
     "Choose only videos or only sounds": "Nur Videos oder nur Tondateien wählen",
     "Join {n} files": { one: "{n} Datei zusammenfügen", other: "{n} Dateien zusammenfügen" },
+    "Leave it out": "Weglassen",
     "Together they are {time} long": "Zusammen sind sie {time} lang",
     "At most {n} files that differ can be joined at once":
         "Höchstens {n} verschiedenartige Dateien können auf einmal zusammengefügt werden",
