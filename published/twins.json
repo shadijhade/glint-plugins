@@ -6,6 +6,154 @@
       "manifest": {
         "glint": "1.0",
         "name": "Twins",
+        "version": "1.2.1",
+        "description": "Finds files that are there twice and pictures that look alike, and compares two folders",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "order",
+          "pictures"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Find twins…",
+            "call": "twins",
+            "scope": "both",
+            "kinds": "folders",
+            "icon": "copy"
+          },
+          {
+            "label": "Find pictures that look alike…",
+            "call": "alike",
+            "scope": "both",
+            "kinds": "folders",
+            "icon": "images"
+          },
+          {
+            "label": "Compare two folders…",
+            "call": "compare",
+            "kinds": "folders",
+            "atMost": 2,
+            "icon": "folder-sync"
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To compare the files in the folders you choose"
+          },
+          {
+            "read": "picked",
+            "why": "To compare a folder with another one that you pick"
+          },
+          {
+            "plan": true,
+            "why": "To move copies to the Recycle Bin, and to copy what a folder doesn't have"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Twins": "التوائم",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "يعثر على الملفات المكررة والصور المتشابهة، ويقارن بين مجلدين",
+            "Find twins…": "البحث عن الملفات المكررة…",
+            "Find pictures that look alike…": "البحث عن الصور المتشابهة…",
+            "Compare two folders…": "مقارنة مجلدين…",
+            "To compare the files in the folders you choose": "لمقارنة الملفات في المجلدات التي تختارها",
+            "To compare a folder with another one that you pick": "لمقارنة مجلد بآخر تختاره",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "لنقل النسخ إلى سلة المحذوفات، ولنسخ ما ينقص أحد المجلدات"
+          },
+          "de": {
+            "Twins": "Zwillinge",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "Findet Dateien, die doppelt vorhanden sind, und Bilder, die sich ähneln, und vergleicht zwei Ordner",
+            "Find twins…": "Doppelte Dateien finden…",
+            "Find pictures that look alike…": "Ähnliche Bilder finden…",
+            "Compare two folders…": "Zwei Ordner vergleichen…",
+            "To compare the files in the folders you choose": "Um die Dateien in den Ordnern zu vergleichen, die Sie auswählen",
+            "To compare a folder with another one that you pick": "Um einen Ordner mit einem anderen zu vergleichen, den Sie auswählen",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "Um Kopien in den Papierkorb zu verschieben und zu kopieren, was einem Ordner fehlt"
+          },
+          "es": {
+            "Twins": "Gemelos",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "Encuentra archivos repetidos e imágenes parecidas, y compara dos carpetas",
+            "Find twins…": "Buscar archivos repetidos…",
+            "Find pictures that look alike…": "Buscar imágenes parecidas…",
+            "Compare two folders…": "Comparar dos carpetas…",
+            "To compare the files in the folders you choose": "Para comparar los archivos de las carpetas que elijas",
+            "To compare a folder with another one that you pick": "Para comparar una carpeta con otra que elijas",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "Para mover copias a la Papelera de reciclaje y copiar lo que le falte a una carpeta"
+          },
+          "he": {
+            "Twins": "תאומים",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "מוצא קבצים כפולים ותמונות דומות, ומשווה בין שתי תיקיות",
+            "Find twins…": "מצא קבצים כפולים…",
+            "Find pictures that look alike…": "מצא תמונות דומות…",
+            "Compare two folders…": "השווה בין שתי תיקיות…",
+            "To compare the files in the folders you choose": "כדי להשוות את הקבצים בתיקיות שתבחר",
+            "To compare a folder with another one that you pick": "כדי להשוות תיקייה לתיקייה אחרת שתבחר",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "כדי להעביר עותקים לסל המיחזור, ולהעתיק את מה שחסר בתיקייה"
+          },
+          "pl": {
+            "Twins": "Bliźniaki",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "Znajduje powtarzające się pliki i podobne obrazy oraz porównuje dwa foldery",
+            "Find twins…": "Znajdź powtarzające się pliki…",
+            "Find pictures that look alike…": "Znajdź podobne obrazy…",
+            "Compare two folders…": "Porównaj dwa foldery…",
+            "To compare the files in the folders you choose": "Aby porównywać pliki w folderach, które wybierzesz",
+            "To compare a folder with another one that you pick": "Aby porównywać folder z innym, który wybierzesz",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "Aby przenosić kopie do Kosza i kopiować to, czego brakuje w folderze"
+          },
+          "pt-BR": {
+            "Twins": "Gêmeos",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "Encontra arquivos repetidos e imagens parecidas, e compara duas pastas",
+            "Find twins…": "Encontrar arquivos repetidos…",
+            "Find pictures that look alike…": "Encontrar imagens parecidas…",
+            "Compare two folders…": "Comparar duas pastas…",
+            "To compare the files in the folders you choose": "Para comparar os arquivos das pastas que você escolher",
+            "To compare a folder with another one that you pick": "Para comparar uma pasta com outra que você escolher",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "Para mover cópias para a Lixeira e copiar o que falta em uma pasta"
+          },
+          "ru": {
+            "Twins": "Близнецы",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "Находит повторяющиеся файлы и похожие изображения и сравнивает две папки",
+            "Find twins…": "Найти повторяющиеся файлы…",
+            "Find pictures that look alike…": "Найти похожие изображения…",
+            "Compare two folders…": "Сравнить две папки…",
+            "To compare the files in the folders you choose": "Чтобы сравнивать файлы в выбранных вами папках",
+            "To compare a folder with another one that you pick": "Чтобы сравнивать папку с другой, выбранной вами",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "Чтобы перемещать копии в Корзину и копировать то, чего в папке не хватает"
+          },
+          "tr": {
+            "Twins": "İkizler",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "Birden fazla kopyası olan dosyaları ve birbirine benzeyen resimleri bulur, iki klasörü karşılaştırır",
+            "Find twins…": "Aynı dosyaları bul…",
+            "Find pictures that look alike…": "Benzer resimleri bul…",
+            "Compare two folders…": "İki klasörü karşılaştır…",
+            "To compare the files in the folders you choose": "Seçtiğiniz klasörlerdeki dosyaları karşılaştırmak için",
+            "To compare a folder with another one that you pick": "Bir klasörü seçtiğiniz başka bir klasörle karşılaştırmak için",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "Kopyaları Geri Dönüşüm Kutusu'na taşımak ve bir klasörde eksik olanları kopyalamak için"
+          },
+          "zh-CN": {
+            "Twins": "孪生文件",
+            "Finds files that are there twice and pictures that look alike, and compares two folders": "查找重复的文件和相似的图片，并比较两个文件夹",
+            "Find twins…": "查找重复文件…",
+            "Find pictures that look alike…": "查找相似图片…",
+            "Compare two folders…": "比较两个文件夹…",
+            "To compare the files in the folders you choose": "用于比较你选择的文件夹中的文件",
+            "To compare a folder with another one that you pick": "用于将一个文件夹与你选择的另一个文件夹进行比较",
+            "To move copies to the Recycle Bin, and to copy what a folder doesn't have": "用于将副本移到回收站，并复制某个文件夹缺少的内容"
+          }
+        }
+      },
+      "date": "2026-12-25T11:02:24.359Z",
+      "news": "“Find twins…” and “Find pictures that look alike…” name the folders that can't be read. While something wasn't read, they no longer say that no two are the same. “Compare two folders…” doesn't copy what you untick right before you press the button. After “Compare every byte” you no longer look at an empty list while another one has something, and what you have unticked stays so. When you choose which ones to keep, nothing goes before you have seen what that means",
+      "size": 57644,
+      "sha256": "91af320355bbe32722095d9f4d2271da09af0fb4b7d66e7eaa8ec48ab160f099"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Twins",
         "version": "1.2.0",
         "description": "Finds files that are there twice and pictures that look alike, and compares two folders",
         "author": "Glint",

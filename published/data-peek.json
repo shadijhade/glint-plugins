@@ -6,6 +6,216 @@
       "manifest": {
         "glint": "1.0",
         "name": "Data Peek",
+        "version": "1.2.1",
+        "description": "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "developer",
+          "documents"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Ask with SQL…",
+            "call": "ask",
+            "kinds": "files",
+            "types": [
+              "sqlite",
+              "sqlite3",
+              "db",
+              "db3",
+              "s3db",
+              "parquet",
+              "arrow",
+              "feather",
+              "ipc",
+              "csv",
+              "tsv",
+              "json",
+              "jsonl",
+              "ndjson"
+            ],
+            "icon": "message-circle-question-mark"
+          },
+          {
+            "label": "Convert…",
+            "call": "convert",
+            "kinds": "files",
+            "types": [
+              "sqlite",
+              "sqlite3",
+              "db",
+              "db3",
+              "s3db",
+              "parquet",
+              "arrow",
+              "feather",
+              "ipc",
+              "csv",
+              "tsv",
+              "json",
+              "jsonl",
+              "ndjson"
+            ],
+            "icon": "file-output"
+          }
+        ],
+        "previews": [
+          {
+            "label": "Tables",
+            "call": "tables",
+            "types": [
+              "sqlite",
+              "sqlite3",
+              "db",
+              "db3",
+              "s3db",
+              "parquet",
+              "arrow",
+              "feather",
+              "ipc"
+            ]
+          },
+          {
+            "label": "Columns",
+            "call": "columns",
+            "types": [
+              "sqlite",
+              "sqlite3",
+              "db",
+              "db3",
+              "s3db",
+              "parquet",
+              "arrow",
+              "feather",
+              "ipc",
+              "csv",
+              "tsv",
+              "jsonl",
+              "ndjson"
+            ]
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read the tables in the files you choose"
+          },
+          {
+            "write": "beside",
+            "why": "To put converted tables and saved answers next to them"
+          },
+          {
+            "agents": true,
+            "why": "To have your own agent find the SQL for your questions. It sees the tables and their rows"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Data Peek": "نظرة على البيانات",
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "يعرض جداول ملفات SQLite وParquet وArrow، ويجيب عن الأسئلة بلغة SQL، ويحوّلها إلى CSV وJSON",
+            "Ask with SQL…": "الاستعلام بلغة SQL…",
+            "Convert…": "تحويل…",
+            "Tables": "الجداول",
+            "Columns": "الأعمدة",
+            "To read the tables in the files you choose": "لقراءة الجداول في الملفات التي تختارها",
+            "To put converted tables and saved answers next to them": "لوضع الجداول المحوّلة والإجابات المحفوظة بجانبها",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "ليجد وكيلك استعلام SQL لأسئلتك. وهو يرى الجداول وصفوفها"
+          },
+          "de": {
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "Zeigt die Tabellen von SQLite-, Parquet- und Arrow-Dateien, beantwortet Fragen in SQL und konvertiert in CSV und JSON",
+            "Ask with SQL…": "Mit SQL abfragen…",
+            "Convert…": "Konvertieren…",
+            "Tables": "Tabellen",
+            "Columns": "Spalten",
+            "To read the tables in the files you choose": "Um die Tabellen in den Dateien zu lesen, die Sie auswählen",
+            "To put converted tables and saved answers next to them": "Um konvertierte Tabellen und gespeicherte Antworten daneben abzulegen",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "Um Ihren Agenten das SQL zu Ihren Fragen finden zu lassen. Er sieht die Tabellen und ihre Zeilen"
+          },
+          "es": {
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "Muestra las tablas de archivos SQLite, Parquet y Arrow, responde preguntas en SQL y convierte a CSV y JSON",
+            "Ask with SQL…": "Consultar con SQL…",
+            "Convert…": "Convertir…",
+            "Tables": "Tablas",
+            "Columns": "Columnas",
+            "To read the tables in the files you choose": "Para leer las tablas de los archivos que elijas",
+            "To put converted tables and saved answers next to them": "Para guardar junto a ellos las tablas convertidas y las respuestas",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "Para que tu agente encuentre el SQL de tus preguntas. Ve las tablas y sus filas"
+          },
+          "he": {
+            "Data Peek": "הצצה לנתונים",
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "מציג את הטבלאות של קובצי SQLite, Parquet ו-Arrow, עונה על שאלות ב-SQL וממיר ל-CSV ול-JSON",
+            "Ask with SQL…": "שאל ב-SQL…",
+            "Convert…": "המר…",
+            "Tables": "טבלאות",
+            "Columns": "עמודות",
+            "To read the tables in the files you choose": "כדי לקרוא את הטבלאות בקבצים שתבחר",
+            "To put converted tables and saved answers next to them": "כדי לשים לצידם טבלאות שהומרו ותשובות שנשמרו",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "כדי שהסוכן שלך ימצא את ה-SQL לשאלות שלך. הוא רואה את הטבלאות ואת השורות שלהן"
+          },
+          "pl": {
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "Pokazuje tabele z plików SQLite, Parquet i Arrow, odpowiada na pytania w SQL i konwertuje do CSV i JSON",
+            "Ask with SQL…": "Zapytaj w SQL…",
+            "Convert…": "Konwertuj…",
+            "Tables": "Tabele",
+            "Columns": "Kolumny",
+            "To read the tables in the files you choose": "Aby odczytywać tabele w plikach, które wybierzesz",
+            "To put converted tables and saved answers next to them": "Aby umieszczać obok nich przekonwertowane tabele i zapisane odpowiedzi",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "Aby Twój agent znajdował SQL do Twoich pytań. Widzi tabele i ich wiersze"
+          },
+          "pt-BR": {
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "Mostra as tabelas de arquivos SQLite, Parquet e Arrow, responde a perguntas em SQL e converte para CSV e JSON",
+            "Ask with SQL…": "Consultar com SQL…",
+            "Convert…": "Converter…",
+            "Tables": "Tabelas",
+            "Columns": "Colunas",
+            "To read the tables in the files you choose": "Para ler as tabelas dos arquivos que você escolher",
+            "To put converted tables and saved answers next to them": "Para colocar ao lado deles as tabelas convertidas e as respostas salvas",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "Para que seu agente encontre o SQL das suas perguntas. Ele vê as tabelas e as linhas delas"
+          },
+          "ru": {
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "Показывает таблицы файлов SQLite, Parquet и Arrow, отвечает на вопросы на SQL и преобразует в CSV и JSON",
+            "Ask with SQL…": "Запрос на SQL…",
+            "Convert…": "Преобразовать…",
+            "Tables": "Таблицы",
+            "Columns": "Столбцы",
+            "To read the tables in the files you choose": "Чтобы читать таблицы в выбранных вами файлах",
+            "To put converted tables and saved answers next to them": "Чтобы сохранять рядом с ними преобразованные таблицы и ответы",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "Чтобы ваш агент находил SQL для ваших вопросов. Он видит таблицы и их строки"
+          },
+          "tr": {
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "SQLite, Parquet ve Arrow dosyalarının tablolarını gösterir, SQL ile sorulan soruları yanıtlar, CSV ve JSON'a dönüştürür",
+            "Ask with SQL…": "SQL ile sorgula…",
+            "Convert…": "Dönüştür…",
+            "Tables": "Tablolar",
+            "Columns": "Sütunlar",
+            "To read the tables in the files you choose": "Seçtiğiniz dosyalardaki tabloları okumak için",
+            "To put converted tables and saved answers next to them": "Dönüştürülen tabloları ve kaydedilen yanıtları yanlarına koymak için",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "Ajanınızın sorularınız için SQL bulması için. Tabloları ve satırlarını görür"
+          },
+          "zh-CN": {
+            "Data Peek": "数据速览",
+            "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON": "查看 SQLite、Parquet 和 Arrow 文件中的表，用 SQL 查询，并转换为 CSV 和 JSON",
+            "Ask with SQL…": "用 SQL 查询…",
+            "Convert…": "转换…",
+            "Tables": "数据表",
+            "Columns": "列",
+            "To read the tables in the files you choose": "用于读取你选择的文件中的表",
+            "To put converted tables and saved answers next to them": "用于将转换后的表和保存的查询结果放在它们旁边",
+            "To have your own agent find the SQL for your questions. It sees the tables and their rows": "用于让你的智能体为你的问题找到 SQL。它能看到表及其中的行"
+          }
+        }
+      },
+      "date": "2026-12-25T11:02:24.359Z",
+      "news": "A CSV file whose first column is called PARENT or PAR1 isn't taken for a Parquet file any more. Damaged Parquet and Arrow files say so. Some of their values seemed to be 0 or empty before. After a FULL or RIGHT JOIN with USING, a further table's column with the same name keeps its own values. Say which one you mean then, as in jan.name. ESCAPE can have another character in each row, and paths in JSON find names with quotation marks. printf takes widths below 0, and gives %.4x four digits",
+      "size": 236212,
+      "sha256": "428f41941367943e6875fbb665fee6ff6f639d46a4111087e12d66206d33c46c"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Data Peek",
         "version": "1.2.0",
         "description": "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON",
         "author": "Glint",

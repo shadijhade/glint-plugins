@@ -6,6 +6,378 @@
       "manifest": {
         "glint": "1.0",
         "name": "Mail Desk",
+        "version": "1.2.2",
+        "description": "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "documents",
+          "order"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Look through mail…",
+            "call": "look",
+            "scope": "both",
+            "kinds": "any",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "mbox",
+              "mbx",
+              "p7m"
+            ],
+            "icon": "mails"
+          },
+          {
+            "label": "Save attachments…",
+            "call": "save",
+            "scope": "both",
+            "kinds": "any",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "mbox",
+              "mbx",
+              "p7m",
+              "dat"
+            ],
+            "icon": "paperclip"
+          },
+          {
+            "label": "Convert…",
+            "call": "convert",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "mbox",
+              "mbx",
+              "vcf",
+              "ics"
+            ],
+            "icon": "file-output"
+          },
+          {
+            "label": "Name by date and sender…",
+            "call": "names",
+            "scope": "both",
+            "kinds": "any",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft"
+            ],
+            "icon": "calendar-clock"
+          }
+        ],
+        "previews": [
+          {
+            "label": "Message",
+            "call": "message",
+            "types": [
+              "eml",
+              "emlx",
+              "msg",
+              "oft",
+              "p7m"
+            ]
+          },
+          {
+            "label": "Mailbox",
+            "call": "mailbox",
+            "types": [
+              "mbox",
+              "mbx"
+            ]
+          },
+          {
+            "label": "Contacts",
+            "call": "contacts",
+            "types": [
+              "vcf"
+            ]
+          },
+          {
+            "label": "Calendar",
+            "call": "calendar",
+            "types": [
+              "ics"
+            ]
+          }
+        ],
+        "columns": [
+          {
+            "label": "Subject",
+            "call": "subject",
+            "kind": "text",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "From",
+            "call": "from",
+            "kind": "text",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "To",
+            "call": "to",
+            "kind": "text",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "Sent",
+            "call": "sent",
+            "kind": "date",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          },
+          {
+            "label": "Attachments",
+            "call": "attachments",
+            "kind": "number",
+            "types": [
+              "eml",
+              "emlx",
+              "msg"
+            ]
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read the mail you choose"
+          },
+          {
+            "read": "shown",
+            "why": "To fill the columns for the mail in the folder that is open"
+          },
+          {
+            "write": "beside",
+            "why": "To put attachments and converted files next to the mail"
+          },
+          {
+            "plan": true,
+            "why": "To rename messages by date and sender once you agree"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Mail Desk": "منضدة البريد",
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "يفتح البريد المحفوظ في ملفات، ويحفظ مرفقاته، ويحوّله، ويسمّيه حسب التاريخ والمرسل",
+            "Look through mail…": "تصفّح البريد…",
+            "Save attachments…": "حفظ المرفقات…",
+            "Convert…": "تحويل…",
+            "Name by date and sender…": "التسمية حسب التاريخ والمرسل…",
+            "Message": "الرسالة",
+            "Mailbox": "صندوق البريد",
+            "Contacts": "جهات الاتصال",
+            "Calendar": "التقويم",
+            "Subject": "الموضوع",
+            "From": "من",
+            "To": "إلى",
+            "Sent": "وقت الإرسال",
+            "Attachments": "المرفقات",
+            "To read the mail you choose": "لقراءة البريد الذي تختاره",
+            "To fill the columns for the mail in the folder that is open": "لملء أعمدة البريد في المجلد المفتوح",
+            "To put attachments and converted files next to the mail": "لوضع المرفقات والملفات المحوّلة بجانب البريد",
+            "To rename messages by date and sender once you agree": "لإعادة تسمية الرسائل حسب التاريخ والمرسل بعد موافقتك"
+          },
+          "de": {
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "Öffnet E-Mails, die als Dateien vorliegen, speichert ihre Anhänge, konvertiert sie und benennt sie nach Datum und Absender",
+            "Look through mail…": "E-Mails durchsehen…",
+            "Save attachments…": "Anhänge speichern…",
+            "Convert…": "Konvertieren…",
+            "Name by date and sender…": "Nach Datum und Absender benennen…",
+            "Message": "Nachricht",
+            "Mailbox": "Postfach",
+            "Contacts": "Kontakte",
+            "Calendar": "Kalender",
+            "Subject": "Betreff",
+            "From": "Von",
+            "To": "An",
+            "Sent": "Gesendet",
+            "Attachments": "Anhänge",
+            "To read the mail you choose": "Um die E-Mails zu lesen, die Sie auswählen",
+            "To fill the columns for the mail in the folder that is open": "Um die Spalten für die E-Mails im geöffneten Ordner zu füllen",
+            "To put attachments and converted files next to the mail": "Um Anhänge und konvertierte Dateien neben den E-Mails abzulegen",
+            "To rename messages by date and sender once you agree": "Um Nachrichten nach Datum und Absender umzubenennen, sobald Sie zustimmen"
+          },
+          "es": {
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "Abre correos guardados como archivos, los convierte, les pone nombre por fecha y remitente, y guarda sus adjuntos",
+            "Look through mail…": "Revisar el correo…",
+            "Save attachments…": "Guardar adjuntos…",
+            "Convert…": "Convertir…",
+            "Name by date and sender…": "Poner nombre por fecha y remitente…",
+            "Message": "Mensaje",
+            "Mailbox": "Buzón",
+            "Contacts": "Contactos",
+            "Calendar": "Calendario",
+            "Subject": "Asunto",
+            "From": "De",
+            "To": "Para",
+            "Sent": "Enviado",
+            "Attachments": "Adjuntos",
+            "To read the mail you choose": "Para leer los correos que elijas",
+            "To fill the columns for the mail in the folder that is open": "Para rellenar las columnas de los correos de la carpeta abierta",
+            "To put attachments and converted files next to the mail": "Para guardar los adjuntos y los archivos convertidos junto a los correos",
+            "To rename messages by date and sender once you agree": "Para cambiar el nombre de los mensajes por fecha y remitente cuando lo aceptes"
+          },
+          "he": {
+            "Mail Desk": "שולחן דואר",
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "פותח דואר השמור כקבצים, שומר את הקבצים המצורפים, ממיר אותו ונותן לו שם לפי תאריך ושולח",
+            "Look through mail…": "עיין בדואר…",
+            "Save attachments…": "שמור קבצים מצורפים…",
+            "Convert…": "המר…",
+            "Name by date and sender…": "תן שם לפי תאריך ושולח…",
+            "Message": "הודעה",
+            "Mailbox": "תיבת דואר",
+            "Contacts": "אנשי קשר",
+            "Calendar": "לוח שנה",
+            "Subject": "נושא",
+            "From": "מאת",
+            "To": "אל",
+            "Sent": "נשלח",
+            "Attachments": "קבצים מצורפים",
+            "To read the mail you choose": "כדי לקרוא את הדואר שתבחר",
+            "To fill the columns for the mail in the folder that is open": "כדי למלא את העמודות עבור הדואר בתיקייה הפתוחה",
+            "To put attachments and converted files next to the mail": "כדי לשים קבצים מצורפים וקבצים שהומרו לצד הדואר",
+            "To rename messages by date and sender once you agree": "כדי לשנות שמות של הודעות לפי תאריך ושולח לאחר שתסכים"
+          },
+          "pl": {
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "Otwiera pocztę zapisaną w plikach, zapisuje załączniki, konwertuje ją i nazywa według daty i nadawcy",
+            "Look through mail…": "Przejrzyj pocztę…",
+            "Save attachments…": "Zapisz załączniki…",
+            "Convert…": "Konwertuj…",
+            "Name by date and sender…": "Nazwij według daty i nadawcy…",
+            "Message": "Wiadomość",
+            "Mailbox": "Skrzynka",
+            "Contacts": "Kontakty",
+            "Calendar": "Kalendarz",
+            "Subject": "Temat",
+            "From": "Od",
+            "To": "Do",
+            "Sent": "Wysłano",
+            "Attachments": "Załączniki",
+            "To read the mail you choose": "Aby odczytywać pocztę, którą wybierzesz",
+            "To fill the columns for the mail in the folder that is open": "Aby wypełniać kolumny dla poczty w otwartym folderze",
+            "To put attachments and converted files next to the mail": "Aby umieszczać załączniki i przekonwertowane pliki obok poczty",
+            "To rename messages by date and sender once you agree": "Aby zmieniać nazwy wiadomości według daty i nadawcy, gdy się zgodzisz"
+          },
+          "pt-BR": {
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "Abre e-mails guardados como arquivos, converte-os, dá nome a eles por data e remetente e salva os anexos",
+            "Look through mail…": "Ver os e-mails…",
+            "Save attachments…": "Salvar anexos…",
+            "Convert…": "Converter…",
+            "Name by date and sender…": "Nomear por data e remetente…",
+            "Message": "Mensagem",
+            "Mailbox": "Caixa de correio",
+            "Contacts": "Contatos",
+            "Calendar": "Calendário",
+            "Subject": "Assunto",
+            "From": "De",
+            "To": "Para",
+            "Sent": "Enviado",
+            "Attachments": "Anexos",
+            "To read the mail you choose": "Para ler os e-mails que você escolher",
+            "To fill the columns for the mail in the folder that is open": "Para preencher as colunas dos e-mails da pasta aberta",
+            "To put attachments and converted files next to the mail": "Para colocar os anexos e os arquivos convertidos ao lado dos e-mails",
+            "To rename messages by date and sender once you agree": "Para renomear as mensagens por data e remetente depois que você concordar"
+          },
+          "ru": {
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "Открывает почту, сохранённую в файлах, сохраняет вложения, преобразует её и даёт имена по дате и отправителю",
+            "Look through mail…": "Просмотреть почту…",
+            "Save attachments…": "Сохранить вложения…",
+            "Convert…": "Преобразовать…",
+            "Name by date and sender…": "Назвать по дате и отправителю…",
+            "Message": "Письмо",
+            "Mailbox": "Почтовый ящик",
+            "Contacts": "Контакты",
+            "Calendar": "Календарь",
+            "Subject": "Тема",
+            "From": "От кого",
+            "To": "Кому",
+            "Sent": "Отправлено",
+            "Attachments": "Вложения",
+            "To read the mail you choose": "Чтобы читать выбранную вами почту",
+            "To fill the columns for the mail in the folder that is open": "Чтобы заполнять столбцы для почты в открытой папке",
+            "To put attachments and converted files next to the mail": "Чтобы сохранять вложения и преобразованные файлы рядом с почтой",
+            "To rename messages by date and sender once you agree": "Чтобы переименовывать письма по дате и отправителю с вашего согласия"
+          },
+          "tr": {
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "Dosya olarak saklanan postaları açar, eklerini kaydeder, dönüştürür, tarihe ve gönderene göre adlandırır",
+            "Look through mail…": "Postaları incele…",
+            "Save attachments…": "Ekleri kaydet…",
+            "Convert…": "Dönüştür…",
+            "Name by date and sender…": "Tarihe ve gönderene göre adlandır…",
+            "Message": "İleti",
+            "Mailbox": "Posta kutusu",
+            "Contacts": "Kişiler",
+            "Calendar": "Takvim",
+            "Subject": "Konu",
+            "From": "Kimden",
+            "To": "Kime",
+            "Sent": "Gönderildi",
+            "Attachments": "Ekler",
+            "To read the mail you choose": "Seçtiğiniz postaları okumak için",
+            "To fill the columns for the mail in the folder that is open": "Açık klasördeki postaların sütunlarını doldurmak için",
+            "To put attachments and converted files next to the mail": "Ekleri ve dönüştürülen dosyaları postaların yanına koymak için",
+            "To rename messages by date and sender once you agree": "Onayınızla iletileri tarihe ve gönderene göre yeniden adlandırmak için"
+          },
+          "zh-CN": {
+            "Mail Desk": "邮件工作台",
+            "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender": "打开以文件形式保存的邮件，保存附件，转换格式，并按日期和发件人命名",
+            "Look through mail…": "浏览邮件…",
+            "Save attachments…": "保存附件…",
+            "Convert…": "转换…",
+            "Name by date and sender…": "按日期和发件人命名…",
+            "Message": "邮件",
+            "Mailbox": "邮箱",
+            "Contacts": "联系人",
+            "Calendar": "日历",
+            "Subject": "主题",
+            "From": "发件人",
+            "To": "收件人",
+            "Sent": "发送时间",
+            "Attachments": "附件",
+            "To read the mail you choose": "用于读取你选择的邮件",
+            "To fill the columns for the mail in the folder that is open": "用于填充已打开文件夹中邮件的列",
+            "To put attachments and converted files next to the mail": "用于将附件和转换后的文件放在邮件旁边",
+            "To rename messages by date and sender once you agree": "用于在你同意后按日期和发件人重命名邮件"
+          }
+        }
+      },
+      "date": "2026-12-25T11:02:24.359Z",
+      "news": "A sender can no longer make a message that your server received look confirmed. Where nobody can tell, nothing is said. When a mailbox changes while its list is open, no other message or attachment is saved in place of one that is gone. Events are at the right time also where the time zone of a calendar had other rules in earlier years. “Convert…” names the files that have no contacts, events or messages in them. The name of an attachment is whole also when it has apostrophes in it",
+      "size": 186450,
+      "sha256": "ba11a44c6c6be938b69e45fdea9760785498c53ca96ffe5707e662d383a53c67"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Mail Desk",
         "version": "1.2.1",
         "description": "Opens mail that is kept as files, saves what is attached, converts it, and names it by date and sender",
         "author": "Glint",

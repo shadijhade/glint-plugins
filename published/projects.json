@@ -6,6 +6,150 @@
       "manifest": {
         "glint": "1.0",
         "name": "Projects",
+        "version": "1.2.1",
+        "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "developer",
+          "places"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Free up space…",
+            "call": "freeUp",
+            "kinds": "folders",
+            "scope": "both",
+            "icon": "recycle"
+          }
+        ],
+        "search": [
+          {
+            "label": "Projects",
+            "call": "search"
+          }
+        ],
+        "places": [
+          {
+            "label": "Projects",
+            "call": "projects",
+            "icon": "folder-kanban"
+          }
+        ],
+        "may": [
+          {
+            "read": "picked",
+            "why": "To find the projects in the folders that you pick"
+          },
+          {
+            "read": "chosen",
+            "why": "To find what can be made again in a folder that you choose"
+          },
+          {
+            "plan": true,
+            "why": "To suggest what goes to the Recycle Bin"
+          },
+          {
+            "run": [
+              "git"
+            ],
+            "why": "To ask Git what isn't committed or pushed, and which folders it keeps"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Projects": "المشاريع",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "يسرد مشاريعك البرمجية مع ما لم يُودَع أو يُدفع بعد، ويحرّر المساحة التي تشغلها نواتج البناء والحزم",
+            "Free up space…": "تحرير مساحة…",
+            "To find the projects in the folders that you pick": "للعثور على المشاريع في المجلدات التي تختارها",
+            "To find what can be made again in a folder that you choose": "للعثور على ما يمكن إنشاؤه من جديد في مجلد تختاره",
+            "To suggest what goes to the Recycle Bin": "لاقتراح ما يُنقل إلى سلة المحذوفات",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "لسؤال Git عمّا لم يُودَع أو يُدفع، وعن المجلدات التي يتتبعها"
+          },
+          "de": {
+            "Projects": "Projekte",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Listet Ihren Code mit dem auf, was noch nicht committet oder gepusht ist, und gibt den Platz frei, den Builds und Pakete belegen",
+            "Free up space…": "Speicherplatz freigeben…",
+            "To find the projects in the folders that you pick": "Um die Projekte in den Ordnern zu finden, die Sie auswählen",
+            "To find what can be made again in a folder that you choose": "Um in einem Ordner, den Sie auswählen, zu finden, was sich neu erstellen lässt",
+            "To suggest what goes to the Recycle Bin": "Um vorzuschlagen, was in den Papierkorb kommt",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "Um Git zu fragen, was nicht committet oder gepusht ist und welche Ordner es verwaltet"
+          },
+          "es": {
+            "Projects": "Proyectos",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Muestra tu código con lo que aún no tiene commit o push, y libera el espacio que ocupan las compilaciones y los paquetes",
+            "Free up space…": "Liberar espacio…",
+            "To find the projects in the folders that you pick": "Para encontrar los proyectos en las carpetas que elijas",
+            "To find what can be made again in a folder that you choose": "Para encontrar lo que se puede volver a generar en una carpeta que elijas",
+            "To suggest what goes to the Recycle Bin": "Para sugerir qué se envía a la Papelera de reciclaje",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "Para preguntar a Git qué no tiene commit o push y qué carpetas controla"
+          },
+          "he": {
+            "Projects": "פרויקטים",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "מציג את הקוד שלך עם מה שעדיין לא עבר קומיט או push, ומפנה את המקום שתופסים תוצרי בנייה וחבילות",
+            "Free up space…": "פנה מקום…",
+            "To find the projects in the folders that you pick": "כדי למצוא את הפרויקטים בתיקיות שתבחר",
+            "To find what can be made again in a folder that you choose": "כדי למצוא מה אפשר ליצור מחדש בתיקייה שתבחר",
+            "To suggest what goes to the Recycle Bin": "כדי להציע מה יועבר לסל המיחזור",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "כדי לשאול את Git מה לא עבר קומיט או push, ואילו תיקיות הוא שומר"
+          },
+          "pl": {
+            "Projects": "Projekty",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Pokazuje twój kod i to, co nie ma jeszcze commitu lub nie zostało wypchnięte, oraz zwalnia miejsce zajęte przez kompilacje i pakiety",
+            "Free up space…": "Zwolnij miejsce…",
+            "To find the projects in the folders that you pick": "Aby znajdować projekty w folderach, które wybierzesz",
+            "To find what can be made again in a folder that you choose": "Aby znaleźć to, co można utworzyć ponownie w folderze, który wybierzesz",
+            "To suggest what goes to the Recycle Bin": "Aby proponować, co trafi do Kosza",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "Aby pytać Git, co nie ma commitu lub nie zostało wypchnięte i które foldery śledzi"
+          },
+          "pt-BR": {
+            "Projects": "Projetos",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Lista seu código com o que ainda não teve commit ou push e libera o espaço ocupado por builds e pacotes",
+            "Free up space…": "Liberar espaço…",
+            "To find the projects in the folders that you pick": "Para encontrar os projetos nas pastas que você escolher",
+            "To find what can be made again in a folder that you choose": "Para encontrar o que pode ser gerado de novo em uma pasta que você escolher",
+            "To suggest what goes to the Recycle Bin": "Para sugerir o que vai para a Lixeira",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "Para perguntar ao Git o que não teve commit ou push e quais pastas ele controla"
+          },
+          "ru": {
+            "Projects": "Проекты",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Показывает ваш код и то, что ещё не закоммичено или не отправлено, и освобождает место, занятое сборками и пакетами",
+            "Free up space…": "Освободить место…",
+            "To find the projects in the folders that you pick": "Чтобы находить проекты в выбранных вами папках",
+            "To find what can be made again in a folder that you choose": "Чтобы находить в выбранной вами папке то, что можно создать заново",
+            "To suggest what goes to the Recycle Bin": "Чтобы предлагать, что отправить в Корзину",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "Чтобы узнавать у Git, что не закоммичено или не отправлено и какие папки он хранит"
+          },
+          "tr": {
+            "Projects": "Projeler",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Kodlarınızı, henüz commit edilmemiş ya da push edilmemiş olanlarla birlikte listeler; derlemelerin ve paketlerin kapladığı alanı boşaltır",
+            "Free up space…": "Yer aç…",
+            "To find the projects in the folders that you pick": "Seçtiğiniz klasörlerdeki projeleri bulmak için",
+            "To find what can be made again in a folder that you choose": "Seçtiğiniz bir klasörde yeniden oluşturulabilecek olanları bulmak için",
+            "To suggest what goes to the Recycle Bin": "Geri Dönüşüm Kutusu'na gidecekleri önermek için",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "Nelerin commit edilmediğini ya da push edilmediğini ve hangi klasörleri izlediğini Git'e sormak için"
+          },
+          "zh-CN": {
+            "Projects": "项目",
+            "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "列出你的代码项目及尚未提交或推送的内容，并释放构建产物和依赖包占用的空间",
+            "Free up space…": "释放空间…",
+            "To find the projects in the folders that you pick": "用于在你选择的文件夹中查找项目",
+            "To find what can be made again in a folder that you choose": "用于在你选择的文件夹中查找可以重新生成的内容",
+            "To suggest what goes to the Recycle Bin": "用于建议哪些内容移到回收站",
+            "To ask Git what isn't committed or pushed, and which folders it keeps": "用于向 Git 查询哪些内容尚未提交或推送，以及它跟踪哪些文件夹"
+          }
+        }
+      },
+      "date": "2026-12-25T11:02:24.359Z",
+      "news": "When Git can't read a submodule, its project says so. Before, it looked as if everything in it were on a server. On a new branch without a commit, you see what the other branches still have to push. A project without a server says so, even if your own Git settings name one for all projects. A project that is moved or deleted while the list is made doesn't stop it, and neither does one that can't be read",
+      "size": 43418,
+      "sha256": "928de88ad1a4506fc8de46909bf862b87497b92f873296eb5b4537ab17c1398e"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Projects",
         "version": "1.2.0",
         "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
         "author": "Glint",
