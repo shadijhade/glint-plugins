@@ -137,6 +137,7 @@ export const zhCN = {
     "There is only one contact in it": "其中只有一个联系人",
     "None of the messages can be read": "没有一封邮件能够读取",
     Messages: "邮件",
+    "There are no messages in it": "其中没有邮件",
     "The new file is without “{name}”, which can't be read": "新文件中没有“{name}”，因为它无法读取",
     "Single messages (EML)": "单封邮件 (EML)",
     "All mail programs open them. The messages of a mailbox go into a folder beside it":
@@ -188,7 +189,6 @@ export const zhCN = {
     "By subject": "按主题",
     Labels: "标签",
     "There is no mail in it": "其中没有邮件",
-    "There are no messages in it": "其中没有邮件",
     "Show fewer": "显示较少",
     "Show all {n} people": "显示全部 {n} 人",
     Source: "源代码",

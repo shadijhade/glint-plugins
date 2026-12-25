@@ -7,7 +7,7 @@ import { nameOf } from "../mail/files.ts";
 import type { Attachment, Message } from "../mail/message.ts";
 import { messageOf } from "../mail/open.ts";
 import { textOf } from "../mail/text.ts";
-import { hostOf } from "../text/hosts.ts";
+import { mailHostOf } from "../text/hosts.ts";
 import { say } from "../words.ts";
 import { calendarSheet } from "./calendar.ts";
 import { contactsSheet } from "./contacts.ts";
@@ -16,10 +16,12 @@ import { filesOn } from "./files.ts";
 import type { Around, Sheet } from "./reader.ts";
 import { textOn } from "./text.ts";
 
-export async function messageSheet(message: Message, around: Around): Promise<Sheet> {
+/** An attached one can be made up from the first line to the last, so nothing in it proves where it comes from. */
+export async function messageSheet(message: Message, around: Around, isAttached = false): Promise<Sheet> {
     const { subject, from, to, cc, bcc, sent, head, attachments } = message;
     const text = textOf(message);
-    const check = checkIn(head, hostOf(from[0]?.address ?? ""));
+    const told = checkIn(head, mailHostOf(from[0]?.address ?? ""));
+    const check = isAttached && told?.hasPassed ? undefined : told;
     const doubts = doubtsAbout(message, text.blocks, check);
     const attached = attachments.filter(({ isInText }) => !isInText);
     const files = filesOn(attached, sent?.time, around, (file) => sheetOf(file, around));
@@ -55,7 +57,7 @@ export async function messageSheet(message: Message, around: Around): Promise<Sh
 /** What there is a page for here. */
 async function sheetOf(file: Attachment, around: Around): Promise<Sheet | undefined> {
     const read = messageOf(file);
-    if (read) return messageSheet(await read(), around);
+    if (read) return messageSheet(await read(), around, true);
     const name = nameOf(file);
     if (/\.vcf$/i.test(name)) return contactsSheet(await file.bytes(), name, around);
     return /\.ics$/i.test(name) ? calendarSheet(await file.bytes(), name, around) : undefined;

@@ -77,6 +77,20 @@ test("a message, a contact and an event that are attached open on the same page,
     assert.deepEqual(glint.opened, []);
 });
 
+test("a message that is attached to another one is never shown as confirmed", async () => {
+    const results = (result: string) => ({
+        "Authentication-Results": `mx.a.b; dmarc=${result} header.from=example.com`,
+    });
+    const attached = ["pass", "fail"].map((result) => part("message/rfc822", mail(results(result))));
+    const { page } = await show(mail(results("pass"), several("mixed", part("text/plain", "Hello"), ...attached)));
+    assert.equal(page.facts.Checked, "mx.a.b confirmed that it comes from example.com");
+    await page.open(0);
+    assert.deepEqual([page.facts.Checked, page.texts], [undefined, ["Hello"]]);
+    await page.press("Back");
+    await page.open(1);
+    assert.equal(page.texts[0], "mx.a.b could not confirm that it comes from example.com");
+});
+
 test("an attachment opens in the program for it, from a folder that is gone again later", async () => {
     const { glint, page } = await show(mail({}, several("mixed", file("plan.pdf", "12345"))));
     await page.open(0);

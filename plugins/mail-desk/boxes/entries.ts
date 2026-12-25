@@ -1,14 +1,15 @@
 // The messages in files and mailboxes, as many as there are: what a list says of them, and where they stand.
 
 import type { Item } from "glint";
-import { type Bytes, characters, own } from "../bytes/bytes.ts";
+import { type Bytes, characters, own, standsAt } from "../bytes/bytes.ts";
 import { type Border, type Count, countBehind } from "../mail/count.ts";
 import { glimpseOf } from "../mail/glimpse.ts";
+import { headIn } from "../mail/head.ts";
 import type { Message } from "../mail/message.ts";
 import { messageIn, openMessage } from "../mail/open.ts";
-import type { Summary } from "../mail/summary.ts";
+import { type Summary, summaryIn } from "../mail/summary.ts";
 import { say } from "../words.ts";
-import { fromBox } from "./box.ts";
+import { FROM, fromBox } from "./box.ts";
 import { BLOCK, MOST_BORDERS, scanBlock } from "./scan.ts";
 
 /** A message in a list. */
@@ -34,8 +35,17 @@ export const openEntry = async (entry: Entry): Promise<Message> =>
 export const nameOfEntry = ({ item, at, subject }: Entry): Item | string => (at === undefined ? item : subject);
 
 /** The message as the bytes of a file. */
-export const bytesOfEntry = async ({ item, at, size }: Entry): Promise<Bytes> =>
-    at === undefined ? item.bytes() : fromBox(await item.bytes(at, size));
+export async function bytesOfEntry({ item, at, size, sent, subject, address }: Entry): Promise<Bytes> {
+    if (at === undefined) return item.bytes();
+    const bytes = await item.bytes(at, size + FROM.length);
+    const message = fromBox(bytes.subarray(0, size));
+    // If a program changed the mailbox since it was read, a part of another message can be there, or all of one.
+    const isWhole = standsAt(bytes, FROM, 0) && (bytes.length === size || standsAt(bytes, FROM, size));
+    const now = summaryIn(headIn(message).head);
+    const isSame = isWhole && now.sent === sent && now.subject === subject && now.address === address;
+    if (!isSame) throw new Error(say("There is no message in it"));
+    return message;
+}
 
 /** The most messages that are kept. Each of them takes 200 to 300 bytes. */
 export const MOST_ENTRIES = 500_000;

@@ -2,7 +2,7 @@
 
 import type { Item } from "glint";
 import { toBox } from "../boxes/box.ts";
-import { bytesOfEntry, type Entry, nameOfEntry, openEntry } from "../boxes/entries.ts";
+import { bytesOfEntry, type Entry, MOST_ENTRIES, nameOfEntry, openEntry } from "../boxes/entries.ts";
 import type { Bytes } from "../bytes/bytes.ts";
 import { asPage, asText } from "../mail/export.ts";
 import { nameOf } from "../mail/files.ts";
@@ -62,9 +62,14 @@ export const toMailbox: Conversion = async (items, { progress }, failures) => {
     return { count: 1, last: await first.beside(`${name}.mbox`).write(messages()) };
 };
 
+/** All messages in the `items`. A mailbox without any is one of the `failures`. */
 async function entriesIn(items: readonly Item[], progress: (text: string) => Promise<void>, failures: Failures) {
     const entries: Entry[] = [];
     await gather(items, entries, failures, () => progress(say("{n} messages", { n: entries.length })));
+    const known = new Set<Item | string>([...failures.map(([what]) => what), ...entries.map(({ item }) => item)]);
+    // With the most messages that are kept, there can be mailboxes that nobody looked into.
+    const empty = entries.length < MOST_ENTRIES ? items.filter((item) => !known.has(item)) : [];
+    for (const item of empty) failures.push([item, say("There are no messages in it")]);
     return entries;
 }
 

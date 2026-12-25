@@ -1,7 +1,7 @@
 // What somebody should know before they trust a message: where it looks like something that it isn't, as fraud does.
 
 import { type Block, spansIn } from "../text/blocks.ts";
-import { haveSameOwner, hostOf } from "../text/hosts.ts";
+import { haveSameOwner, mailHostOf } from "../text/hosts.ts";
 import { misleadingIn } from "../text/links.ts";
 import { say } from "../words.ts";
 import { type Check, inWords } from "./check.ts";
@@ -35,7 +35,7 @@ function aboutAnswers({ from: [sender], replyTo, head }: Message): string[] {
     const isList = ["List-Id", "List-Unsubscribe"].some((name) => valueOf(head, name) !== undefined);
     if (isList || !sender?.address) return [];
     return replyTo
-        .filter(({ address }) => address && !haveSameOwner(hostOf(address), hostOf(sender.address)))
+        .filter(({ address }) => address && !haveSameOwner(mailHostOf(address), mailHostOf(sender.address)))
         .map(({ address }) => say("Answers go to {address}, not to the sender", { address }));
 }
 

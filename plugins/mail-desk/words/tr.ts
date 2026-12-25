@@ -141,6 +141,7 @@ export const tr = {
     "There is only one contact in it": "İçinde yalnızca bir kişi var",
     "None of the messages can be read": "İletilerin hiçbiri okunamıyor",
     Messages: "İletiler",
+    "There are no messages in it": "İçinde ileti yok",
     "The new file is without “{name}”, which can't be read": "Yeni dosyada “{name}” yok, çünkü okunamıyor",
     "Single messages (EML)": "Tek tek iletiler (EML)",
     "All mail programs open them. The messages of a mailbox go into a folder beside it":
@@ -196,7 +197,6 @@ export const tr = {
     "By subject": "Konuya göre",
     Labels: "Etiketler",
     "There is no mail in it": "İçinde posta yok",
-    "There are no messages in it": "İçinde ileti yok",
     "Show fewer": "Daha az göster",
     "Show all {n} people": "{n} kişinin tümünü göster",
     Source: "Kaynak",

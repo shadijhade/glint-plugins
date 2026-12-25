@@ -146,6 +146,37 @@ test("a file that can't be read is named, the others are converted, and the page
     assert.deepEqual([page.isOpen, page.notices], [true, ["1 file is written"]]);
 });
 
+test("a file with nothing in it is named, and doesn't pass for one that is converted", async () => {
+    const files = {
+        "C:\\old.ics": lines("BEGIN:VCALENDAR", "END:VCALENDAR", ""),
+        "C:\\old.vcf": "",
+        "C:\\Old.mbox": "\n",
+        "C:\\new.vcf": contact("Anna"),
+        "C:\\New.mbox": box(mail()),
+    };
+    const nothing: [string, string, string][] = [
+        ["table", "old.ics", "There are no events in it"],
+        ["table", "old.vcf", "There are no contacts in it"],
+        ["single", "old.vcf", "There are no contacts in it"],
+        ["eml", "Old.mbox", "There are no messages in it"],
+        ["text", "Old.mbox", "There are no messages in it"],
+    ];
+    const glint = await desk(files);
+    for (const [target, name, problem] of nothing) {
+        const page = await convert(glint, target, `C:\\${name}`);
+        assert.deepEqual(page.list("table").rows, [[name, problem]], target);
+        assert.deepEqual([page.isOpen, page.notices, glint.paths.length], [true, [], 5], target);
+    }
+    // The others are still converted.
+    const contacts = await convert(glint, "one", "C:\\old.vcf", "C:\\new.vcf");
+    assert.equal(glint.text("C:\\Contacts.vcf"), files["C:\\new.vcf"]);
+    const messages = await convert(glint, "mbox", "C:\\Old.mbox", "C:\\New.mbox");
+    assert.match(glint.text("C:\\Messages.mbox"), /^Subject: Offer for the roof\r$/m);
+    for (const page of [contacts, messages]) {
+        assert.deepEqual([page.isOpen, page.notices, page.list("table").rows.length], [true, ["1 file is written"], 1]);
+    }
+});
+
 test("a new message says which file is missing in it", async () => {
     const link: Property[] = [
         [0x3707001f, "On the server.docx"],

@@ -124,6 +124,29 @@ test("what is saved isn't ticked any more, where something is wrong with another
     assert.deepEqual(glint.paths.slice(1), ["C:\\Attachments\\plan.pdf"]);
 });
 
+test("a file that is gone from its message meanwhile is named, and no other one is saved in its place", async () => {
+    const files = [file("notes.txt", "abc"), file("photo.jpg", "jpg")];
+    const glint = await desk({
+        "C:\\one.eml": withFiles("One", PLAN, ...files),
+        "C:\\two.eml": withFiles("Two", PLAN),
+    });
+    const page = await glint.run(COMMAND, "C:\\one.eml", "C:\\two.eml");
+    glint.add("C:\\one.eml", withFiles("One", ...files));
+    await page.press("Save 4 files");
+    const missing = "It is missing in the message";
+    assert.deepEqual(page.list("table").rows, [
+        ["plan.pdf", missing],
+        ["notes.txt", missing],
+        ["photo.jpg", missing],
+    ]);
+    assert.deepEqual(
+        [page.notices, glint.paths.slice(2)],
+        [["1 file is saved in “Attachments”"], ["C:\\Attachments\\plan.pdf"]],
+    );
+    assert.equal(glint.text("C:\\Attachments\\plan.pdf"), "12345");
+    assert.ok(page.buttons.includes("Save 3 files"), page.buttons.join());
+});
+
 test("a message in a message of Outlook is saved as one that all programs can open", async () => {
     const glint = await desk({ "C:\\offer.msg": MESSAGE_BY_WINDOWS });
     const page = await glint.run(COMMAND, "C:\\offer.msg");

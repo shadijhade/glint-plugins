@@ -1,3 +1,11 @@
+## 1.2.2
+
+- A sender can no longer make a message that your server received look confirmed. Where nobody can tell, nothing is said
+- When a mailbox changes while its list is open, no other message or attachment is saved in place of one that is gone
+- Events are at the right time also where the time zone of a calendar had other rules in earlier years
+- “Convert…” names the files that have no contacts, events or messages in them
+- The name of an attachment is whole also when it has apostrophes in it
+
 ## 1.2.1
 
 - Times in its sentences follow the clock and the calendar that you have set in Windows

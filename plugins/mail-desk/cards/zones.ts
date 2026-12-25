@@ -1,8 +1,8 @@
 // The time zones of a calendar: by the names that the world has for them, by the rules in the file, or by Windows' names.
 
 import type { Component } from "./components.ts";
-import { clockOf, dayTimeIn } from "./days.ts";
-import { nthWeekday, ruleIn } from "./rules.ts";
+import { clockOf, type DayTime, dayTimeIn } from "./days.ts";
+import { nthWeekday, type Rule, ruleIn } from "./rules.ts";
 import { WINDOWS_ZONES } from "./windows-zones.ts";
 
 /** Gives the moment at which a clock in the zone shows something. Both are in milliseconds since 1970. */
@@ -48,7 +48,7 @@ const zoneNamed =
 interface Change {
     /** What they show at the first time. */
     readonly first: number;
-    /** The same for any `year`, if they are changed in each. */
+    /** The same for any `year`, if a rule goes on from there. Once that has ended, it is always the last time. */
     readonly inYear?: (year: number) => number;
     /** How far they are ahead of UTC from then on, in milliseconds. */
     readonly offset: number;
@@ -76,13 +76,29 @@ function changesIn({ lines }: Component): Change[] {
     const begin = dayTimeIn(valueOf("DTSTART"));
     if (!sign || !begin) return [];
     const offset = (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes)) * 60_000;
-    const { months: [month] = [], weekdays: [weekday] = [] } = ruleIn(valueOf("RRULE")) ?? {};
-    const inYear = (year: number) => nthWeekday(year, month, weekday) + (begin.time ?? 0);
+    const rule = ruleIn(valueOf("RRULE"));
     const others = valueOf("RDATE")
         .split(",")
         .flatMap((value) => dayTimeIn(value) ?? []);
     return [
-        { first: clockOf(begin), inYear: month && weekday ? inYear : undefined, offset },
+        { first: clockOf(begin), inYear: rule && yearlyBy(rule, begin), offset },
         ...others.map((shown) => ({ first: clockOf(shown), offset })),
     ];
+}
+
+const DAY = 86_400_000;
+
+/** When the clocks are changed by a rule like "the first Sunday in April", at the time of day at which it began. */
+function yearlyBy({ months, weekdays, until, count }: Rule, begin: DayTime): Change["inYear"] {
+    const [[month], [weekday]] = [months, weekdays];
+    if (!month || !weekday) return undefined;
+    const inYear = (year: number) => nthWeekday(year, month, weekday) + (begin.time ?? 0);
+    let last = count ? new Date(clockOf(begin)).getUTCFullYear() + count - 1 : Infinity;
+    if (until) {
+        // It is in UTC, and that is less than a day away from what the clocks show there.
+        const end = clockOf(until) + DAY;
+        const year = new Date(end).getUTCFullYear();
+        last = inYear(year) <= end ? year : year - 1;
+    }
+    return (year) => inYear(Math.min(year, last));
 }

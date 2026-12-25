@@ -79,6 +79,42 @@ test("messages that are ticked are saved as single files, also those that a sear
     assert.deepEqual(page.notices, ["2 messages are saved in “Inbox”"]);
 });
 
+test("a message that is gone from its mailbox meanwhile is named, and no other one is saved in its place", async () => {
+    const [one, two, six, three] = ["One", "Two", "Six", "Three"].map((Subject, at) => later(at, { Subject }));
+    const saved = `${one}\r\n`;
+    const missing = "There is no message in it";
+    // "Six" is as long as "Two". Of the last message, only a part can be there yet when the list is made.
+    for (const [before, after, ...gone] of [
+        [box(one, two, six), box(one, six), "Six", "Two"],
+        [box(one, two, three), box(one, three, two), "Three", "Two"],
+        [box(one, two).slice(0, -9), box(one, two), "Two"],
+    ]) {
+        const { glint, page } = await show(before);
+        glint.add(BOX, after);
+        await page.tick(...page.rows.keys());
+        await page.press(`Save ${page.rows.length} messages`);
+        const problems = gone.map((subject) => [subject, missing]);
+        assert.deepEqual(page.list("table").rows, problems);
+        const [, file, ...others] = glint.paths;
+        assert.deepEqual([glint.text(file), others], [saved, []]);
+        await assert.rejects(page.open(0), { message: missing });
+    }
+    // What several machines send can have the same second and the same length.
+    const alarms = ["db-1 is full", "db-2 is full", "db-3 is full"].map((Subject) => mail({ Subject }));
+    const full = await show(box(...alarms));
+    full.glint.add(BOX, box(...alarms.slice(1)));
+    await full.page.tick(0, 1, 2);
+    await full.page.press("Save 3 messages");
+    assert.equal(full.page.list("table").rows.length, 3);
+    assert.deepEqual(full.glint.paths, [BOX]);
+    // New mail behind it changes nothing.
+    const { glint, page } = await show(box(one));
+    glint.add(BOX, box(one, two));
+    await page.tick(0);
+    await page.press("Save 1 message");
+    assert.equal(glint.text(glint.paths[1]), saved);
+});
+
 test("a message opens in the mail program as a file of its own", async () => {
     const { glint, page } = await show(INBOX);
     await page.tick(2);

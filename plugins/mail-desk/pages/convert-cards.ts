@@ -16,7 +16,9 @@ export const toTables: Conversion = async (items, _, failures) => {
     const events: CalendarEvent[] = [];
     for (const item of items.filter(({ type }) => type === "ics")) {
         await tried(failures, item, async () => {
-            for (const event of calendarIn(await item.bytes()).events) events.push(event);
+            const found = calendarIn(await item.bytes()).events;
+            if (found.length === 0) throw new Error(say("There are no events in it"));
+            for (const event of found) events.push(event);
         });
     }
     const tables = [
@@ -37,7 +39,7 @@ export const toSingleContacts: Conversion = async (items, { progress }, failures
     let made: Made = { count: 0 };
     for (const item of items.filter(({ type }) => type === "vcf")) {
         await tried(failures, item, async () => {
-            const contacts = contactsIn(await item.bytes());
+            const contacts = await contactsFrom(item);
             if (contacts.length < 2) throw new Error(say("There is only one contact in it"));
             const folder = await item.beside(item.stem).makeFolder();
             for (const [done, contact] of contacts.entries()) {
@@ -62,9 +64,15 @@ async function contactsOf(items: readonly Item[], failures: Failures): Promise<C
     const contacts: Contact[] = [];
     for (const item of items.filter(({ type }) => type === "vcf")) {
         await tried(failures, item, async () => {
-            for (const contact of contactsIn(await item.bytes())) contacts.push(contact);
+            for (const contact of await contactsFrom(item)) contacts.push(contact);
         });
     }
+    return contacts;
+}
+
+async function contactsFrom(item: Item): Promise<readonly Contact[]> {
+    const contacts = contactsIn(await item.bytes());
+    if (contacts.length === 0) throw new Error(say("There are no contacts in it"));
     return contacts;
 }
 

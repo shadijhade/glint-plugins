@@ -167,6 +167,7 @@ export const ru = {
     "There is only one contact in it": "В нём только один контакт",
     "None of the messages can be read": "Ни одно из писем не удаётся прочитать",
     Messages: "Письма",
+    "There are no messages in it": "В нём нет писем",
     "The new file is without “{name}”, which can't be read": "В новом файле нет «{name}»: прочитать это не удаётся",
     "Single messages (EML)": "Отдельные письма (EML)",
     "All mail programs open them. The messages of a mailbox go into a folder beside it":
@@ -245,7 +246,6 @@ export const ru = {
     "By subject": "По теме",
     Labels: "Ярлыки",
     "There is no mail in it": "В нём нет почты",
-    "There are no messages in it": "В нём нет писем",
     "Show fewer": "Показать меньше",
     "Show all {n} people": "Показать всех ({n})",
     Source: "Исходный текст",

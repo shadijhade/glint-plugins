@@ -142,6 +142,7 @@ export const de = {
     "There is only one contact in it": "Es ist nur ein Kontakt darin",
     "None of the messages can be read": "Keine der Nachrichten lässt sich lesen",
     Messages: "Nachrichten",
+    "There are no messages in it": "Es sind keine Nachrichten darin",
     "The new file is without “{name}”, which can't be read":
         "In der neuen Datei fehlt „{name}“, weil es sich nicht lesen lässt",
     "Single messages (EML)": "Einzelne Nachrichten (EML)",
@@ -199,7 +200,6 @@ export const de = {
     "By subject": "Nach Betreff",
     Labels: "Labels",
     "There is no mail in it": "Es sind keine E-Mails darin",
-    "There are no messages in it": "Es sind keine Nachrichten darin",
     "Show fewer": "Weniger anzeigen",
     "Show all {n} people": "Alle {n} Personen anzeigen",
     Source: "Quelltext",

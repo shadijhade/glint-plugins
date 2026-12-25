@@ -29,7 +29,7 @@ export const BLOCK = 2 ** 23;
 
 /** What is read before a block, to see whether a line there is empty, and behind it, for a head that begins at its end. */
 const BEFORE = 4;
-const BEHIND = 2 ** 17;
+const BEHIND = 2 ** 20;
 
 /** Looks through the lines of a file that begin between `from` and `to`. */
 export async function scanBlock(item: Item, from: number, to: number): Promise<Scanned> {
@@ -47,8 +47,11 @@ const DASH = 45;
 const FROM = bytesOf("From ");
 const MARKED = bytesOf(">From ");
 
-/** How a file begins that stands in the text as uuencode, by the rights that it had. */
-const FILE = [bytesOf("begin 6"), bytesOf("begin 7")];
+const BEGIN = bytesOf("begin ");
+
+/** Whether the line at `at` is the one before a file in uuencode: "begin 0644 photo.jpg". Its first 12 bytes tell. */
+const isBeforeFile = (bytes: Bytes, at: number): boolean =>
+    standsAt(bytes, BEGIN, at) && /^begin [0-7]{3,4} \S/.test(characters(bytes.subarray(at, at + 12)));
 
 function scan(bytes: Bytes, from: number, to: number): Scanned {
     const before: Border[] = [];
@@ -65,7 +68,7 @@ function scan(bytes: Bytes, from: number, to: number): Scanned {
             at = next;
             continue;
         }
-        if (FILE.some((start) => standsAt(bytes, start, at))) keep({ mark: "", kind: "file" });
+        if (isBeforeFile(bytes, at)) keep({ mark: "", kind: "file" });
         const begin = standsAt(bytes, FROM, at) ? headBehind(bytes, at) : undefined;
         if (begin === undefined) {
             at = nextLine(bytes, at);

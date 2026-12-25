@@ -77,7 +77,7 @@ export const valueOf = ({ fields }: Head, name: string): string | undefined =>
 export const valuesOf = ({ fields }: Head, name: string): string[] =>
     fields.filter((field) => isCalled(field, name)).map(({ value }) => value);
 
-const isCalled = (field: Field, name: string): boolean =>
+export const isCalled = (field: Field, name: string): boolean =>
     field.name.length === name.length && field.name.toLowerCase() === name.toLowerCase();
 
 /** A value with more about it behind it, as in `text/plain; charset=utf-8`. */
@@ -115,7 +115,7 @@ export function described(field = ""): Described {
 }
 
 /** The parts between the semicolons, but for those that stand in quotes. */
-function partsOf(field: string): string[] {
+export function partsOf(field: string): string[] {
     const parts: string[] = [];
     let begin = 0;
     let isQuoted = false;
@@ -150,7 +150,10 @@ function together(pieces: readonly Piece[]): string {
         .sort((one, other) => Number(one.number) - Number(other.number));
     // Many programs write the old way beside the new one, for programs that don't know that yet.
     if (inOrder.length === 0) return decoded(pieces[0].text);
-    const [, charset = "", first = inOrder[0].text] = /^([^']*)'[^']*'([^]*)$/.exec(inOrder[0].text) ?? [];
+    const [start] = inOrder;
+    // Only an encoded one begins with its charset and its language: "utf-8'en'Caf%C3%A9". In others "'" is just a sign.
+    const about = start.isEncoded ? /^([^']*)'[^']*'([^]*)$/.exec(start.text) : undefined;
+    const [, charset = "", first = start.text] = about ?? [];
     // A character can be cut in two between the pieces, so their bytes are joined first.
     const bytes = inOrder.map(({ text, isEncoded }, at) => {
         const own = at === 0 ? first : text;

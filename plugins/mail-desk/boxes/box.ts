@@ -4,7 +4,8 @@
 import { type Bytes, bytesOf, joined, NEW_LINE, nextLine, RETURN, standsAt } from "../bytes/bytes.ts";
 
 const MARK = bytesOf(">");
-const FROM = bytesOf("From ");
+/** How the line begins that stands before a message. */
+export const FROM = bytesOf("From ");
 const MARKED = bytesOf(">From ");
 
 /** The message without what the mailbox has around it and in it. */

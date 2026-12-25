@@ -69,6 +69,52 @@ test("a time zone that only the file knows goes by its rules there", async () =>
     assert.equal(await at("20261025T030000"), "2026-10-25T06:30:00.000Z");
 });
 
+/** How the clocks of a zone are changed, by the parts of its rule and from its first day on. */
+const change = (kind: "STANDARD" | "DAYLIGHT", first: string, offset: string, rule: string): string =>
+    lines(
+        `BEGIN:${kind}`,
+        `DTSTART:${first}T020000`,
+        `TZOFFSETTO:${offset}`,
+        `RRULE:FREQ=YEARLY;${rule}`,
+        `END:${kind}`,
+    );
+
+const zone = (name: string, ...changes: readonly string[]): string =>
+    lines("BEGIN:VTIMEZONE", `TZID:${name}`, ...changes, "END:VTIMEZONE");
+
+test("a time zone that only the file knows can have other rules now than it had before, or none any more", async () => {
+    // In the East of the United States, summer begins earlier and ends later since 2007.
+    const office = zone(
+        "Office",
+        change("DAYLIGHT", "19870405", "-0400", "BYMONTH=4;BYDAY=1SU;UNTIL=20060402T070000Z"),
+        change("STANDARD", "19671029", "-0500", "BYMONTH=10;BYDAY=-1SU;UNTIL=20061029T060000Z"),
+        change("DAYLIGHT", "20070311", "-0400", "BYMONTH=3;BYDAY=2SU"),
+        change("STANDARD", "20071104", "-0500", "BYMONTH=11;BYDAY=1SU"),
+    );
+    const inOffice = (clock: string) => beginOf(`DTSTART;TZID=Office:${clock}`, office);
+    assert.equal(await inOffice("20060403T100000"), "2006-04-03T14:00:00.000Z");
+    assert.equal(await inOffice("20061030T100000"), "2006-10-30T15:00:00.000Z");
+    assert.equal(await inOffice("20261028T100000"), "2026-10-28T14:00:00.000Z");
+    assert.equal(await inOffice("20261102T100000"), "2026-11-02T15:00:00.000Z");
+
+    // The clocks there were changed for the last time in 2010. An end can be written in several ways.
+    for (const [summer, winter] of [
+        ["UNTIL=20100327T230000Z", "UNTIL=20101030T230000Z"],
+        ["UNTIL=20100328", "UNTIL=20110101"],
+        ["COUNT=18", "COUNT=18"],
+    ]) {
+        const plant = zone(
+            "Plant",
+            change("DAYLIGHT", "19930328", "+0400", `BYMONTH=3;BYDAY=-1SU;${summer}`),
+            change("STANDARD", "19931031", "+0300", `BYMONTH=10;BYDAY=-1SU;${winter}`),
+        );
+        const inPlant = (clock: string) => beginOf(`DTSTART;TZID=Plant:${clock}`, plant);
+        assert.equal(await inPlant("20100715T100000"), "2010-07-15T06:00:00.000Z", summer);
+        assert.equal(await inPlant("20110715T100000"), "2011-07-15T07:00:00.000Z", winter);
+        assert.equal(await inPlant("20260715T100000"), "2026-07-15T07:00:00.000Z", winter);
+    }
+});
+
 test("a time in a zone that nobody knows is shown as it is written, and that is said", async () => {
     const time = new Date(2026, 11, 24, 10, 11, 12).getTime();
     // "ART" is one that only some parts of JavaScript know.

@@ -4,6 +4,7 @@ import type { Item, Showing } from "glint";
 import type { Bytes } from "../bytes/bytes.ts";
 import { type Entry, nameOfEntry, openEntry } from "../boxes/entries.ts";
 import { isProgram, nameOf, write } from "../mail/files.ts";
+import type { Message } from "../mail/message.ts";
 import { nameBy, USUAL } from "../mail/name.ts";
 import { say } from "../words.ts";
 import { type Failures, folderAt, resultsOf, tried } from "./batch.ts";
@@ -70,10 +71,10 @@ export async function saveAttached(
         if (hasFolders) there = new Set();
         const message = await tried(failures, nameOfEntry(entry), () => openEntry(entry));
         for (const file of wanted) {
-            const { number, name } = file;
+            const { name } = file;
             await progress(done, files.size, name);
             done += 1;
-            const bytes = await tried(failures, name, async () => message?.attachments[number].bytes());
+            const bytes = message && (await tried(failures, name, () => contentOf(message, file)));
             if (!bytes) continue;
             const sum = await sumOf(bytes);
             if (there.has(sum)) {
@@ -87,6 +88,13 @@ export async function saveAttached(
         }
     }
     return { saved, twice };
+}
+
+/** What is in the file. If somebody changed its message since it was found, another one can have its place there. */
+async function contentOf({ attachments }: Message, { number, name, size }: Attached): Promise<Bytes> {
+    const file = attachments.at(number);
+    if (!file || nameOf(file) !== name || file.size !== size) throw new Error(say("It is missing in the message"));
+    return file.bytes();
 }
 
 const sumOf = async (bytes: Bytes): Promise<string> =>

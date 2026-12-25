@@ -4,7 +4,7 @@ import { startGlint } from "glint/test";
 import { bytesOf, joined } from "../bytes/bytes.ts";
 import plugin from "../main.ts";
 import manifest from "../plugin.json" with { type: "json" };
-import { desk, file, mail, part, SENT, several } from "./making.ts";
+import { desk, file, lines, mail, part, SENT, several } from "./making.ts";
 import { compound, message } from "./making-outlook.ts";
 import { MESSAGE_BY_WINDOWS } from "./others.ts";
 
@@ -52,6 +52,23 @@ test("a message with a whole mailbox in its text has only what is attached to it
     const plan = file("plan.pdf", "12345");
     const glint = await desk({ "C:\\a.eml": mail({}, several("mixed", part("text/plain", text), plan)) });
     assert.equal((await glint.columns("C:\\a.eml")).Attachments, 1);
+});
+
+test("a file in uuencode is counted with any rights, and a line that only looks like its beginning isn't", async () => {
+    const counts = {
+        "begin 644 a.txt": 1,
+        "begin 0644 a.txt": 1,
+        "begin 444 a.txt": 1,
+        "begin 6 or 7 of them": 0,
+        "begin 700": 0,
+    };
+    for (const [line, count] of Object.entries(counts)) {
+        const text = lines("Hi", line, "#4&1F", "`", "end", "");
+        const glint = await desk({ "C:\\a.eml": mail({}, part("text/plain", text)) });
+        assert.equal((await glint.columns("C:\\a.eml")).Attachments, count, line);
+        const { blocks } = await glint.preview("Message", "C:\\a.eml");
+        assert.equal(blocks.filter(({ table }) => table).length, count, line);
+    }
 });
 
 test("a message that is only online isn't downloaded for the columns", async () => {

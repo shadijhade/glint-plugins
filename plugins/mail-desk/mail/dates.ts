@@ -68,7 +68,8 @@ const LONGEST = 100;
  * EST" or "2026-12-24T10:11:12Z". Without a zone it is taken for UTC.
  */
 export function momentIn(field: string): Sent | undefined {
-    const text = field.slice(0, LONGEST);
+    // Some programs write dots into a date, and others into a time: "2026.12.24 10:11:12" and "24 Dec 2026 10.11.12".
+    const text = field.slice(0, LONGEST).replace(/(\d{4})\.(\d{1,2})\.(\d{1,2})/, "$1-$2-$3");
     const [clock, hour, minute, second = "0", half] =
         /(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:[.,]\d+)?\s*([ap]m\b)?/i.exec(text) ?? [];
     const at = clock ? text.indexOf(clock) : text.length;

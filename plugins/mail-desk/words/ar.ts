@@ -158,6 +158,7 @@ export const ar = {
     "There is only one contact in it": "لا توجد فيه إلا جهة اتصال واحدة",
     "None of the messages can be read": "لا يمكن قراءة أي من الرسائل",
     Messages: "الرسائل",
+    "There are no messages in it": "لا توجد رسائل فيه",
     "The new file is without “{name}”, which can't be read": "الملف الجديد خالٍ من «{name}» لأنه لا يمكن قراءته",
     "Single messages (EML)": "رسائل منفردة (EML)",
     "All mail programs open them. The messages of a mailbox go into a folder beside it":
@@ -245,7 +246,6 @@ export const ar = {
     "By subject": "حسب الموضوع",
     Labels: "التصنيفات",
     "There is no mail in it": "لا يوجد بريد فيه",
-    "There are no messages in it": "لا توجد رسائل فيه",
     "Show fewer": "عرض أقل",
     "Show all {n} people": "عرض كل الأشخاص ({n})",
     Source: "المصدر",

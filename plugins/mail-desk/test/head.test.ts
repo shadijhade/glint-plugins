@@ -63,6 +63,8 @@ test("the name of a file is read in all the ways that programs write it", () => 
         [`filename=my offer.pdf (the new one)`, "my offer.pdf"],
         [`filename="=?utf-8?B?w6kucGRm?="`, "é.pdf"],
         [`filename="? rates.txt"; filename*=iso-8859-1'en'%A3%20rates.txt`, "£ rates.txt"],
+        [`filename*0="Ann's & Bob's "; filename*1="offer.pdf"`, "Ann's & Bob's offer.pdf"],
+        [`filename*0="Rock'n'Roll "; filename*1*=f%C3%BCr.txt`, "Rock'n'Roll für.txt"],
         [`filename="never closed.txt`, "never closed.txt"],
         [`filename=`, ""],
     ];
@@ -109,6 +111,9 @@ test("dates are read in each shape that programs have written them in", () => {
         ["Thursday, December 24, 2026 9:11:12 AM", at],
         ["Thu, 24 Dec 2026 11:41:12 PM +1430", at, 870],
         ["2026-12-24T14:41:12.123+05:30", at, 330],
+        ["2026.12.24 10:11:12 +0100", at, 60],
+        ["2026.12.24. 09.11.12", at],
+        ["2026.12.24", Date.UTC(2026, 11, 24)],
         ["Thu, 24 Dec 2026", Date.UTC(2026, 11, 24)],
         ["24 Dec 99 00:00:00 -0800", Date.UTC(1999, 11, 24, 8), -480],
     ];

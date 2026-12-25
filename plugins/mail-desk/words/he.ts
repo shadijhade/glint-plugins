@@ -143,6 +143,7 @@ export const he = {
     "There is only one contact in it": "יש בו רק איש קשר אחד",
     "None of the messages can be read": "אי אפשר לקרוא אף אחת מההודעות",
     Messages: "הודעות",
+    "There are no messages in it": "אין בו הודעות",
     "The new file is without “{name}”, which can't be read": 'בקובץ החדש חסר "{name}", כי אי אפשר לקרוא אותו',
     "Single messages (EML)": "הודעות בודדות (EML)",
     "All mail programs open them. The messages of a mailbox go into a folder beside it":
@@ -202,7 +203,6 @@ export const he = {
     "By subject": "לפי נושא",
     Labels: "תוויות",
     "There is no mail in it": "אין בו דואר",
-    "There are no messages in it": "אין בו הודעות",
     "Show fewer": "הצג פחות",
     "Show all {n} people": "הצג את כל האנשים ({n})",
     Source: "קוד המקור",
@@ -220,7 +220,7 @@ export const he = {
     "Without one of {parts}, all of them get the same name": "בלי אחד מאלה: {parts}, כולן יקבלו אותו שם",
     Now: "עכשיו",
     Then: "אחר כך",
-    "All of them have these names already": "לכולם כבר יש את השמות האלה",
+    "All of them have these names already": "לכולן כבר יש את השמות האלה",
     Back: "אחורה",
     Attachments: "קבצים מצורפים",
     "{n} files are saved in “{folder}”": {

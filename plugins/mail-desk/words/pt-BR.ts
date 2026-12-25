@@ -145,6 +145,7 @@ export const ptBR = {
     "There is only one contact in it": "Há só um contato nele",
     "None of the messages can be read": "Nenhuma das mensagens pode ser lida",
     Messages: "Mensagens",
+    "There are no messages in it": "Não há mensagens nele",
     "The new file is without “{name}”, which can't be read": "O arquivo novo está sem “{name}”, que não pode ser lido",
     "Single messages (EML)": "Mensagens avulsas (EML)",
     "All mail programs open them. The messages of a mailbox go into a folder beside it":
@@ -201,7 +202,6 @@ export const ptBR = {
     "By subject": "Por assunto",
     Labels: "Marcadores",
     "There is no mail in it": "Não há e-mails nele",
-    "There are no messages in it": "Não há mensagens nele",
     "Show fewer": "Mostrar menos",
     "Show all {n} people": "Mostrar todas as {n} pessoas",
     Source: "Código-fonte",
@@ -216,7 +216,7 @@ export const ptBR = {
     "Without one of {parts}, all of them get the same name": "Sem um destes: {parts}, todas recebem o mesmo nome",
     Now: "Agora",
     Then: "Depois",
-    "All of them have these names already": "Todos já têm estes nomes",
+    "All of them have these names already": "Todas já têm estes nomes",
     Back: "Voltar",
     Attachments: "Anexos",
     "{n} files are saved in “{folder}”": {

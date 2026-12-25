@@ -105,6 +105,19 @@ test("messages that go over the ends of the blocks that are read are found as a 
     }
 });
 
+test("a message to thousands of people opens also where its head goes over the end of a block", async () => {
+    const To = Array.from({ length: 12_000 }, (_, at) => `p${at}@example.org`).join(",\r\n ");
+    const large = box(mail({ To }));
+    for (const inside of [100, 60_000]) {
+        // The blocks are read from the end of the file, so the last one begins this far behind the start of the head.
+        const rest = BLOCK + inside - large.length;
+        const next = box(mail({}, part("text/plain", "x".repeat(rest)))).slice(0, rest);
+        const [, entry] = await read(large + next);
+        assert.equal(entry.sent, SENT);
+        assert.equal(await textIn(entry), "Hello\r\n");
+    }
+});
+
 test("messages that Thunderbird deleted, and still has in the file, are told apart", async () => {
     const messages = ["0009", "0001"].map((status) => mail({ "X-Mozilla-Status": status }));
     const entries = await read(box(...messages));
