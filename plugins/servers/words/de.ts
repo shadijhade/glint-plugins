@@ -15,10 +15,10 @@ export const de = {
         "Der Server verlangt eine Anmeldung, die dieses Plugin nicht beherrscht",
     Servers: "Server",
     "Download…": "Herunterladen…",
-    "New folder…": "Neuer Ordner…",
     "Rename…": "Umbenennen…",
-    "Delete…": "Löschen…",
     "Copy a link…": "Link kopieren…",
+    "Delete…": "Löschen…",
+    "New folder…": "Neuer Ordner…",
     "All servers": "Alle Server",
     "Delete from “{name}”?": "Von „{name}“ löschen?",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -44,6 +44,7 @@ export const de = {
     Find: "Suchen",
     "A part of the name": "Ein Teil des Namens",
     Changed: "Geändert",
+    Open: "Öffnen",
     "Shown: {n} of {all}": "Angezeigt: {n} von {all}",
     "Fill in the password again. The one from before was for another server":
         "Geben Sie das Kennwort neu ein. Das bisherige war für einen anderen Server",
@@ -105,12 +106,11 @@ export const de = {
     "The link is copied": "Der Link ist kopiert",
     "Your servers": "Ihre Server",
     "In your SSH settings": "In Ihren SSH-Einstellungen",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "Es gibt noch keinen Server. Fügen Sie einen mit SFTP, WebDAV oder S3 hinzu, um seine Dateien hier zu sehen.",
-    Open: "Öffnen",
-    "Add a server…": "Server hinzufügen…",
     "Change…": "Ändern…",
     "Remove…": "Entfernen…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "Es gibt noch keinen Server. Fügen Sie einen mit SFTP, WebDAV oder S3 hinzu, um seine Dateien hier zu sehen.",
+    "Add a server…": "Server hinzufügen…",
     "Remove “{name}”?": "„{name}“ entfernen?",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "Er verschwindet aus dieser Liste, samt Kennwort oder Schlüssel. Auf dem Server selbst ändert sich nichts.",

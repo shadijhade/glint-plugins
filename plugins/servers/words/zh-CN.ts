@@ -13,10 +13,10 @@ export const zhCN = {
     "The server wants a way to sign in that this plugin doesn't have": "服务器要求的登录方式此插件不支持",
     Servers: "服务器",
     "Download…": "下载…",
-    "New folder…": "新建文件夹…",
     "Rename…": "重命名…",
-    "Delete…": "删除…",
     "Copy a link…": "复制链接…",
+    "Delete…": "删除…",
+    "New folder…": "新建文件夹…",
     "All servers": "所有服务器",
     "Delete from “{name}”?": "要从“{name}”中删除吗？",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -41,6 +41,7 @@ export const zhCN = {
     Find: "查找",
     "A part of the name": "名称的一部分",
     Changed: "已更改",
+    Open: "打开",
     "Shown: {n} of {all}": "显示：{n}/{all}",
     "Fill in the password again. The one from before was for another server":
         "请重新填写密码。之前的密码属于另一台服务器",
@@ -100,12 +101,11 @@ export const zhCN = {
     "The link is copied": "链接已复制",
     "Your servers": "你的服务器",
     "In your SSH settings": "在你的 SSH 设置中",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "还没有服务器。添加一个支持 SFTP、WebDAV 或 S3 的服务器，即可在此查看其文件。",
-    Open: "打开",
-    "Add a server…": "添加服务器…",
     "Change…": "更改…",
     "Remove…": "移除…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "还没有服务器。添加一个支持 SFTP、WebDAV 或 S3 的服务器，即可在此查看其文件。",
+    "Add a server…": "添加服务器…",
     "Remove “{name}”?": "要移除“{name}”吗？",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "它将连同密码或密钥一起从此列表中移除。服务器本身不会有任何变化。",

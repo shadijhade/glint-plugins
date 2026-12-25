@@ -3,7 +3,7 @@
 export const es = {
     "You didn't let the plugin reach {host}": "No dejaste que el complemento acceda a {host}",
     "The server doesn't take this user and password": "El servidor no acepta este usuario y contraseña",
-    "This address doesn't speak WebDAV": "Esta dirección no habla WebDAV",
+    "This address doesn't speak WebDAV": "Esta dirección no admite WebDAV",
     "The folder that it goes into isn't there": "La carpeta de destino no existe",
     "It is locked on the server, as somebody has it open":
         "Está bloqueado en el servidor porque alguien lo tiene abierto",
@@ -15,10 +15,10 @@ export const es = {
         "El servidor pide una forma de iniciar sesión que este complemento no tiene",
     Servers: "Servidores",
     "Download…": "Descargar…",
-    "New folder…": "Nueva carpeta…",
     "Rename…": "Cambiar nombre…",
-    "Delete…": "Eliminar…",
     "Copy a link…": "Copiar un enlace…",
+    "Delete…": "Eliminar…",
+    "New folder…": "Nueva carpeta…",
     "All servers": "Todos los servidores",
     "Delete from “{name}”?": "¿Eliminar de “{name}”?",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -46,7 +46,8 @@ export const es = {
     "There is nothing in it.": "No hay nada dentro.",
     Find: "Buscar",
     "A part of the name": "Una parte del nombre",
-    Changed: "Cambiados",
+    Changed: "Modificado",
+    Open: "Abrir",
     "Shown: {n} of {all}": "Se muestran: {n} de {all}",
     "Fill in the password again. The one from before was for another server":
         "Escribe la contraseña otra vez. La anterior era de otro servidor",
@@ -82,7 +83,7 @@ export const es = {
     "With a second factor, make an app password in the settings of your account there":
         "Si usas un segundo factor, crea una contraseña de aplicación en los ajustes de tu cuenta",
     "For Amazon S3, Cloudflare R2, Backblaze B2, MinIO and all that speak like them.":
-        "Para Amazon S3, Cloudflare R2, Backblaze B2, MinIO y todos los que hablan como ellos.",
+        "Para Amazon S3, Cloudflare R2, Backblaze B2, MinIO y todos los servicios compatibles.",
     "Often called the endpoint. Amazon's has your region in it, and Cloudflare's your account":
         "A menudo se llama endpoint. La de Amazon lleva tu región, y la de Cloudflare tu cuenta",
     "Key ID": "ID de clave",
@@ -107,12 +108,11 @@ export const es = {
     "The link is copied": "Enlace copiado",
     "Your servers": "Tus servidores",
     "In your SSH settings": "En tu configuración de SSH",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "Todavía no hay ningún servidor. Agrega uno con SFTP, WebDAV o S3 para ver aquí sus archivos.",
-    Open: "Abrir",
-    "Add a server…": "Agregar un servidor…",
     "Change…": "Cambiar…",
     "Remove…": "Quitar…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "Todavía no hay ningún servidor. Agrega uno con SFTP, WebDAV o S3 para ver aquí sus archivos.",
+    "Add a server…": "Agregar un servidor…",
     "Remove “{name}”?": "¿Quitar “{name}”?",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "Se va de esta lista, con su contraseña o clave. En el propio servidor no cambia nada.",
@@ -184,7 +184,7 @@ export const es = {
         "Esta clave no puede ver la lista de buckets. Escribe el nombre del tuyo",
     "This is the address of one bucket. Fill in its name, too":
         "Esta es la dirección de un solo bucket. Escribe también su nombre",
-    "This address doesn't speak S3": "Esta dirección no habla S3",
+    "This address doesn't speak S3": "Esta dirección no admite S3",
     "S3 gives no other name to a file of more than 5 GB": "S3 no cambia el nombre de un archivo de más de 5 GB",
     "The new file can't be put there. The old one is called “{name}” now":
         "No se puede poner allí el archivo nuevo. El anterior se llama ahora “{name}”",
@@ -192,10 +192,10 @@ export const es = {
         "El archivo nuevo ya está. El anterior no se puede quitar y se llama ahora “{name}”",
     "The server's answer is broken": "La respuesta del servidor está dañada",
     "The server writes “{text}” where it should speak SFTP. Often a command in its .bashrc does that":
-        "El servidor escribe “{text}” donde debería hablar SFTP. A menudo lo hace un comando de su .bashrc",
+        "El servidor escribe “{text}” donde debería usar SFTP. A menudo lo hace un comando de su .bashrc",
     "The server didn't do it, and doesn't say why": "El servidor no lo hizo y no dice por qué",
     "The server didn't do it: {words}": "El servidor no lo hizo: {words}",
-    "The server doesn't speak SFTP": "El servidor no habla SFTP",
+    "The server doesn't speak SFTP": "El servidor no admite SFTP",
     "The server has hung up": "El servidor cortó la conexión",
     "The server shows another key than before": "El servidor muestra una clave distinta de la de antes",
     "This PC doesn't know the server yet": "Este equipo aún no conoce el servidor",

@@ -14,10 +14,10 @@ export const ar = {
         "يطلب الخادم طريقة لتسجيل الدخول لا يملكها هذا المكوّن",
     Servers: "الخوادم",
     "Download…": "تنزيل…",
-    "New folder…": "مجلد جديد…",
     "Rename…": "إعادة التسمية…",
-    "Delete…": "حذف…",
     "Copy a link…": "نسخ رابط…",
+    "Delete…": "حذف…",
+    "New folder…": "مجلد جديد…",
     "All servers": "كل الخوادم",
     "Delete from “{name}”?": "هل تريد الحذف من «{name}»؟",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -55,6 +55,7 @@ export const ar = {
     Find: "بحث",
     "A part of the name": "جزء من الاسم",
     Changed: "معدّلة",
+    Open: "فتح",
     "Shown: {n} of {all}": "المعروض: {n} من {all}",
     "Fill in the password again. The one from before was for another server":
         "أدخل كلمة المرور من جديد. كانت السابقة لخادم آخر",
@@ -115,12 +116,11 @@ export const ar = {
     "The link is copied": "نُسخ الرابط",
     "Your servers": "خوادمك",
     "In your SSH settings": "في إعدادات SSH لديك",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "لا يوجد خادم بعد. أضف خادمًا يعمل بـ SFTP أو WebDAV أو S3 لترى ملفاته هنا.",
-    Open: "فتح",
-    "Add a server…": "إضافة خادم…",
     "Change…": "تغيير…",
     "Remove…": "إزالة…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "لا يوجد خادم بعد. أضف خادمًا يعمل بـ SFTP أو WebDAV أو S3 لترى ملفاته هنا.",
+    "Add a server…": "إضافة خادم…",
     "Remove “{name}”?": "هل تريد إزالة «{name}»؟",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "سيُزال من هذه القائمة مع كلمة مروره أو مفتاحه. ولا يتغير شيء على الخادم نفسه.",

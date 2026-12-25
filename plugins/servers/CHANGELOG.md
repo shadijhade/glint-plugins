@@ -1,3 +1,11 @@
+## 1.2.1
+
+- On S3, a new file doesn't go over one that somebody else has put there meanwhile, if the service can prevent that
+- When sending to a WebDAV server breaks off, somebody else's file isn't taken for the half of yours and deleted
+- WebDAV servers with quotation marks or letters such as “ü” in their name take your password
+- A look at a long text always says that it is only the beginning
+- When you stop a deletion, the folder doesn't show any more what is gone already
+
 ## 1.2.0
 
 - A right click on a file or a folder on a server downloads, renames or deletes it, or copies a link to it

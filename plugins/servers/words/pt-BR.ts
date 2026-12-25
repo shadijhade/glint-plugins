@@ -3,7 +3,7 @@
 export const ptBR = {
     "You didn't let the plugin reach {host}": "Você não deixou o plugin acessar {host}",
     "The server doesn't take this user and password": "O servidor não aceita este usuário e senha",
-    "This address doesn't speak WebDAV": "Este endereço não fala WebDAV",
+    "This address doesn't speak WebDAV": "Este endereço não oferece suporte a WebDAV",
     "The folder that it goes into isn't there": "A pasta de destino não existe",
     "It is locked on the server, as somebody has it open": "Está bloqueado no servidor porque alguém o está usando",
     "The server wants a user and a password": "O servidor pede um usuário e uma senha",
@@ -14,10 +14,10 @@ export const ptBR = {
         "O servidor pede uma forma de login que este plugin não tem",
     Servers: "Servidores",
     "Download…": "Baixar…",
-    "New folder…": "Nova pasta…",
     "Rename…": "Renomear…",
-    "Delete…": "Excluir…",
     "Copy a link…": "Copiar um link…",
+    "Delete…": "Excluir…",
+    "New folder…": "Nova pasta…",
     "All servers": "Todos os servidores",
     "Delete from “{name}”?": "Excluir de “{name}”?",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -42,7 +42,8 @@ export const ptBR = {
     "There is nothing in it.": "Não há nada aqui.",
     Find: "Encontrar",
     "A part of the name": "Uma parte do nome",
-    Changed: "Alterados",
+    Changed: "Alterado",
+    Open: "Abrir",
     "Shown: {n} of {all}": "Mostrando: {n} de {all}",
     "Fill in the password again. The one from before was for another server":
         "Preencha a senha de novo. A anterior era de outro servidor",
@@ -78,7 +79,7 @@ export const ptBR = {
     "With a second factor, make an app password in the settings of your account there":
         "Com um segundo fator, crie uma senha de aplicativo nas configurações da sua conta lá",
     "For Amazon S3, Cloudflare R2, Backblaze B2, MinIO and all that speak like them.":
-        "Para Amazon S3, Cloudflare R2, Backblaze B2, MinIO e todos os que falam como eles.",
+        "Para Amazon S3, Cloudflare R2, Backblaze B2, MinIO e todos os serviços compatíveis.",
     "Often called the endpoint. Amazon's has your region in it, and Cloudflare's your account":
         "Muitas vezes chamado de endpoint. O da Amazon tem a sua região, e o da Cloudflare, a sua conta",
     "Key ID": "ID da chave",
@@ -103,12 +104,11 @@ export const ptBR = {
     "The link is copied": "Link copiado",
     "Your servers": "Seus servidores",
     "In your SSH settings": "Nas suas configurações de SSH",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "Ainda não há nenhum servidor. Adicione um com SFTP, WebDAV ou S3 para ver os arquivos dele aqui.",
-    Open: "Abrir",
-    "Add a server…": "Adicionar um servidor…",
     "Change…": "Alterar…",
     "Remove…": "Remover…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "Ainda não há nenhum servidor. Adicione um com SFTP, WebDAV ou S3 para ver os arquivos dele aqui.",
+    "Add a server…": "Adicionar um servidor…",
     "Remove “{name}”?": "Remover “{name}”?",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "Ele sai desta lista, com a senha ou chave. No servidor em si nada muda.",
@@ -180,7 +180,7 @@ export const ptBR = {
         "Esta chave não pode listar os buckets. Preencha o nome do seu",
     "This is the address of one bucket. Fill in its name, too":
         "Este é o endereço de um só bucket. Preencha também o nome dele",
-    "This address doesn't speak S3": "Este endereço não fala S3",
+    "This address doesn't speak S3": "Este endereço não oferece suporte a S3",
     "S3 gives no other name to a file of more than 5 GB": "O S3 não muda o nome de um arquivo com mais de 5 GB",
     "The new file can't be put there. The old one is called “{name}” now":
         "Não é possível colocar o novo arquivo lá. O antigo agora se chama “{name}”",
@@ -188,10 +188,10 @@ export const ptBR = {
         "O novo arquivo está lá. O antigo não pode ser removido e agora se chama “{name}”",
     "The server's answer is broken": "A resposta do servidor está corrompida",
     "The server writes “{text}” where it should speak SFTP. Often a command in its .bashrc does that":
-        "O servidor escreve “{text}” quando deveria falar SFTP. Muitas vezes um comando no .bashrc dele faz isso",
+        "O servidor escreve “{text}” quando deveria usar SFTP. Muitas vezes um comando no .bashrc dele faz isso",
     "The server didn't do it, and doesn't say why": "O servidor não fez isso e não diz por quê",
     "The server didn't do it: {words}": "O servidor não fez isso: {words}",
-    "The server doesn't speak SFTP": "O servidor não fala SFTP",
+    "The server doesn't speak SFTP": "O servidor não oferece suporte a SFTP",
     "The server has hung up": "O servidor encerrou a conexão",
     "The server shows another key than before": "O servidor mostra uma chave diferente da anterior",
     "This PC doesn't know the server yet": "Este computador ainda não conhece o servidor",

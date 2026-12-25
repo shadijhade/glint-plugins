@@ -18,6 +18,8 @@ export async function deletion(desk: Desk, folder: Folder, chosen: Entry[], sign
     const all = await treeOf(await desk.connections.to(server, signal), chosen, desk.progress);
     const folders = all.filter(({ entry }) => isOpened(entry));
     const size = all.reduce((sum, { entry }) => sum + (entry.size ?? 0), 0);
+    // Not each server says the sizes of files. A link that leads nowhere never has one.
+    const isKnown = all.every(({ entry }) => entry.isFolder || entry.isLink || entry.size !== undefined);
 
     async function deletes(signal: AbortSignal) {
         const remote = await desk.connections.to(server, signal);
@@ -37,7 +39,7 @@ export async function deletion(desk: Desk, folder: Folder, chosen: Entry[], sign
             ui.facts([
                 [say("Files"), all.length - folders.length],
                 [say("Folders"), folders.length],
-                [say("Size"), { size }],
+                [say("Size"), isKnown ? { size } : null],
             ]),
             ui.table<Entry>([{ title: say("Name"), value: "name" }], chosen),
             ui.button(say("Delete for good"), ({ signal }) => deletes(signal), { danger: true, icon: "trash" }),

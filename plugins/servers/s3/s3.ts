@@ -6,13 +6,14 @@ import type { Item } from "glint";
 import type { Behind } from "../behind.ts";
 import { leftoversOn } from "../leftovers.ts";
 import { inParallel } from "../parallel.ts";
-import { taken } from "../reasons.ts";
+import { SaidNo, taken } from "../reasons.ts";
 import type { Done, Entry, Remote } from "../remote.ts";
 import type { S3 } from "../server.ts";
 import { bytesOf } from "../web.ts";
 import { say } from "../words.ts";
 import { childrenOf, textAt, type Element } from "../xml.ts";
 import { askerOf, encodedPath } from "./ask.ts";
+import { newFilesOn, type Write } from "./new.ts";
 import { PART, dropParts, sendParts } from "./parts.ts";
 import { Refusal, throwIfRefused, xmlIn } from "./refusal.ts";
 import { typeOf } from "./types.ts";
@@ -29,6 +30,7 @@ export function s3Of(id: string, access: S3, secret: string, behind: Behind): Re
     const asker = askerOf(access, secret);
     const { ask, does } = asker;
     const left = leftoversOn(id, (what) => dropParts(asker, what), behind);
+    const newFiles = newFilesOn(asker, firstAt);
 
     /** What is below the folder at `path`: what is right in it, or with `isDeep` each file whose key begins so. */
     async function* below(path: string, isDeep = false) {
@@ -53,7 +55,9 @@ export function s3Of(id: string, access: S3, secret: string, behind: Behind): Re
         if (found.name === "ListBucketResult") {
             throw new Error(say("This is the address of one bucket. Fill in its name, too"));
         }
-        yield childrenOf(childrenOf(found, "Buckets")[0], "Bucket").map((bucket) => {
+        // A service can leave out all of `Buckets` when there is none.
+        const all = childrenOf(found, "Buckets").flatMap((list) => childrenOf(list, "Bucket"));
+        yield all.map((bucket) => {
             const name = textAt(bucket, "Name");
             return { name, path: `${name}/`, isFolder: true, modified: new Date(textAt(bucket, "CreationDate")) };
         });
@@ -67,28 +71,36 @@ export function s3Of(id: string, access: S3, secret: string, behind: Behind): Re
         return list;
     }
 
-    async function write(path: string, file: Item, sent: Done) {
+    async function write(path: string, file: Item, sent: Done, isNew: boolean) {
         const type = typeOf(file);
         if (file.size > PART) {
-            await sendParts(asker, path, file, { type, left, sent });
+            await sendParts(asker, path, file, { type, left, sent, newFiles: isNew ? newFiles : undefined });
             return;
         }
-        await does("PUT", path, { headers: { "content-type": type }, body: await file.bytes() });
+        const body = await file.bytes();
+        const put: Write = (headers) => does("PUT", path, { headers: { "content-type": type, ...headers }, body });
+        if (isNew) {
+            // What is there already can be the file itself, from an earlier time whose answer never came.
+            const isThere = (await newFiles.put(path, put)) || (await newFiles.has(path, file));
+            if (!isThere) throw new SaidNo(taken());
+        } else {
+            await put();
+        }
         await sent(file.size);
     }
 
-    /** Whether there is a file at `path`, or anything in a folder. */
-    async function isThere(path: string): Promise<boolean> {
+    /** The file at `path`, or the first of all that is in a folder. */
+    async function firstAt(path: string): Promise<Entry | undefined> {
         const { value: [first] = [] } = await below(path, true).next();
         // A key that only begins so comes after the file itself.
-        return first !== undefined && (path.endsWith("/") || first.path === path);
+        return path.endsWith("/") || first?.path === path ? first : undefined;
     }
 
     /** S3 can't rename. So all is copied, and the old ones are removed once that is done. */
     async function rename(entry: Entry, name: string, moved: Done) {
         const { path, isFolder } = entry;
         const to = childOf(path.replace(/[^/]*\/?$/, ""), name, isFolder);
-        if (await isThere(to)) throw new Error(taken());
+        if (await firstAt(to)) throw new Error(taken());
         const files = isFolder ? (await Array.fromAsync(below(path, true))).flat() : [entry];
         if (files.some(({ size = 0 }) => size > MOST_COPIED)) {
             throw new Error(say("S3 gives no other name to a file of more than 5 GB"));
@@ -159,8 +171,14 @@ function entriesIn(found: Element, path: string, bucket: string): Entry[] {
     });
     const files = childrenOf(found, "Contents").map((file): Entry => {
         const at = pathIn(file, "Key");
-        const modified = new Date(textAt(file, "LastModified"));
-        return { name: at.slice(path.length), path: at, isFolder: false, size: Number(textAt(file, "Size")), modified };
+        const size = textAt(file, "Size");
+        return {
+            name: at.slice(path.length),
+            path: at,
+            isFolder: false,
+            size: size ? Number(size) : undefined,
+            modified: new Date(textAt(file, "LastModified")),
+        };
     });
     return [...folders, ...files];
 }

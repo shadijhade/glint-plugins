@@ -3,10 +3,11 @@
 
 import type { Item } from "glint";
 import type { Behind } from "../behind.ts";
+import { sameIn } from "../bytes.ts";
 import { SaidNo, taken } from "../reasons.ts";
 import type { Done, Entry, Remote } from "../remote.ts";
 import type { WebDav } from "../server.ts";
-import { bytesOf, reasonBy, send } from "../web.ts";
+import { bytesIn, bytesOf, reasonBy, send } from "../web.ts";
 import { say } from "../words.ts";
 import { childrenOf, readXml, textAt, type Element } from "../xml.ts";
 import { signInFor, type SignIn } from "./sign-in.ts";
@@ -31,8 +32,14 @@ const REASONS: Record<number, () => string> = {
     423: () => say("It is locked on the server, as somebody has it open"),
 };
 
-/** The addresses of new files that were cut off on their way. Some servers keep the half of such a one. */
-const halves = new Set<string>();
+/**
+ * The addresses of new files that were cut off on their way, and how many bytes of each went off at most. Some servers
+ * keep the half of such a one.
+ */
+const halves = new Map<string, number>();
+
+/** How much is compared at each end of what is there of a large file. */
+const END = 4 << 20;
 
 /** The files below the address of a server. */
 export function davOf({ address, user }: WebDav, password: string, behind: Behind): Remote {
@@ -81,20 +88,51 @@ export function davOf({ address, user }: WebDav, password: string, behind: Behin
         yield all.filter((entry) => decoded(entry.path) !== here);
     }
 
-    /** Whether only a half of the `file` is at `path`, which begins as that does. Else it is somebody else's. */
-    async function isHalf(path: string, file: Item): Promise<boolean> {
-        for await (const there of bytesOf(ask, { path })) {
-            const here = await file.bytes(0, there.length);
-            return here.length === there.length && here.every((byte, at) => byte === there[at]);
+    /**
+     * How much there is at `path` of a `file` that was cut off, if the server lets anybody see that. Other bytes, or
+     * more than went off, are somebody else's, and an error. Of a large one only the ends are compared: to read all of
+     * it would take as long as sending it did.
+     */
+    async function partAt(path: string, file: Item): Promise<number | undefined> {
+        const all = await ask("GET", path).catch((error) => {
+            if (error instanceof SaidNo) return undefined;
+            throw error;
+        });
+        if (!all) return undefined;
+        const size = Number(all.headers.get("content-length") ?? 0);
+        const isLarge = size > 2 * END;
+        const count = await sameIn(file, bytesIn(all, isLarge ? END : undefined));
+        const most = halves.get(origin + path) ?? 0;
+        if (count === undefined || count > most || size > most) {
+            // Some servers give a page for what isn't there.
+            if (!(await isThere(path))) return undefined;
+            throw new SaidNo(taken());
         }
-        return true;
+        if (!isLarge) return count;
+        const at = size - END;
+        const end = await ask("GET", path, { headers: { range: `bytes=${at}-${size - 1}` } });
+        // Some servers give the whole file though they were asked for a part.
+        const isSame = (await sameIn(file, bytesIn(end), end.status === 206 ? at : 0)) !== undefined;
+        if (!isSame) throw new SaidNo(taken());
+        return size;
+    }
+
+    /** Whether the server knows of anything at `path`. */
+    async function isThere(path: string): Promise<boolean> {
+        try {
+            await does("PROPFIND", path, { headers: { depth: "0" } });
+            return true;
+        } catch (error) {
+            if (error instanceof SaidNo) return false;
+            throw error;
+        }
     }
 
     async function write(path: string, file: Item, sent: Done, isNew: boolean) {
         const address = origin + path;
         // One that can't be read fails here, and not as though the server were gone.
         await file.bytes(0, 1);
-        const isOver = !isNew || (halves.has(address) && (await isHalf(path, file).catch(() => false)));
+        const isOver = !isNew || (halves.has(address) && (await partAt(path, file)) !== undefined);
         const headers = {
             "content-length": String(file.size),
             // Nextcloud and ownCloud give the file its own date by this.
@@ -102,14 +140,24 @@ export function davOf({ address, user }: WebDav, password: string, behind: Behin
             // Somebody else can have put one there since the folder was listed.
             ...(!isOver && { "if-none-match": "*" }),
         };
+        let gone = 0;
+        // All of it goes off once more when the server wants a new sign-in. That is told only once.
+        const tell = async (far: number) => {
+            const more = Math.max(far - gone, 0);
+            gone += more;
+            await sent(more);
+        };
         try {
-            await does("PUT", path, { headers, body: () => file.stream().pipeThrough(counting(sent)) });
+            await does("PUT", path, { headers, body: () => file.stream().pipeThrough(counting(tell)) });
             halves.delete(address);
         } catch (error) {
             if (isNew && !(error instanceof SaidNo)) {
-                halves.add(address);
+                halves.set(address, Math.max(halves.get(address) ?? 0, gone));
                 void behind(async () => {
-                    if (await isHalf(path, file)) await does("DELETE", path);
+                    const size = await partAt(path, file);
+                    // What has come whole stays, and the next time the file goes over it.
+                    if (size === undefined || size === file.size) return;
+                    await does("DELETE", path);
                     halves.delete(address);
                 });
             }
@@ -144,22 +192,25 @@ export function davOf({ address, user }: WebDav, password: string, behind: Behin
     };
 }
 
-/** Tells of each part that goes through. */
-function counting(sent: Done): TransformStream<Uint8Array, Uint8Array> {
+/** Tells with each part that goes through how many bytes those are by now. */
+function counting(tell: (far: number) => Promise<void>): TransformStream<Uint8Array, Uint8Array> {
+    let far = 0;
     return new TransformStream({
         async transform(part, to) {
+            far += part.length;
             to.enqueue(part);
-            await sent(part.length);
+            await tell(far);
         },
     });
 }
 
 /** What a server says of one file in the folder at `address`. The file's own can be only a path there, or a name. */
 function entryOf(response: Element, address: string): Entry {
-    // Things that a file doesn't have are named too, with a 404.
-    const known = childrenOf(response, "propstat").find((part) => !/ [1345]\d\d\b/.test(textAt(part, "status")));
-    const [properties] = known ? childrenOf(known, "prop") : [];
-    const isFolder = properties !== undefined && childrenOf(properties, "resourcetype").some(isCollection);
+    // It can be said in several parts. Things that a file doesn't have are named too, with a 404.
+    const known = childrenOf(response, "propstat").filter((part) => !/ [1345]\d\d\b/.test(textAt(part, "status")));
+    const children = known.flatMap((part) => childrenOf(part, "prop")).flatMap((all) => all.children);
+    const properties: Element = { name: "prop", children, text: "" };
+    const isFolder = childrenOf(properties, "resourcetype").some(isCollection);
     const path = new URL(textAt(response, "href"), address).pathname.replace(/\/*$/, isFolder ? "/" : "");
     const modified = new Date(textAt(properties, "getlastmodified"));
     const size = textAt(properties, "getcontentlength");

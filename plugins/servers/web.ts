@@ -39,10 +39,14 @@ type Asked = Pick<Entry, "path" | "size">;
 
 /** The bytes of a file that `ask` gets from a server, or only the first `length` of them. */
 export async function* bytesOf(ask: Ask, { path, size }: Asked, length = Infinity): AsyncIterableIterator<Uint8Array> {
-    // Of an empty file there is no first part to ask for.
     if (size === 0) return;
-    const headers = length === Infinity ? undefined : { range: `bytes=0-${length - 1}` };
-    const { body } = await ask("GET", path, { headers });
+    // Of an empty file there is no first part to ask for. One whose size nobody says can be that.
+    const headers = size && length < Infinity ? { range: `bytes=0-${length - 1}` } : undefined;
+    yield* bytesIn(await ask("GET", path, { headers }), length);
+}
+
+/** The bytes that an answer brings, or only the first `length` of them. */
+export async function* bytesIn({ body }: Response, length = Infinity): AsyncIterableIterator<Uint8Array> {
     const reader = body?.getReader();
     // Some servers give the whole file though they were asked for a part.
     let left = length;

@@ -94,6 +94,20 @@ for (const [kind, made] of Object.entries({ WebDAV: madeDav, S3: madeS3 })) {
         });
     });
 
+    test(`${kind}: nobody is asked for anything when the name stays as it is`, async () => {
+        for (const [name, typed] of Object.entries({ "file 9.txt": "file 9.txt", docs: " docs ", " a ": " a " })) {
+            const server = made({ ...FILES, " a ": "a" });
+            const page = await openPlace(await startWith(server));
+            await tick(page, name);
+            await page.press("Rename…");
+            await page.fill("Name", typed);
+            server.asked.length = 0;
+            await page.press("Rename");
+            assert.equal(page.title, server.server.name);
+            assert.deepEqual(server.asked, []);
+        }
+    });
+
     test(`${kind}: a name that somebody else has taken in the meantime isn't written over`, async () => {
         const server = made(FILES);
         const page = await openPlace(await startWith(server));
@@ -135,6 +149,22 @@ for (const [kind, made] of Object.entries({ WebDAV: madeDav, S3: madeS3 })) {
         assert.ok(names(page).includes("file 9.txt"));
     });
 
+    test(`${kind}: what is gone when the person stops a deletion isn't in sight any more`, async () => {
+        const server = made(FILES);
+        const { promise: never } = Promise.withResolvers<undefined>();
+        const instead = ({ method, url }: Request) =>
+            method === "DELETE" && url.endsWith("10.txt") ? never : undefined;
+        const page = await openPlace(await startWith(server, {}, instead));
+        await tick(page, "file 9.txt", "file 10.txt");
+        await page.press("Delete…");
+        const deletes = page.press("Delete for good");
+        await until(() => !server.files.has("file 9.txt"));
+        page.stop();
+        await deletes;
+        assert.equal(page.title, server.server.name);
+        assert.deepEqual(names(page), ["docs", "file 10.txt"]);
+    });
+
     test(`${kind}: only what is in sight can be meant by a button`, async () => {
         const server = made(FILES);
         const page = await openPlace(await startWith(server));
@@ -148,6 +178,20 @@ for (const [kind, made] of Object.entries({ WebDAV: madeDav, S3: madeS3 })) {
         assert.deepEqual(names(page), ["docs", "file 9.txt"]);
     });
 }
+
+test("A folder is looked at anew after a change, though the person stops just that", async () => {
+    const { promise: never } = Promise.withResolvers<undefined>();
+    let lists = 0;
+    const instead = ({ method }: Request) => (method === "PROPFIND" && (lists += 1) === 2 ? never : undefined);
+    const page = await openPlace(await startWith(madeDav(FILES, "nothing"), {}, instead));
+    await tick(page, "file 9.txt");
+    await page.press("Delete…");
+    const deletes = page.press("Delete for good");
+    await until(() => lists === 2);
+    page.stop();
+    await deletes;
+    assert.deepEqual(names(page), ["docs", "file 10.txt"]);
+});
 
 test("A button means what was ticked right before it was pressed", async () => {
     const page = await openPlace(await startWith(madeDav(FILES)));

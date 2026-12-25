@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Servers & Buckets",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it",
   "author": "Glint",
   "license": "MIT",
@@ -68,10 +68,10 @@
       "Send to a server…": "Wyślij na serwer…",
       "Servers": "Serwery",
       "To open the servers that you add": "Aby otwierać serwery, które dodasz",
-      "To sign in to SFTP servers with your keys, as Windows does it": "Aby logować się do serwerów SFTP Twoimi kluczami, tak jak robi to Windows",
+      "To sign in to SFTP servers with your keys, as Windows does it": "Aby logować się do serwerów SFTP twoimi kluczami, tak jak robi to Windows",
       "To send the files and folders you choose": "Aby wysyłać pliki i foldery, które wybierzesz",
       "To put what you download in a folder you pick": "Aby umieszczać to, co pobierasz, w folderze, który wybierzesz",
-      "To suggest the servers from your SSH settings": "Aby proponować serwery z Twoich ustawień SSH"
+      "To suggest the servers from your SSH settings": "Aby proponować serwery z twoich ustawień SSH"
     },
     "pt-BR": {
       "Servers & Buckets": "Servidores e buckets",

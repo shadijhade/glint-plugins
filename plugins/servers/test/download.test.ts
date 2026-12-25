@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { itemAt } from "glint";
 import { madeDav } from "./made-dav.ts";
 import { madeS3 } from "./made-s3.ts";
-import { bytesOf, manyBytes, names, open, openPlace, startWith, tick, until } from "./made.ts";
+import { bytesOf, manyBytes, names, open, openPlace, startWith, tick, until, type Made } from "./made.ts";
 
 const DOWN = "C:\\Down";
 const picks = { files: { "C:\\Down\\": null }, picks: [DOWN, DOWN] };
@@ -157,6 +157,57 @@ for (const [kind, made] of Object.entries({ WebDAV: madeDav, S3: madeS3 })) {
         assert.ok(names(page).includes("docs"), "the folder is there again");
     });
 }
+
+/** A server that doesn't say how large its files are. */
+function madeWithoutSizes(texts: Record<string, string>): Made {
+    const server = madeDav(texts);
+    const network = async (request: Request) => {
+        const answer = await server.network(request);
+        if (answer.status !== 207) return answer;
+        return new Response(
+            (await answer.text()).replace(/<D:getcontentlength>\d+<\/D:getcontentlength>/g, ""),
+            answer,
+        );
+    };
+    return { ...server, network };
+}
+
+test("A text whose size the server doesn't say is shown as far as others, and no size is made up", async () => {
+    const texts = { "a.txt": "", "b.txt": "b".repeat(65_536), "long.log": `a${"\n".repeat(65_536)}` };
+    const page = await openPlace(await startWith(madeWithoutSizes(texts), picks));
+    for (const [name, isWhole] of Object.entries({ "a.txt": true, "b.txt": true, "long.log": false })) {
+        await open(page, name);
+        assert.equal(page.texts.includes("This is its beginning."), !isWhole, name);
+        assert.deepEqual(Object.keys(page.facts), ["Changed"]);
+        await page.press("Back");
+    }
+    assert.deepEqual(page.progress.at(-1), { text: "long.log" });
+    await tick(page, "a.txt", "b.txt");
+    await page.press("Delete…");
+    assert.deepEqual(Object.keys(page.facts), ["Files", "Folders"]);
+});
+
+test("A picture whose size the server doesn't say is shown, and isn't fetched on and on", async () => {
+    const server = madeWithoutSizes({ "a.png": "PNG", "huge.png": "" });
+    server.files.set("huge.png", new Uint8Array(40 << 20));
+    const page = await openPlace(await startWith(server, picks));
+    await open(page, "a.png");
+    assert.deepEqual(page.pictures, bytesOf("PNG"));
+    await page.press("Back");
+    await open(page, "huge.png");
+    assert.deepEqual(page.texts, ["There is nothing to see of such a file here. Download it to open it"]);
+    // Each part of it has 1 MiB, and with the 33rd it is too large.
+    assert.equal(page.progress.filter(({ text }) => text === "huge.png").length, 33);
+});
+
+test("A download whose size the server doesn't say names the file, and not how much there is of it", async () => {
+    const glint = await startWith(madeWithoutSizes({ "a.txt": "a text" }), picks);
+    const page = await openPlace(glint);
+    await tick(page, "a.txt");
+    await page.press("Download…");
+    assert.equal(glint.text("C:\\Down\\a.txt"), "a text");
+    assert.deepEqual(page.progress.at(-1), { text: "a.txt" });
+});
 
 test("When the person picks no folder, nothing is downloaded", async () => {
     const server = madeDav(FILES);

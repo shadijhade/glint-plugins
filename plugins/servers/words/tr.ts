@@ -3,7 +3,7 @@
 export const tr = {
     "You didn't let the plugin reach {host}": "Eklentinin {host} adresine erişmesine izin vermediniz",
     "The server doesn't take this user and password": "Sunucu bu kullanıcıyı ve parolayı kabul etmiyor",
-    "This address doesn't speak WebDAV": "Bu adres WebDAV konuşmuyor",
+    "This address doesn't speak WebDAV": "Bu adres WebDAV desteklemiyor",
     "The folder that it goes into isn't there": "Hedef klasör yok",
     "It is locked on the server, as somebody has it open": "Birisi açık tuttuğu için sunucuda kilitli",
     "The server wants a user and a password": "Sunucu kullanıcı ve parola istiyor",
@@ -14,10 +14,10 @@ export const tr = {
         "Sunucu, bu eklentide olmayan bir oturum açma yöntemi istiyor",
     Servers: "Sunucular",
     "Download…": "İndir…",
-    "New folder…": "Yeni klasör…",
     "Rename…": "Yeniden adlandır…",
-    "Delete…": "Sil…",
     "Copy a link…": "Bağlantı kopyala…",
+    "Delete…": "Sil…",
+    "New folder…": "Yeni klasör…",
     "All servers": "Tüm sunucular",
     "Delete from “{name}”?": "“{name}” sunucusundan silinsin mi?",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -45,7 +45,8 @@ export const tr = {
     "There is nothing in it.": "İçinde bir şey yok.",
     Find: "Bul",
     "A part of the name": "Adın bir bölümü",
-    Changed: "Değişmiş",
+    Changed: "Değiştirildi",
+    Open: "Aç",
     "Shown: {n} of {all}": "Gösterilen: {n} / {all}",
     "Fill in the password again. The one from before was for another server":
         "Parolayı yeniden girin. Önceki başka bir sunucu içindi",
@@ -105,12 +106,11 @@ export const tr = {
     "The link is copied": "Bağlantı kopyalandı",
     "Your servers": "Sunucularınız",
     "In your SSH settings": "SSH ayarlarınızda",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "Henüz sunucu yok. Dosyalarını burada görmek için SFTP, WebDAV veya S3 kullanan bir sunucu ekleyin.",
-    Open: "Aç",
-    "Add a server…": "Sunucu ekle…",
     "Change…": "Değiştir…",
     "Remove…": "Kaldır…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "Henüz sunucu yok. Dosyalarını burada görmek için SFTP, WebDAV veya S3 kullanan bir sunucu ekleyin.",
+    "Add a server…": "Sunucu ekle…",
     "Remove “{name}”?": "“{name}” kaldırılsın mı?",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "Parolası veya anahtarıyla birlikte bu listeden kalkar. Sunucunun kendisinde bir şey değişmez.",
@@ -181,7 +181,7 @@ export const tr = {
     "This key can't list the buckets. Fill in the name of yours":
         "Bu anahtar bucket'ları listeleyemiyor. Kendinizinkinin adını girin",
     "This is the address of one bucket. Fill in its name, too": "Bu, tek bir bucket'ın adresi. Adını da girin",
-    "This address doesn't speak S3": "Bu adres S3 konuşmuyor",
+    "This address doesn't speak S3": "Bu adres S3 desteklemiyor",
     "S3 gives no other name to a file of more than 5 GB": "S3, 5 GB'tan büyük bir dosyanın adını değiştirmez",
     "The new file can't be put there. The old one is called “{name}” now":
         "Yeni dosya oraya konulamıyor. Eskisinin adı artık “{name}”",
@@ -189,16 +189,16 @@ export const tr = {
         "Yeni dosya orada. Eskisi kaldırılamıyor ve adı artık “{name}”",
     "The server's answer is broken": "Sunucunun yanıtı bozuk",
     "The server writes “{text}” where it should speak SFTP. Often a command in its .bashrc does that":
-        "Sunucu, SFTP konuşması gereken yerde “{text}” yazıyor. Bunu çoğu zaman .bashrc dosyasındaki bir komut yapar",
+        "Sunucu, SFTP kullanması gereken yerde “{text}” yazıyor. Bunu çoğu zaman .bashrc dosyasındaki bir komut yapar",
     "The server didn't do it, and doesn't say why": "Sunucu bunu yapmadı ve nedenini söylemiyor",
     "The server didn't do it: {words}": "Sunucu bunu yapmadı: {words}",
-    "The server doesn't speak SFTP": "Sunucu SFTP konuşmuyor",
+    "The server doesn't speak SFTP": "Sunucu SFTP desteklemiyor",
     "The server has hung up": "Sunucu bağlantıyı kapattı",
     "The server shows another key than before": "Sunucu öncekinden farklı bir anahtar gösteriyor",
     "This PC doesn't know the server yet": "Bu bilgisayar sunucuyu henüz tanımıyor",
     "There is no key at {path}": "{path} konumunda anahtar yok",
     "Others can read your key file, so ssh doesn't use it. Let nobody read it but yourself":
-        "Anahtar dosyanızı başkaları da okuyabildiği için ssh onu kullanmıyor. Yalnızca siz okuyabilin",
+        "Anahtar dosyanızı başkaları da okuyabildiği için ssh onu kullanmıyor. Başkalarının okuma iznini kaldırın",
     "The server takes none of your keys. The public one has to stand in ~/.ssh/authorized_keys there. If yours has a passphrase, add it to ssh-agent first":
         "Sunucu anahtarlarınızın hiçbirini kabul etmiyor. Ortak anahtar orada ~/.ssh/authorized_keys içinde olmalı. Sizinkinin parola cümlesi varsa önce ssh-agent'a ekleyin",
     "There is no server called “{host}”": "“{host}” adlı bir sunucu yok",

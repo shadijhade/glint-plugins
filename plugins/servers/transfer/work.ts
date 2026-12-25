@@ -17,7 +17,8 @@ export interface Job {
     /** Its name with those of the folders: `photos/2026/cat.jpg`. */
     name: string;
     isFolder: boolean;
-    size: number;
+    /** How many bytes it has, if the server says that. */
+    size?: number;
     does(remote: Remote, sent: Done): Promise<unknown>;
     isDone?: boolean;
     /** Why it failed the last time. */
@@ -39,7 +40,9 @@ export const linkJob = (name: string): Job => ({
 /** Does what is left of the `jobs`. One that fails keeps its reason, and the others go on, unless the server is gone. */
 export async function work(jobs: readonly Job[], remote: Remote, progress: Showing["progress"]): Promise<void> {
     const left = jobs.filter(({ isDone }) => !isDone);
-    const all = left.reduce((sum, { size }) => sum + size, 0);
+    const all = left.reduce((sum, { size = 0 }) => sum + size, 0);
+    /** Whether that is all. It isn't once a file comes whose size nobody said. */
+    let isAll = true;
     let done = 0;
     let said = 0;
 
@@ -47,7 +50,7 @@ export async function work(jobs: readonly Job[], remote: Remote, progress: Showi
         if (Date.now() - said < OFTEN) return;
         said = Date.now();
         const values = { done: format.size(done), all: format.size(all), name };
-        await progress(done, all, say("{done} of {all}: {name}", values));
+        await (isAll ? progress(done, all, say("{done} of {all}: {name}", values)) : progress(name));
     }
 
     await inParallel(left, AT_ONCE, async (job) => {
@@ -57,6 +60,7 @@ export async function work(jobs: readonly Job[], remote: Remote, progress: Showi
             await job.does(remote, async (count) => {
                 sent += count;
                 done += count;
+                isAll &&= job.size !== undefined;
                 await tell(job.name);
             });
             job.isDone = true;
@@ -65,6 +69,6 @@ export async function work(jobs: readonly Job[], remote: Remote, progress: Showi
             if (error instanceof Gone) throw error;
         }
         // One that failed is over, too.
-        done += job.size - sent;
+        done += (job.size ?? sent) - sent;
     });
 }

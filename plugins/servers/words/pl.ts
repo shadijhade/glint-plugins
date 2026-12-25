@@ -5,7 +5,7 @@ export const pl = {
     "The server doesn't take this user and password": "Serwer nie przyjmuje tego użytkownika i hasła",
     "This address doesn't speak WebDAV": "Ten adres nie obsługuje WebDAV",
     "The folder that it goes into isn't there": "Folderu docelowego nie ma",
-    "It is locked on the server, as somebody has it open": "Jest zablokowane na serwerze, bo ktoś ma je otwarte",
+    "It is locked on the server, as somebody has it open": "Jest zablokowany na serwerze, bo ktoś ma go otwarty",
     "The server wants a user and a password": "Serwer wymaga użytkownika i hasła",
     "This server can't do that": "Ten serwer tego nie potrafi",
     "The server didn't rename all that is in it": "Serwer nie zmienił nazwy wszystkiego, co jest w środku",
@@ -14,10 +14,10 @@ export const pl = {
         "Serwer wymaga sposobu logowania, którego ta wtyczka nie zna",
     Servers: "Serwery",
     "Download…": "Pobierz…",
-    "New folder…": "Nowy folder…",
     "Rename…": "Zmień nazwę…",
-    "Delete…": "Usuń…",
     "Copy a link…": "Kopiuj link…",
+    "Delete…": "Usuń…",
+    "New folder…": "Nowy folder…",
     "All servers": "Wszystkie serwery",
     "Delete from “{name}”?": "Usunąć z „{name}”?",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -51,7 +51,8 @@ export const pl = {
     "There is nothing in it.": "Nic tu nie ma.",
     Find: "Znajdź",
     "A part of the name": "Część nazwy",
-    Changed: "Zmienione",
+    Changed: "Zmieniono",
+    Open: "Otwórz",
     "Shown: {n} of {all}": "Pokazano: {n} z {all}",
     "Fill in the password again. The one from before was for another server":
         "Podaj hasło jeszcze raz. Poprzednie było do innego serwera",
@@ -112,12 +113,11 @@ export const pl = {
     "The link is copied": "Link skopiowany",
     "Your servers": "Twoje serwery",
     "In your SSH settings": "W twoich ustawieniach SSH",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "Nie ma jeszcze żadnego serwera. Dodaj serwer z SFTP, WebDAV lub S3, aby zobaczyć tu jego pliki.",
-    Open: "Otwórz",
-    "Add a server…": "Dodaj serwer…",
     "Change…": "Zmień…",
     "Remove…": "Usuń…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "Nie ma jeszcze żadnego serwera. Dodaj serwer z SFTP, WebDAV lub S3, aby zobaczyć tu jego pliki.",
+    "Add a server…": "Dodaj serwer…",
     "Remove “{name}”?": "Usunąć „{name}”?",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "Zniknie z tej listy razem z hasłem lub kluczem. Na samym serwerze nic się nie zmieni.",

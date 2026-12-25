@@ -11,7 +11,10 @@ export interface MadeS3 extends Made {
     parts: Map<string, Map<number, Uint8Array<ArrayBuffer>>>;
 }
 
-/** A service with one bucket, which gives at most so many files `atOnce` in a list. An old one knows only the first lists. */
+/**
+ * A service with one bucket, which gives at most so many files `atOnce` in a list. An old one knows only the first
+ * lists, and heeds no conditions.
+ */
 export function madeS3(texts: Record<string, string>, atOnce = 1000, isOld = false): MadeS3 {
     const files = filesOf(texts);
     const asked: string[] = [];
@@ -33,6 +36,8 @@ export function madeS3(texts: Record<string, string>, atOnce = 1000, isOld = fal
             if (bucket !== BUCKET) return refusal(404, "NoSuchBucket");
             const key = names.join("/");
             if (searchParams.has("list-type")) return xml(list(searchParams, files, atOnce, isOld));
+            const isForNew = !isOld && request.headers.get("if-none-match") === "*";
+            if (isForNew && files.has(key)) return refusal(412, "PreconditionFailed");
             const upload = searchParams.has("uploads") || searchParams.has("uploadId");
             return upload ? inParts(request, key, searchParams, files, parts) : answerTo(request, key, files);
         },

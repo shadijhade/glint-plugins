@@ -20,6 +20,7 @@ const REASONS: Record<string, () => string> = {
 const WRONG_REGION = ["AuthorizationHeaderMalformed", "InvalidRegion"];
 
 export class Refusal extends SaidNo {
+    readonly status: number;
     readonly code: string;
     /** The region that the service wants a signature for, when it was one for another. */
     readonly region?: string;
@@ -30,6 +31,7 @@ export class Refusal extends SaidNo {
         const words = textAt(said, "Message");
         const inItsWords = words && say("The service didn't do it: {words}", { words });
         super(REASONS[code]?.() ?? (inItsWords || reasonBy(answer, url)));
+        this.status = answer.status;
         this.code = code;
         if (WRONG_REGION.includes(code)) this.region = textAt(said, "Region") || /expecting '([^']+)'/.exec(words)?.[1];
     }

@@ -1,6 +1,6 @@
 // A folder on a server as the person sees it: the way to it, and what is in it.
 
-import { app, ui, type Content, type Filled, type MenuEntry } from "glint";
+import { app, tidy, ui, type Content, type Filled, type MenuEntry } from "glint";
 import type { Entry, Step } from "../remote.ts";
 import type { Server } from "../server.ts";
 import { say } from "../words.ts";
@@ -52,8 +52,16 @@ export async function go(desk: Desk, folder: Folder, way: Step[], signal: AbortS
     Object.assign(folder, { way, entries, canChange, filter: "", ticked: [], said: undefined });
 }
 
-/** Looks anew at what is in the folder. */
-export const refresh = (desk: Desk, folder: Folder, signal: AbortSignal) => go(desk, folder, folder.way, signal);
+/** Looks anew at what is in the folder after a change. What is gone doesn't stay in sight when the person stops it. */
+export async function refresh(desk: Desk, folder: Folder, signal: AbortSignal): Promise<void> {
+    try {
+        await go(desk, folder, folder.way, signal);
+    } catch (error) {
+        if (!signal.aborted) throw error;
+        // Glint lets that go on for ten seconds.
+        await tidy(() => go(desk, folder, folder.way, AbortSignal.timeout(10_000)));
+    }
+}
 
 /** What is ticked of what is in sight. */
 export function tickedIn(folder: Folder): Entry[] {

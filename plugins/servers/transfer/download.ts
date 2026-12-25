@@ -1,9 +1,10 @@
 // What there is to do for a download.
 
 import type { Item, Showing } from "glint";
+import { counted } from "../bytes.ts";
 import { windowsName } from "../names.ts";
 import { once } from "../parallel.ts";
-import type { Done, Entry, Remote } from "../remote.ts";
+import type { Entry, Remote } from "../remote.ts";
 import { isOpened, treeOf, type Found } from "./tree.ts";
 import { linkJob, type Job } from "./work.ts";
 
@@ -24,7 +25,7 @@ export async function downloads(
     };
     return (await treeOf(remote, themselves, progress)).map((found): Job => {
         const { entry, name } = found;
-        const { isFolder, size = 0 } = entry;
+        const { isFolder, size } = entry;
         if (isOpened(entry)) {
             const makes = once(async () => (await placeOf(found)).makeFolder());
             folders.set(found, makes);
@@ -38,11 +39,4 @@ export async function downloads(
             does: async (remote, sent) => (await placeOf(found)).write(counted(remote.read(entry), sent)),
         };
     });
-}
-
-async function* counted(parts: AsyncIterable<Uint8Array>, sent: Done) {
-    for await (const part of parts) {
-        yield part;
-        await sent(part.length);
-    }
 }

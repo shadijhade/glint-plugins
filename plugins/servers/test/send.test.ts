@@ -136,6 +136,18 @@ for (const [kind, made] of Object.entries({ WebDAV: madeDav, S3: madeS3 })) {
         assert.deepEqual(page.notices, [`3 files sent to “${server.server.name}”`]);
     });
 
+    test(`${kind}: a file that somebody else has put there in the meantime isn't written over`, async () => {
+        const server = made({});
+        const instead = ({ method }: Request) => {
+            if (method === "PUT") server.files.set("a.txt", bytesOf("old a"));
+            return undefined;
+        };
+        const page = await begin(await startWith(server, { files: FILES }, instead), "a.txt");
+        await page.press(DONE);
+        assert.deepEqual(page.rows, [["a.txt", "There is something with this name already"]]);
+        assert.deepEqual(textsOf(server.files), { "a.txt": "old a" });
+    });
+
     test(`${kind}: a folder can be made before anything is sent`, async () => {
         const server = made({ "a.txt": "a" });
         const page = await begin(await startWith(server, { files: FILES }), "a.txt");
@@ -192,18 +204,6 @@ test("A WebDAV server hears when a file was changed, and how long it is", async 
     );
     await page.press(DONE);
     assert.deepEqual(heard, ["1767323045", "3"]);
-});
-
-test("A file that somebody else has put there in the meantime isn't written over", async () => {
-    const server = madeDav({});
-    const instead = ({ method }: Request) => {
-        if (method === "PUT") server.files.set("a.txt", new Uint8Array(1));
-        return undefined;
-    };
-    const page = await begin(await startWith(server, { files: FILES }, instead), "a.txt");
-    await page.press(DONE);
-    assert.deepEqual(page.rows, [["a.txt", "There is something with this name already"]]);
-    assert.equal(server.files.get("a.txt")?.length, 1);
 });
 
 test("When an upload to a WebDAV server breaks off, the half that it keeps is removed", async () => {

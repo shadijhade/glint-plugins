@@ -14,10 +14,10 @@ export const ru = {
         "Сервер требует способ входа, которого в этом плагине нет",
     Servers: "Серверы",
     "Download…": "Скачать…",
-    "New folder…": "Новая папка…",
     "Rename…": "Переименовать…",
-    "Delete…": "Удалить…",
     "Copy a link…": "Скопировать ссылку…",
+    "Delete…": "Удалить…",
+    "New folder…": "Новая папка…",
     "All servers": "Все серверы",
     "Delete from “{name}”?": "Удалить с «{name}»?",
     "Most servers have no Recycle Bin. What is deleted there is gone":
@@ -53,6 +53,7 @@ export const ru = {
     Find: "Найти",
     "A part of the name": "Часть имени",
     Changed: "Изменённые",
+    Open: "Открыть",
     "Shown: {n} of {all}": "Показано: {n} из {all}",
     "Fill in the password again. The one from before was for another server":
         "Введите пароль заново. Прежний был от другого сервера",
@@ -112,12 +113,11 @@ export const ru = {
     "The link is copied": "Ссылка скопирована",
     "Your servers": "Ваши серверы",
     "In your SSH settings": "В ваших настройках SSH",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "Серверов ещё нет. Добавьте сервер с SFTP, WebDAV или S3, чтобы видеть здесь его файлы.",
-    Open: "Открыть",
-    "Add a server…": "Добавить сервер…",
     "Change…": "Изменить…",
     "Remove…": "Удалить…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "Серверов ещё нет. Добавьте сервер с SFTP, WebDAV или S3, чтобы видеть здесь его файлы.",
+    "Add a server…": "Добавить сервер…",
     "Remove “{name}”?": "Убрать «{name}»?",
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "Он исчезнет из этого списка вместе с паролем или ключом. На самом сервере ничего не изменится.",

@@ -13,10 +13,10 @@ export const he = {
     "The server wants a way to sign in that this plugin doesn't have": "השרת דורש דרך כניסה שאין לתוסף הזה",
     Servers: "שרתים",
     "Download…": "הורד…",
-    "New folder…": "תיקייה חדשה…",
     "Rename…": "שנה שם…",
-    "Delete…": "מחק…",
     "Copy a link…": "העתק קישור…",
+    "Delete…": "מחק…",
+    "New folder…": "תיקייה חדשה…",
     "All servers": "כל השרתים",
     "Delete from “{name}”?": 'למחוק מ-"{name}"?',
     "Most servers have no Recycle Bin. What is deleted there is gone": "ברוב השרתים אין סל מיחזור. מה שנמחק שם אבד",
@@ -47,7 +47,8 @@ export const he = {
     "There is nothing in it.": "אין בה כלום.",
     Find: "חפש",
     "A part of the name": "חלק מהשם",
-    Changed: "שונו",
+    Changed: "שונה",
+    Open: "פתח",
     "Shown: {n} of {all}": "מוצגים: {n} מתוך {all}",
     "Fill in the password again. The one from before was for another server":
         "מלא שוב את הסיסמה. הקודמת הייתה של שרת אחר",
@@ -106,12 +107,11 @@ export const he = {
     "The link is copied": "הקישור הועתק",
     "Your servers": "השרתים שלך",
     "In your SSH settings": "בהגדרות ה-SSH שלך",
-    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
-        "אין עדיין שרת. הוסף שרת עם SFTP, WebDAV או S3 כדי לראות כאן את הקבצים שלו.",
-    Open: "פתח",
-    "Add a server…": "הוסף שרת…",
     "Change…": "שנה…",
     "Remove…": "הסר…",
+    "There is no server yet. Add one with SFTP, WebDAV or S3 to see its files here.":
+        "אין עדיין שרת. הוסף שרת עם SFTP, WebDAV או S3 כדי לראות כאן את הקבצים שלו.",
+    "Add a server…": "הוסף שרת…",
     "Remove “{name}”?": 'להסיר את "{name}"?',
     "It goes from this list, with its password or key. On the server itself nothing changes.":
         "הוא יוסר מהרשימה הזו, עם הסיסמה או המפתח שלו. בשרת עצמו לא משתנה דבר.",
@@ -195,7 +195,7 @@ export const he = {
         'הקובץ החדש שם. לא ניתן להסיר את הישן, והוא נקרא עכשיו "{name}"',
     "The server's answer is broken": "התשובה של השרת פגומה",
     "The server writes “{text}” where it should speak SFTP. Often a command in its .bashrc does that":
-        'השרת כותב "{text}" במקום לדבר SFTP. לעיתים קרובות פקודה ב-.bashrc שלו גורמת לזה',
+        'השרת כותב "{text}" במקום להשתמש ב-SFTP. לעיתים קרובות פקודה ב-.bashrc שלו גורמת לזה',
     "The server didn't do it, and doesn't say why": "השרת לא עשה זאת, ולא אומר למה",
     "The server didn't do it: {words}": "השרת לא עשה זאת: {words}",
     "The server doesn't speak SFTP": "השרת לא תומך ב-SFTP",

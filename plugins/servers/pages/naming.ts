@@ -54,6 +54,8 @@ function naming(
             ui.button(
                 button,
                 async ({ signal }) => {
+                    // With the name that it has already, nothing is to be done. A server would refuse that.
+                    if (name && (typed === name || typed.trim() === name)) return desk.goBack();
                     const others = folder.entries.filter((entry) => entry.name !== name);
                     await does(checked(typed.trim(), others), signal);
                     desk.goBack();

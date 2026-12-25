@@ -167,6 +167,22 @@ test("The list of a folder is read as services write it that can't encode names"
     );
 });
 
+test("A file whose size the service doesn't say isn't taken for an empty one", async () => {
+    const list = "<ListBucketResult><Contents><Key>a.txt</Key></Contents></ListBucketResult>";
+    const { remote } = await serviceWith(({ url }) => new Response(url.endsWith("/a.txt") ? "a text" : list));
+    const [file] = await listed(remote.list("photos/"));
+    assert.equal(file.size, undefined);
+    assert.deepEqual(await Array.fromAsync(remote.read(file)), [bytesOf("a text")]);
+});
+
+test("Where there is no bucket yet, the list is empty, however the service writes that", async () => {
+    for (const buckets of ["<Buckets></Buckets>", "<Buckets/>", ""]) {
+        const list = `<ListAllMyBucketsResult><Owner><ID>1</ID></Owner>${buckets}</ListAllMyBucketsResult>`;
+        const { remote } = await serviceWith(() => new Response(list), { bucket: "" });
+        assert.deepEqual(await listed(remote.list("")), [], buckets);
+    }
+});
+
 test("A folder comes whole though the service gives only some files at once", async () => {
     const texts = Object.fromEntries(Array.from({ length: 7 }, (_, at) => [`${at}.txt`, ""]));
     const server = madeS3({ ...texts, "deep/a.txt": "" }, 3);

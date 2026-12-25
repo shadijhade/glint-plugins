@@ -93,7 +93,10 @@ export async function* inTurn(...parts: Uint8Array<ArrayBuffer>[]) {
 /** The part of a file that a request asks for in `Range`, or all of it. */
 export function partOf(bytes: Uint8Array<ArrayBuffer>, { headers }: Request): Response {
     const [, first, last] = /^bytes=(\d+)-(\d+)$/.exec(headers.get("range") ?? "") ?? [];
-    return first ? new Response(bytes.slice(Number(first), Number(last) + 1), { status: 206 }) : new Response(bytes);
+    // Nothing is there, as in an empty file.
+    if (Number(first) >= bytes.length) return new Response(null, { status: 416 });
+    const part = first ? bytes.slice(Number(first), Number(last) + 1) : bytes;
+    return new Response(part, { status: first ? 206 : 200, headers: { "content-length": String(part.length) } });
 }
 
 /** Waits until something is so. What goes on in the background has no other end to wait for. */

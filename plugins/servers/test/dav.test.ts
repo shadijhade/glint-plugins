@@ -6,6 +6,7 @@ import { startGlint } from "glint/test";
 import manifest from "../plugin.json" with { type: "json" };
 import plugin from "../main.ts";
 import { davOf } from "../dav/dav.ts";
+import { md5 } from "../dav/md5.ts";
 import { signInFor } from "../dav/sign-in.ts";
 import { hex } from "../bytes.ts";
 import type { Entry } from "../remote.ts";
@@ -83,6 +84,26 @@ test("A server that says neither size nor date of a file is taken as it is", asy
     assert.deepEqual(await listed(remote.list("/")), [file]);
 });
 
+test("What a server says of something in several parts belongs together", async () => {
+    const part = (properties: string, status = "200 OK") =>
+        `<d:propstat><d:prop>${properties}</d:prop><d:status>HTTP/1.1 ${status}</d:status></d:propstat>`;
+    const noSize = part("<d:getcontentlength/>", "404 Not Found");
+    const size = part("<d:getcontentlength>42</d:getcontentlength>");
+    const date = part("<d:getlastmodified>Tue, 03 Feb 2026 10:20:30 GMT</d:getlastmodified>");
+    const folder = part("<d:resourcetype><d:collection/></d:resourcetype>");
+    const { remote } = await serverWith(() =>
+        listOf(
+            `<d:response><d:href>/docs</d:href>${noSize}${date}${folder}</d:response>`,
+            `<d:response><d:href>/a.txt</d:href>${part("<d:resourcetype/>")}${size}${date}</d:response>`,
+        ),
+    );
+    const modified = new Date("2026-02-03T10:20:30Z");
+    assert.deepEqual(await listed(remote.list("/")), [
+        { name: "docs", path: "/docs/", isFolder: true, size: undefined, modified },
+        { name: "a.txt", path: "/a.txt", isFolder: false, size: 42, modified },
+    ]);
+});
+
 test("Digest is computed as in the example of RFC 2069", async () => {
     const asked =
         'Digest realm="testrealm@host.com", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093", opaque="5ccc069c403ebaf9f0171e9517f40e41"';
@@ -122,6 +143,30 @@ test("Where a server takes both ways to sign in, the password isn't sent", async
 test("A Digest with a hash that nobody has here is left for Basic", async () => {
     const asked = 'Digest realm="r", nonce="n", algorithm=SHA-512-256, Basic realm="r"';
     assert.equal(await signInFor(asked, "me", "pä:ss")("GET", "/"), `Basic ${btoa("me:pÃ¤:ss")}`);
+});
+
+test("A Digest that is also for what is sent along is left for another way to sign in", async () => {
+    const asked = 'Digest realm="r", nonce="n", qop="auth-int"';
+    assert.match(await signInFor(`${asked}, Basic realm="r"`, "me", "secret")("GET", "/"), /^Basic /);
+    const another = 'Digest realm="r", nonce="n2", qop="auth-int , AUTH"';
+    assert.match(await signInFor(`${asked}, ${another}`, "me", "secret")("GET", "/"), /nonce="n2".* qop=auth,/);
+    assert.throws(() => signInFor(asked, "me", "x"), /wants a way to sign in that this plugin doesn't have/);
+});
+
+test("The name of what Digest signs in to can have quotes and any letters in it", async () => {
+    // As it is meant, and as it stands in a header: that has bytes, and a `\` before some signs.
+    for (const [realm, written] of [
+        ['Bob"s \\ NAS', 'Bob\\"s \\\\ NAS'],
+        ["Büro", "BÃ¼ro"],
+        // A server that doesn't know this rule means what it writes.
+        ["CORP\\NAS", "CORP\\NAS"],
+    ]) {
+        const asked = `Digest realm="${written}", nonce="n"`;
+        const authorization = await signInFor(asked, "Jörg", "pä:ss")("GET", "/a");
+        const [own, what] = [`Jörg:${realm}:pä:ss`, "GET:/a"].map((text) => md5(bytesOf(text)));
+        const response = md5(bytesOf(`${own}:n:${what}`));
+        assert.ok(authorization.includes(`, realm="${written}", nonce="n", uri="/a", response="${response}"`), realm);
+    }
 });
 
 test("A name with other letters is written so that a header can have it", async () => {
