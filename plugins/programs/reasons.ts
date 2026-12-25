@@ -119,9 +119,11 @@ export function outcomeOfScoop({ lines, code }: Ended, name: string): Outcome {
     // The notes of a program follow, and they can speak of anything: “This application requires admin rights”.
     if (isDone) return { isDone, text: "" };
     const failed = lines.flatMap((line) => FAILURES.find(([sign]) => sign.test(line))?.[1] ?? [])[0];
-    const error = lines.find((line) => line.startsWith("ERROR "))?.slice("ERROR ".length);
-    return { isDone, text: failed ? say(failed) : (error ?? lastOf(lines)) };
+    return { isDone, text: failed ? say(failed) : (errorIn(lines) ?? lastOf(lines)) };
 }
+
+/** What Scoop calls an error first, if it does. */
+export const errorIn = (lines: string[]) => lines.find((line) => line.startsWith("ERROR "))?.slice("ERROR ".length);
 
 /** What a program wrote last, which says why it ended when nothing else does. */
 export const lastOf = (lines: string[]) =>

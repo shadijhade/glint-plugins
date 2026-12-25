@@ -1,6 +1,6 @@
 // The list "Take along": saves what is on this PC as a file, and installs what is in such a file.
 
-import { folders, ui, type Content } from "glint";
+import { folders, isForPerson, ui, type Content } from "glint";
 import { installButton, markOf, sourceOf } from "./alike.ts";
 import type { Desk } from "./desk.ts";
 import { readLists, saveLists } from "./lists.ts";
@@ -46,8 +46,12 @@ export function along(desk: Desk): () => Content {
     async function missingBuckets(wanted: Program[]): Promise<Step[]> {
         const needed = new Set(wanted.filter(({ manager }) => manager === "scoop").map(({ source }) => source));
         if (needed.size === 0) return [];
-        const { buckets: here = [] } = await exported();
-        for (const { Name } of here) needed.delete(Name);
+        const has = await exported().catch((error) => {
+            // The programs of a Scoop that is broken or isn't here fail by themselves. Those of winget are installed.
+            if (!isForPerson(error)) throw error;
+        });
+        if (!has) return [];
+        for (const { Name } of has.buckets ?? []) needed.delete(Name);
         return [...needed].flatMap((name) => {
             const address = buckets.get(name);
             return address === undefined ? [] : addingBucket(name, address);

@@ -2,9 +2,9 @@
 
 import { aboutFrom, scoopFields } from "./about.ts";
 import type { Manager, Program } from "./program.ts";
-import { lastOf, outcomeOfScoop } from "./reasons.ts";
+import { errorIn, lastOf, outcomeOfScoop } from "./reasons.ts";
 import { powershellTable } from "./tables.ts";
-import { runs } from "./terminal.ts";
+import { runs, type Ended } from "./terminal.ts";
 import { say } from "./words.ts";
 
 /** What `scoop export` writes: JSON, which is all that Scoop has for other programs. */
@@ -35,13 +35,15 @@ export const scoop: Manager = {
                 isForAll: Info?.includes("Global install"),
             };
         });
-        return { programs, isOld: status.lines.some((line) => /^WARN .*out of date/.test(line)) };
+        return { programs, doubt: doubtOf(status), trouble: troubleOf(status) };
     },
 
     async find(words) {
-        // Scoop takes a pattern. Each word is meant as it is, with anything between two of them.
+        // Scoop takes a pattern, or shows its help when that is `-h`. Each word is meant as it is, with anything
+        // between two of them.
         const pattern = words
             .replaceAll(/[^\p{L}\p{N}\s_.+-]/gu, "")
+            .replace(/^[\s-]+/, "")
             .replaceAll(/[.+]/g, "\\$&")
             .trim();
         if (!pattern) return [];
@@ -68,13 +70,34 @@ export const scoop: Manager = {
     },
 };
 
+/** Why `scoop status` can have missed newer versions, if it can. */
+function doubtOf({ lines }: Ended): string {
+    if (lines.includes("Scoop is up to date.")) return "";
+    // Without the internet or Git it says neither, and goes by the lists that it has.
+    return lines.some((line) => /^WARN .*out of date/.test(line))
+        ? say("Scoop's lists of programs are old, so newer versions can be missing")
+        : say("Scoop couldn't look for new lists of programs, so newer versions can be missing");
+}
+
+/** What went wrong in `scoop status`, if anything did. */
+function troubleOf({ lines, code }: Ended): string {
+    const what = errorIn(lines) ?? (code === 0 ? "" : lastOf(lines));
+    return what && say("{name}: {what}", { name: scoop.title, what });
+}
+
 /** What Scoop has on this PC, and the buckets it is from. */
 export async function exported(): Promise<Exported> {
     const { lines } = await runs("scoop", ["export"]);
-    // An old one wrote a list for people, and one that is broken writes why.
+    // Its first line and its last one begin with a brace. What Scoop warns of can stand before them and after.
     const begin = lines.findIndex((line) => line.startsWith("{"));
-    if (begin < 0) throw new Error(say("Scoop doesn't say what it has: {reason}", { reason: lastOf(lines) }));
-    return JSON.parse(lines.slice(begin).join("\n"));
+    const end = lines.findLastIndex((line) => /^[{}]/.test(line));
+    try {
+        return JSON.parse(lines.slice(begin, end + 1).join("\n"));
+    } catch {
+        // An old one wrote a list for people. One that breaks off writes why below the beginning of its JSON.
+        const words = lines.filter((line) => !/^\s*["{}[\]]/.test(line));
+        throw new Error(say("Scoop doesn't say what it has: {reason}", { reason: lastOf(words) }));
+    }
 }
 
 const forAll = ({ isForAll }: Program) => (isForAll ? ["--global"] : []);

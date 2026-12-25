@@ -11,7 +11,7 @@ export interface Heard extends Known {
     isAsked: boolean;
     /** Whether it isn't on this PC. */
     isMissing: boolean;
-    /** Why it said nothing. */
+    /** Why it said nothing, or not all. */
     trouble: string;
     /** The terms that it wants the person to agree to first. */
     terms: string;
@@ -22,7 +22,7 @@ export interface Stock {
     scoop: Heard;
     /** Whether one of them is asked at this moment. */
     isAsked(): boolean;
-    /** Whether all is known: each that is on this PC has said what it knows, and there is one. */
+    /** Whether all is known: each that is on this PC has said what it knows, without a doubt, and there is one. */
     isKnown(): boolean;
     /** All programs that are known, by their names. */
     programs(): Program[];
@@ -63,7 +63,8 @@ export function stockOf(changed: () => void): Stock {
         isAsked: () => both.some(({ isAsked }) => isAsked),
         isKnown() {
             const here = both.filter(({ isMissing }) => !isMissing);
-            return here.length > 0 && here.every(({ isAsked, trouble, terms }) => !isAsked && !trouble && !terms);
+            const hasSaidAll = ({ isAsked, doubt, trouble, terms }: Heard) => !(isAsked || doubt || trouble || terms);
+            return here.length > 0 && here.every(hasSaidAll);
         },
         programs: () => programs().sort((one, other) => byName.compare(one.name, other.name)),
         here(program) {
@@ -76,5 +77,5 @@ export function stockOf(changed: () => void): Stock {
 }
 
 function nothing(): Heard {
-    return { programs: [], isOld: false, isCut: false, isAsked: false, isMissing: false, trouble: "", terms: "" };
+    return { programs: [], doubt: "", isCut: false, isAsked: false, isMissing: false, trouble: "", terms: "" };
 }

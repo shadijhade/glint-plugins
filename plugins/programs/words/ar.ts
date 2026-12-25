@@ -75,10 +75,13 @@ export const ar = {
     "I agree": "أوافق",
     "Its own installer failed, with the code {code}": "فشل برنامج التثبيت الخاص به، بالرمز {code}",
     "It didn't say why": "لم يذكر السبب",
-    "Scoop doesn't say what it has: {reason}": "لا يذكر Scoop ما لديه: {reason}",
-    "Looking for newer versions": "جارٍ البحث عن إصدارات أحدث",
     "Scoop's lists of programs are old, so newer versions can be missing":
         "قوائم برامج Scoop قديمة، لذا قد تنقصها إصدارات أحدث",
+    "Scoop couldn't look for new lists of programs, so newer versions can be missing":
+        "تعذر على Scoop البحث عن قوائم برامج جديدة، لذا قد لا تظهر إصدارات أحدث",
+    "{name}: {what}": "{name}: {what}",
+    "Scoop doesn't say what it has: {reason}": "لا يذكر Scoop ما لديه: {reason}",
+    "Looking for newer versions": "جارٍ البحث عن إصدارات أحدث",
     "Get new lists": "جلب قوائم جديدة",
     Newest: "الأحدث",
     "Open one to see what is new in it, or to skip it.": "افتح أحدها لمعرفة الجديد فيه أو لتخطيه.",
@@ -95,7 +98,6 @@ export const ar = {
     "Add this bucket to Scoop": "إضافة هذه المجموعة (bucket) إلى Scoop",
     "All is done": "اكتمل كل شيء",
     "{done} of {all} are done": "اكتمل {done} من {all}",
-    "{name}: {what}": "{name}: {what}",
     What: "الإجراء",
     State: "الحالة",
     "What came of it": "النتيجة",

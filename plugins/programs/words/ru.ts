@@ -76,10 +76,13 @@ export const ru = {
     "I agree": "Принимаю",
     "Its own installer failed, with the code {code}": "Её собственный установщик завершился с ошибкой {code}",
     "It didn't say why": "Причина не названа",
-    "Scoop doesn't say what it has: {reason}": "Scoop не сообщает, что у него есть: {reason}",
-    "Looking for newer versions": "Поиск новых версий",
     "Scoop's lists of programs are old, so newer versions can be missing":
         "Списки программ Scoop устарели, поэтому новых версий в них может не быть",
+    "Scoop couldn't look for new lists of programs, so newer versions can be missing":
+        "Scoop не удалось проверить наличие новых списков программ, поэтому новых версий здесь может не быть",
+    "{name}: {what}": "{name}: {what}",
+    "Scoop doesn't say what it has: {reason}": "Scoop не сообщает, что у него есть: {reason}",
+    "Looking for newer versions": "Поиск новых версий",
     "Get new lists": "Получить новые списки",
     Newest: "Новейшая",
     "Open one to see what is new in it, or to skip it.":
@@ -96,7 +99,6 @@ export const ru = {
     "Add this bucket to Scoop": "Добавить этот bucket в Scoop",
     "All is done": "Всё готово",
     "{done} of {all} are done": "Готово: {done} из {all}",
-    "{name}: {what}": "{name}: {what}",
     What: "Что",
     State: "Состояние",
     "What came of it": "Результат",

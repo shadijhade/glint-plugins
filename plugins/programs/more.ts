@@ -1,12 +1,12 @@
 // The list "Get more": what a search finds, and before one a few programs worth having.
 
-import { ui, type Content } from "glint";
+import { isForPerson, ui, type Content } from "glint";
 import { installButton, markOf, sourceOf } from "./alike.ts";
 import type { Desk } from "./desk.ts";
 import { look } from "./look.ts";
 import { menuOf } from "./menu.ts";
 import { PICKS } from "./picks.ts";
-import type { Program } from "./program.ts";
+import type { Manager, Program } from "./program.ts";
 import { scoop } from "./scoop.ts";
 import { MOST_FOUND, winget } from "./winget.ts";
 import { say } from "./words.ts";
@@ -24,6 +24,8 @@ interface Found {
     programs: Program[];
     /** Whether Scoop has looked, too, which takes it a while. */
     isWhole: boolean;
+    /** Why winget or Scoop couldn't look. */
+    troubles: string[];
 }
 
 const picks = PICKS.flatMap(({ kind, programs }) =>
@@ -44,15 +46,26 @@ export function more(desk: Desk): () => Content {
         found = undefined;
         if (!wanted) return;
         await desk.progress(say("Looking for “{words}”", { words: wanted }));
-        const programs = stock.winget.isMissing ? [] : await winget.find(wanted);
-        found = { words: wanted, programs, isWhole: stock.scoop.isMissing };
+        const begun: Found = { words: wanted, programs: [], isWhole: stock.scoop.isMissing, troubles: [] };
+        if (!stock.winget.isMissing) await searchIn(winget, begun);
+        found = begun;
         if (!found.isWhole) desk.inBackground(searchInScoop(found));
     }
 
     async function searchInScoop(found: Found) {
-        found.programs.push(...(await scoop.find(found.words)));
+        await searchIn(scoop, found);
         found.isWhole = true;
         desk.redraw();
+    }
+
+    /** Has `manager` look, too. One that fails doesn't stop the other. */
+    async function searchIn(manager: Manager, found: Found) {
+        try {
+            found.programs.push(...(await manager.find(found.words)));
+        } catch (error) {
+            if (!isForPerson(error)) throw error;
+            found.troubles.push(error.message);
+        }
     }
 
     function clear() {
@@ -70,9 +83,12 @@ export function more(desk: Desk): () => Content {
             menu: menuOf(desk),
         }) as const;
 
-    const results = ({ words, programs, isWhole }: Found): Content => [
+    const results = ({ words, programs, isWhole, troubles }: Found): Content => [
         !isWhole && ui.progress(say("Scoop is still looking")),
-        isWhole && programs.length === 0 && ui.note(say("Nothing was found for “{words}”", { words })),
+        troubles.map((trouble) => ui.note(trouble, "bad")),
+        isWhole &&
+            programs.length + troubles.length === 0 &&
+            ui.note(say("Nothing was found for “{words}”", { words })),
         programs.filter(({ manager }) => manager === "winget").length >= MOST_FOUND &&
             ui.text(say("There are more than these. Another word finds fewer.")),
         programs.length > 0 &&

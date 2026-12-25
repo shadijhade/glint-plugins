@@ -57,6 +57,7 @@ export const winget: Manager = {
         return {
             programs: programs.map((program) => ({ ...program, isTwice: isTwice(program) })),
             isCut: programs.length < listedOnce.length,
+            doubt: doubtOf(listed),
         };
     },
 
@@ -95,6 +96,14 @@ export const winget: Manager = {
 const only = ({ id, source }: Program) => ["--exact", "--id", id, ...(source ? ["--source", source] : [])];
 
 const isSame = (one: Program, other: Program) => one.id === other.id && one.version === other.version;
+
+/** Why winget can have missed newer versions, if it can. Above its list it says which of its sources it can't reach. */
+function doubtOf(listed: string[]): string {
+    const dashes = listed.findIndex((line) => line.startsWith("----"));
+    // “Failed in attempting to update the source: winget”. In all of its languages, the source is the last word.
+    const what = listed.find((line, at) => at < dashes && /[:：.]\s+'?[\w.-]+'?$/.test(line));
+    return what ? say("{name}: {what}", { name: winget.title, what }) : "";
+}
 
 /** An old winget has only 120 places for a row, and cuts the names that don't fit. */
 const isWhole = ({ id }: Program) => !id.endsWith("…");

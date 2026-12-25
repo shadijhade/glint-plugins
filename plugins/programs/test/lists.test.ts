@@ -200,6 +200,39 @@ test("nothing is said to be missing before Scoop has looked, too", async () => {
     assert.ok(page.rows.length > 0);
 });
 
+test("a search doesn't wait for a Scoop that can't look, and says why it can't", async () => {
+    const instead = { "scoop search": () => Promise.reject(new Error("scoop isn't on this PC")) };
+    const { glint } = await startPc({ winget: winget(), scoop: scoop(), instead });
+    const page = await glint.place("Programs");
+    await page.fill("Show", "Get more");
+    for (const [words, found] of [
+        ["firefox", ["Firefox"]],
+        ["nothing", []],
+    ] as const) {
+        await page.fill("Look for", words);
+        await page.press("Search");
+        await until(() => !page.blocks.some(({ progress }) => progress));
+        assert.deepEqual(page.texts, ["scoop isn't on this PC"]);
+        assert.deepEqual(
+            page.rows.map(([name]) => name),
+            found,
+        );
+    }
+    assert.deepEqual(glint.log, []);
+});
+
+test("what Scoop finds is there though winget can't look", async () => {
+    const instead = { "winget search": { code: 0x8a15004b } };
+    const { glint } = await startPc({ winget: winget(), scoop: scoop(), instead });
+    const page = await glint.place("Programs");
+    await page.fill("Show", "Get more");
+    await page.fill("Look for", "firefox");
+    await page.press("Search");
+    await until(() => page.rows.length > 0);
+    assert.deepEqual(page.rows, [["firefox", "162.0.1", "Scoop", null]]);
+    assert.deepEqual(page.texts, ["winget can't reach its sources. Look at your connection, then try again"]);
+});
+
 test("a search that finds more than there is room for says so", async () => {
     const tools = Array.from({ length: 200 }, (_, at) => ({ id: `Some.Tool${at}`, name: `Tool ${at}`, newest: "1.0" }));
     const { glint } = await startPc({ winget: tools });
@@ -247,6 +280,19 @@ test("what a person types isn't taken for a pattern or an option", async () => {
     const searches = asked.filter((command) => command.includes(" search "));
     assert.deepEqual(searches, [
         'winget search --query=--help & notepad++ (x64) " --count 200 --disable-interactivity',
-        "scoop search --help.*notepad\\+\\+.*x64",
+        "scoop search help.*notepad\\+\\+.*x64",
+    ]);
+
+    asked.length = 0;
+    for (const words of ["-h", "--"]) {
+        await page.fill("Look for", words);
+        await page.press("Search");
+        await until(() => page.texts.includes(`Nothing was found for “${words}”`));
+    }
+    // Of dashes alone nothing is left for Scoop.
+    assert.deepEqual(asked, [
+        "winget search --query=-h --count 200 --disable-interactivity",
+        "scoop search h",
+        "winget search --query=-- --count 200 --disable-interactivity",
     ]);
 });

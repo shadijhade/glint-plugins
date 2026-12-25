@@ -73,10 +73,13 @@ export const de = {
     "Its own installer failed, with the code {code}":
         "Sein eigenes Installationsprogramm ist mit dem Code {code} gescheitert",
     "It didn't say why": "Es hat keinen Grund genannt",
-    "Scoop doesn't say what it has: {reason}": "Scoop sagt nicht, was es hat: {reason}",
-    "Looking for newer versions": "Neuere Versionen werden gesucht",
     "Scoop's lists of programs are old, so newer versions can be missing":
         "Die Programmlisten von Scoop sind alt, daher können neuere Versionen fehlen",
+    "Scoop couldn't look for new lists of programs, so newer versions can be missing":
+        "Scoop konnte nicht nach neuen Programmlisten suchen, daher können neuere Versionen fehlen",
+    "{name}: {what}": "{name}: {what}",
+    "Scoop doesn't say what it has: {reason}": "Scoop sagt nicht, was es hat: {reason}",
+    "Looking for newer versions": "Neuere Versionen werden gesucht",
     "Get new lists": "Neue Listen holen",
     Newest: "Neueste",
     "Open one to see what is new in it, or to skip it.":
@@ -88,7 +91,6 @@ export const de = {
     "Add this bucket to Scoop": "Diesen Bucket zu Scoop hinzufügen",
     "All is done": "Alles ist erledigt",
     "{done} of {all} are done": "{done} von {all} sind erledigt",
-    "{name}: {what}": "{name}: {what}",
     What: "Was",
     State: "Stand",
     "What came of it": "Ergebnis",

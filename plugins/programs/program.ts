@@ -26,10 +26,12 @@ export interface Program {
 export interface Known {
     /** What is there. Those with a `newer` version can be updated. */
     programs: Program[];
-    /** Whether its lists are so old that newer versions can be missing. */
-    isOld?: boolean;
+    /** Why newer versions can be missing, if they can. */
+    doubt?: string;
     /** Whether it writes so little of long names that nobody could use them. The programs with those are missing. */
     isCut?: boolean;
+    /** What went wrong, when it could say only a part of what it knows. */
+    trouble?: string;
 }
 
 /** What came of an update, an installation or a removal. */

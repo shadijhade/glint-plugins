@@ -188,6 +188,24 @@ test("a program that is skipped stays out of the updates until the person wants 
     assert.deepEqual(glint.stored.get("skipped"), []);
 });
 
+test("a program that is here twice has a tick for each", async () => {
+    const runtime = (name: string, version: string, newest: string) => {
+        return { id: "Microsoft.DotNet.Runtime", name: `.NET Runtime ${name}`, version, newest };
+    };
+    const twice = [runtime("8 x64", "8.0.22", "8.0.23"), runtime("8 x86", "8.0.22", "8.0.23")];
+    const { glint } = await startPc({ winget: [...twice, runtime("10", "10.0.1", "10.0.2")] });
+    const page = await glint.place("Programs");
+    assert.deepEqual(page.ticked.table, [0, 1, 2]);
+    await page.untick(1);
+    assert.deepEqual(page.ticked.table, [0, 2]);
+    await page.untick(2);
+    assert.deepEqual(page.ticked.table, [0]);
+    // Another look finds the same ones.
+    await page.press("Look again");
+    await until(() => !page.blocks.some(({ progress }) => progress));
+    assert.deepEqual(page.ticked.table, [0]);
+});
+
 test("the menu of a program updates it alone, or skips it, whatever is ticked", async () => {
     const { glint, asked } = await startPc({ winget: winget(), scoop: scoop() });
     const page = await glint.place("Programs");
@@ -330,6 +348,7 @@ test("Scoop gets new lists when its own are old", async () => {
     const { glint, asked } = await startPc({ winget: [], scoop: scoop(), instead: { "scoop status": old } });
     const page = await glint.place("Programs");
     assert.ok(page.texts.includes("Scoop's lists of programs are old, so newer versions can be missing"));
+    assert.ok(!page.texts.includes("Everything is up to date"));
     await page.press("Get new lists");
     await until(() => page.buttons.includes("Back"));
     assert.deepEqual(changes(asked), ["scoop update"]);

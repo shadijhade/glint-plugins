@@ -32,7 +32,7 @@ export const pl = {
     "Remove…": "Usuń…",
     "Programs of winget.json": "Programy z winget.json",
     "Programs of Scoop.json": "Programy ze Scoop.json",
-    "Asking {manager} about “{name}”": "Pytanie {manager} o „{name}”",
+    "Asking {manager} about “{name}”": "Sprawdzanie „{name}” w {manager}",
     "On this PC": "Na tym komputerze",
     Folder: "Folder",
     "What is new": "Co nowego",
@@ -45,7 +45,7 @@ export const pl = {
         "Scoop usuwa folder programu. Ustawienia zostają na wypadek ponownej instalacji.",
     "Remove its settings, too": "Usuń także ustawienia",
     "Windows removes it with all that it has saved for itself.":
-        "System Windows usunie go wraz ze wszystkim, co zapisał na własny użytek.",
+        "System Windows usunie go wraz ze wszystkim, co program zapisał na własny użytek.",
     "Its own uninstaller does this, and can ask you something. What it saved often stays.":
         "Robi to jego własny program odinstalowujący, który może o coś zapytać. To, co program zapisał, często zostaje.",
     Remove: "Usuń",
@@ -76,10 +76,13 @@ export const pl = {
     "I agree": "Zgadzam się",
     "Its own installer failed, with the code {code}": "Jego własny instalator zakończył się błędem {code}",
     "It didn't say why": "Nie podano przyczyny",
-    "Scoop doesn't say what it has: {reason}": "Scoop nie mówi, co ma: {reason}",
-    "Looking for newer versions": "Szukanie nowszych wersji",
     "Scoop's lists of programs are old, so newer versions can be missing":
         "Listy programów Scoop są stare, więc może brakować nowszych wersji",
+    "Scoop couldn't look for new lists of programs, so newer versions can be missing":
+        "Scoop nie mógł poszukać nowych list programów, więc może brakować nowszych wersji",
+    "{name}: {what}": "{name}: {what}",
+    "Scoop doesn't say what it has: {reason}": "Scoop nie mówi, co ma: {reason}",
+    "Looking for newer versions": "Szukanie nowszych wersji",
     "Get new lists": "Pobierz nowe listy",
     Newest: "Najnowsza",
     "Open one to see what is new in it, or to skip it.":
@@ -96,7 +99,6 @@ export const pl = {
     "Add this bucket to Scoop": "Dodaj ten bucket do Scoop",
     "All is done": "Wszystko gotowe",
     "{done} of {all} are done": "Gotowe: {done} z {all}",
-    "{name}: {what}": "{name}: {what}",
     What: "Co",
     State: "Stan",
     "What came of it": "Wynik",
@@ -126,7 +128,7 @@ export const pl = {
         "System Windows poprosił o zgodę, a odpowiedź brzmiała „nie”",
     "This winget is too old. Update “App Installer” in the Microsoft Store":
         "Ten winget jest zbyt stary. Zaktualizuj „App Installer” w Microsoft Store",
-    "It was stopped": "Zostało zatrzymane",
+    "It was stopped": "Zatrzymano",
     "It couldn't be downloaded. Look at your connection, then try again":
         "Nie udało się go pobrać. Sprawdź połączenie i spróbuj ponownie",
     "It has nothing for this PC": "Nie ma nic dla tego komputera",

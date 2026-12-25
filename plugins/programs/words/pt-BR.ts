@@ -49,7 +49,7 @@ export const ptBR = {
     "Nothing was found for “{words}”": "Nada foi encontrado para “{words}”",
     "There are more than these. Another word finds fewer.": "Há mais do que estes. Outra palavra reduz os resultados.",
     "Programs worth having. They are free, and so is their code.":
-        "Programas que vale a pena ter. São livres, e o código deles também.",
+        "Programas que vale a pena ter. São gratuitos e de código aberto.",
     "What it is for": "Para que serve",
     "Look for": "Procurar",
     "A name, or what it is for": "Um nome ou para que serve",
@@ -71,10 +71,13 @@ export const ptBR = {
     "I agree": "Aceito",
     "Its own installer failed, with the code {code}": "O próprio instalador dele falhou, com o código {code}",
     "It didn't say why": "Ele não disse por quê",
-    "Scoop doesn't say what it has: {reason}": "O Scoop não diz o que tem: {reason}",
-    "Looking for newer versions": "Procurando versões mais recentes",
     "Scoop's lists of programs are old, so newer versions can be missing":
         "As listas de programas do Scoop são antigas, então podem faltar versões mais recentes",
+    "Scoop couldn't look for new lists of programs, so newer versions can be missing":
+        "O Scoop não conseguiu procurar listas de programas novas, então podem faltar versões mais recentes",
+    "{name}: {what}": "{name}: {what}",
+    "Scoop doesn't say what it has: {reason}": "O Scoop não diz o que tem: {reason}",
+    "Looking for newer versions": "Procurando versões mais recentes",
     "Get new lists": "Obter listas novas",
     Newest: "Mais recente",
     "Open one to see what is new in it, or to skip it.": "Abra um para ver o que há de novo nele ou para ignorá-lo.",
@@ -85,7 +88,6 @@ export const ptBR = {
     "Add this bucket to Scoop": "Adicionar este bucket ao Scoop",
     "All is done": "Tudo pronto",
     "{done} of {all} are done": "{done} de {all} prontos",
-    "{name}: {what}": "{name}: {what}",
     What: "O quê",
     State: "Estado",
     "What came of it": "Resultado",

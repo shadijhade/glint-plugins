@@ -67,6 +67,31 @@ test("a winget that is too old to write long names in full says that programs ar
     assert.deepEqual(page.rows, [["7-Zip", "26.06", "winget"]]);
 });
 
+test("a Scoop that breaks off in the middle of its list says so, and winget's programs are there", async () => {
+    const text = '{\r\n    "buckets": [\r\n        {\r\n            "Name": "main",\r\n';
+    for (const [errors, reason] of [
+        ["There is no memory left\r\n", "There is no memory left"],
+        ["", "It didn't say why"],
+    ]) {
+        const instead = { "scoop export": { text, code: 1, errors } };
+        const { glint } = await startPc({ winget: winget(), scoop: [], instead });
+        const page = await glint.place("Programs");
+        assert.ok(page.texts.includes(`Scoop doesn't say what it has: ${reason}`));
+        assert.deepEqual(page.rows, [["7-Zip", "26.01", "26.06", "winget"]]);
+        assert.deepEqual(glint.log, []);
+    }
+});
+
+test("what Scoop warns of before its list and after it isn't taken for a part of it", async () => {
+    const list = JSON.stringify({ apps: [{ Name: "ripgrep", Version: "15.1.0", Source: "main", Info: "" }] }, null, 4);
+    const text = `WARN  Something is old\r\n${list}\r\nWARN  Something else is, too\r\n`;
+    const { glint } = await startPc({ winget: [], scoop: [], instead: { "scoop export": text } });
+    const page = await glint.place("Programs");
+    assert.deepEqual(page.texts, ["Everything is up to date"]);
+    await page.fill("Show", "Installed");
+    assert.deepEqual(page.rows, [["ripgrep", "15.1.0", "Scoop"]]);
+});
+
 test("a Scoop that is broken says so, and nothing is called up to date then", async () => {
     const instead = { "scoop export": { text: "Get-Content: Access is denied.\r\n", code: 1 } };
     const { glint, asked } = await startPc({ winget: [], scoop: [], instead });

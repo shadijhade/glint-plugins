@@ -23,7 +23,8 @@ export function updates(desk: Desk): () => Content {
         return program.version ? 0 : 1;
     }
 
-    const placeOf = (program: Program) => `${groupOf(program)} ${keyOf(program)}`;
+    /** What tells a row from all others. A program can be here twice: in two versions, or as x64 and as x86. */
+    const placeOf = (program: Program) => [groupOf(program), keyOf(program), program.version, program.name].join(" ");
     const isTicked = (program: Program) => chosen.get(placeOf(program)) ?? groupOf(program) === 0;
 
     return () => {
@@ -43,8 +44,9 @@ export function updates(desk: Desk): () => Content {
 
         return [
             isAsked && ui.progress(say("Looking for newer versions")),
-            stock.scoop.isOld && [
-                ui.note(say("Scoop's lists of programs are old, so newer versions can be missing"), "warn"),
+            stock.winget.doubt && ui.note(stock.winget.doubt, "warn"),
+            stock.scoop.doubt && [
+                ui.note(stock.scoop.doubt, "warn"),
                 ui.button(say("Get new lists"), () => desk.start([renewing()]), { icon: "refresh-cw" }),
             ],
             newer.length > 0 && [

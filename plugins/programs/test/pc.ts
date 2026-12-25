@@ -150,7 +150,8 @@ function scoop(packages: Package[], [command, ...args]: string[]): Written {
             const line = (cells: string[]) => `${cells.map((cell) => cell.padEnd(18)).join("")}\r\n`;
             const heads = ["Name", "Installed Version", "Latest Version", "Info"];
             const rows = newer.map(({ id, version = "", newest = "", info = "" }) => line([id, version, newest, info]));
-            return `\r\n${line(heads)}${line(heads.map((head) => "-".repeat(head.length)))}${rows.join("")}\r\n`;
+            const table = `${line(heads)}${line(heads.map((head) => "-".repeat(head.length)))}${rows.join("")}`;
+            return `Scoop is up to date.\r\n\r\n${table}\r\n`;
         }
         case "search": {
             const found = packages.filter(({ id }) => new RegExp(args[0], "i").test(id));

@@ -42,10 +42,9 @@ const EXPORTED = `{
 	"WinGetVersion" : "1.30.320"
 }`;
 
-async function openList(
-    on: { winget?: Package[]; scoop?: Package[] },
-    files: Record<string, string | Uint8Array | null>,
-) {
+type On = Parameters<typeof startPc>[0];
+
+async function openList(on: On, files: Record<string, string | Uint8Array | null>) {
     const { glint, asked } = await startPc(on, { files, picks: ["C:\\Lists"] });
     const page = await glint.place("Programs");
     await page.fill("Show", "Take along");
@@ -197,6 +196,25 @@ test("a folder without a list says so, whatever else is in it", async () => {
         "C:\\Lists\\a.txt": EXPORTED,
     };
     await assert.rejects(openList({ winget: winget() }, files), /There is no list of programs in “Lists”/);
+});
+
+test("without a Scoop that works, what is from winget is installed, and the rest says why it isn't", async () => {
+    const apps = [{ Name: "ripgrep", Version: "15.0.0", Source: "main", Info: "" }];
+    const files = { "C:\\Lists\\a.json": EXPORTED, "C:\\Lists\\b.json": JSON.stringify({ apps }) };
+    const broken: On = { scoop: [], instead: { scoop: { text: "It is broken\r\n", code: 1 } } };
+    for (const [scoop, reason] of [
+        [{}, "scoop isn't on this PC"],
+        [broken, "It is broken"],
+    ] as const) {
+        const { page } = await openList({ winget: winget(), ...scoop }, files);
+        await page.tick(2);
+        await page.press("Install 2 programs");
+        await until(() => page.buttons.includes("Back"));
+        assert.deepEqual(page.rows, [
+            ["Mozilla.Firefox", "Install", { chip: "done", tone: "good" }, ""],
+            ["ripgrep", "Install", { chip: "failed", tone: "bad" }, reason],
+        ]);
+    }
 });
 
 test("programs of Scoop aren't ticked where there is no Scoop", async () => {

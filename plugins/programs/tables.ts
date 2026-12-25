@@ -16,13 +16,16 @@ const WIDE_BEYOND = /^(?!\p{Regional_Indicator})[\u{17000}-\u{1b2ff}\u{20000}-\u
 /** How winget's names for programs begin: `Mozilla.Firefox`, `9NP49GZ57VX6` in the Store, `ARP\…` for one from elsewhere. */
 const ID = /^(?:(?:ARP|MSIX)\\|\S+\.\S|[A-Z0-9]{12,}(?:\s|$)|\S+…)/;
 
+/** The heads of two words that Korean has. Versions such as `7.30 (55)` can have a blank just where these have it. */
+const TWO_WORDS = /사용 가능|장치 ID/g;
+
 const letters = new Intl.Segmenter();
 
 /** The tables of winget in `lines`. Their heads are in the language of Windows, and other lines can follow at once. */
 export function wingetTables(lines: string[]): Table[] {
     const dashes = lines.flatMap((line, at) => (at > 0 && /^-{4,}$/.test(line) ? [at] : []));
     return dashes.map((at, number) => {
-        const heads = placesOf(lines[at - 1]);
+        const heads = placesOf(lines[at - 1].replace(TWO_WORDS, (head) => head.replace(" ", "_")));
         const starts = heads.flatMap((_, place) => (beginsAt(heads, place) ? [place] : []));
         const next = dashes[number + 1] ?? lines.length + 1;
         const rows = rowsOf(lines.slice(at + 1, next - 1), starts[1]);

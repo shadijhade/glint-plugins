@@ -103,6 +103,15 @@ test("the heads can be in any language, and one of them can have two words", () 
     ]);
 });
 
+test("a version with a blank below that of its head is one version, also when no other row shows that", () => {
+    const rows = (heads: string, row: string) => wingetTables([heads, "-".repeat(row.length), row])[0].rows;
+    const zoom = ["Zoom", "Zoom.Zoom", "7.2", "7.30 (55)"];
+    assert.deepEqual(rows("이름 장치 ID   버전 사용 가능", "Zoom Zoom.Zoom 7.2  7.30 (55)"), [zoom]);
+    assert.deepEqual(rows("이름 장치 ID   버전 사용 가능 원본", "Zoom Zoom.Zoom 7.2  7.30 (55) winget"), [
+        [...zoom, "winget"],
+    ]);
+});
+
 test("programs that are from no source have names with spaces, and an older winget cuts long ones", () => {
     const [table] = wingetTables([
         "Name              Id                             Version",

@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Programs",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Updates, installs and removes what is on your PC, with winget and Scoop",
   "author": "Glint",
   "license": "MIT",
@@ -47,7 +47,7 @@
       "Programs": "Programy",
       "Updates, installs and removes what is on your PC, with winget and Scoop": "Aktualizuje, instaluje i usuwa programy na komputerze za pomocą winget i Scoop",
       "To look for programs, and to update, install and remove those you choose": "Aby szukać programów oraz aktualizować, instalować i usuwać te, które wybierzesz",
-      "To save the list of your programs in a folder you pick": "Aby zapisać listę Twoich programów w folderze, który wybierzesz",
+      "To save the list of your programs in a folder you pick": "Aby zapisać listę twoich programów w folderze, który wybierzesz",
       "To install programs from a list in a folder you pick": "Aby instalować programy z listy w folderze, który wybierzesz"
     },
     "pt-BR": {
