@@ -7,13 +7,13 @@ import { cursorOver } from "./cursor.ts";
 import { readExpression } from "./expressions.ts";
 import { columnAt } from "./names.ts";
 import { kept } from "./numbers.ts";
-import { type Compiled, type Context, newContext, newScope, type Place, type Plan, type Question } from "./plan.ts";
+import { type Compiled, type Context, newContext, newPlace, newScope, type Plan, type Question } from "./plan.ts";
 import { worked } from "./select.ts";
 
 /** Makes all columns of a table from the `plan` of those that the file holds. */
 export function planFormulas({ name, columns }: Formulated, plan: Plan, question: Question): Plan {
     function prepare(needed: readonly number[]): () => Rows {
-        const place: Place = { name, plan, needed: [], slots: [], doubles: new Set() };
+        const place = newPlace(name, plan);
         const context = newContext({ question, named: new Map() }, { ...newScope(), places: [place] });
         for (const { formula, ...column } of columns) if (formula) addFormula(column, formula, context);
         const values = needed.map((index) =>
@@ -31,18 +31,18 @@ export function planFormulas({ name, columns }: Formulated, plan: Plan, question
 
 /** Lets expressions find a column by its formula. It can use other columns with formulas, before it and behind it. */
 function addFormula(column: Column, formula: string, context: Context): void {
-    const { merged } = context.scope;
+    const { formulas } = context.scope;
     const key = column.name.toLowerCase();
-    merged.set(key, () => {
+    formulas.set(key, () => {
         // In the meantime there is no such column, so that a formula can't lead back to itself.
-        merged.delete(key);
+        formulas.delete(key);
         const { run } = compile(readExpression(cursorOver(formula)), context);
         const found: Compiled = {
             ...column,
             collation: column.collation ?? "BINARY",
             run: onceForEach((row) => kept(run(row), column.affinity)),
         };
-        merged.set(key, () => found);
+        formulas.set(key, () => found);
         return found;
     });
 }

@@ -1,6 +1,7 @@
 // Small numbers in runs, as Parquet writes levels and places in a dictionary. A run has either one number that comes
 // again and again, or numbers with only the bits that they need.
 
+import { broken } from "../../data/broken.ts";
 import { bitsAt, groupsAt } from "./bits.ts";
 
 /** Gives the next so many values. */
@@ -10,6 +11,7 @@ export type Taking<T> = (count: number) => ArrayLike<T>;
 export const widthOf = (most: number): number => 32 - Math.clz32(most);
 
 export function runsOf(bytes: Uint8Array, width: number): Taking<number> {
+    if (width > 32) throw broken();
     let at = 0;
     let left = 0;
     let repeated: number | null = null;
@@ -29,6 +31,7 @@ export function runsOf(bytes: Uint8Array, width: number): Taking<number> {
             repeated = bitsAt(bytes, end * 8, width);
             left = count;
             at = end + Math.ceil(width / 8);
+            if (at > bytes.length) throw broken();
         }
     }
 
@@ -41,9 +44,13 @@ export function runsOf(bytes: Uint8Array, width: number): Taking<number> {
             const end = Math.min(count, done + left);
             left -= end - done;
             if (repeated !== null) numbers.fill(repeated, done, end);
-            else
-                for (let index = done; index < end; index += 1, from += width)
+            else {
+                // Some programs leave out what only fills up the last group of eight, and nobody asks for that.
+                if (from + (end - done) * width > bytes.length * 8) throw broken();
+                for (let index = done; index < end; index += 1, from += width) {
                     numbers[index] = bitsAt(bytes, from, width);
+                }
+            }
             done = end;
         }
         return numbers;

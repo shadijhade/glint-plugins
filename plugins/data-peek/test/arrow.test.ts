@@ -149,6 +149,21 @@ test("a dictionary can grow from batch to batch, and in a stream another one can
     assert.deepEqual(tables.a.rows, [["Rome"], ["Oslo"], ["Lima"], ["Kyiv"]]);
 });
 
+test("a place that the dictionary doesn't have is broken, unless no value is there", async () => {
+    const words = [[{ id: 3, values: texts("", ["Oslo", "Rome"]) }]];
+    const cityAt = (place: number, isThere: boolean): Column => ({
+        type: 5,
+        dictionary: 3,
+        length: 1,
+        gaps: isThere ? 0 : 1,
+        parts: [bits([isThere]), numbers([place], 4)],
+    });
+    for (const place of [-1, 2]) {
+        await assert.rejects(rowsIn([cityAt(place, true)], { words }), { message: BROKEN });
+        assert.deepEqual(await rowsIn([cityAt(place, false)], { words }), [[null]]);
+    }
+});
+
 test("files and streams from before 2019 are read, whose messages have no mark", async () => {
     for (const isStream of [false, true]) {
         const columns = [wholes("a", [1, 2])];

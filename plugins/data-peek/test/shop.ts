@@ -1,5 +1,6 @@
 // A small shop for questions in SQL, and what answers them.
 
+import assert from "node:assert/strict";
 import type { Table } from "../data/table.ts";
 import { plain, type Plain, type Row } from "../data/values.ts";
 import { answerTo } from "../sql/ask.ts";
@@ -70,4 +71,11 @@ export async function answer(question: string, tables = SHOP): Promise<Answered>
     const all: Plain[][] = [];
     for await (const piece of rows()) all.push(...piece.map((row) => row.map(plain)));
     return { columns: columns.map(({ name }) => name), rows: all };
+}
+
+/** Compares expressions with their values as SQL writes them: 1, 1.0, 'text', X'00' or NULL. */
+export async function assertValues(expected: Record<string, string>): Promise<void> {
+    const expressions = Object.keys(expected);
+    const [row] = (await answer(`SELECT ${expressions.map((one) => `quote(${one})`).join(", ")}`)).rows;
+    assert.deepEqual(Object.fromEntries(expressions.map((expression, at) => [expression, row[at]])), expected);
 }

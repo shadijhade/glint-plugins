@@ -31,7 +31,8 @@ export function outputOf(size: number, packed: Uint8Array): Output {
 /** Puts bytes at the end as they are. */
 export function add(output: Output, from: Uint8Array, start: number, length: number): void {
     const { bytes, at } = output;
-    if (start + length > from.length || at + length > bytes.length) throw broken();
+    // A length that is cut off is NaN, and nothing holds for that.
+    if (!(start + length <= from.length && at + length <= bytes.length)) throw broken();
     if (length > 32) bytes.set(from.subarray(start, start + length), at);
     else for (let index = 0; index < length; index += 1) bytes[at + index] = from[start + index];
     output.at += length;
@@ -43,7 +44,8 @@ export function add(output: Output, from: Uint8Array, start: number, length: num
  */
 export function repeat(output: Output, back: number, length: number): void {
     const { bytes, at } = output;
-    if (back < 1 || back > at || at + length > bytes.length) throw broken();
+    // So it is with a way back that is cut off.
+    if (!(back >= 1 && back <= at && at + length <= bytes.length)) throw broken();
     if (length > 32 && back >= length) bytes.copyWithin(at, at - back, at - back + length);
     else for (let index = at; index < at + length; index += 1) bytes[index] = bytes[index - back];
     output.at += length;

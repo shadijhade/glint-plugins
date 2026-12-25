@@ -7,16 +7,16 @@ import { compile } from "./compile.ts";
 import { type Condition, conditionsOf, equality, filtered, isSteady, isWithin, passing, ready } from "./conditions.ts";
 import { join } from "./join.ts";
 import { Mistake } from "./mistake.ts";
-import { columnAt, columnIn, isSame } from "./names.ts";
+import { columnIn, type Found, reading, severalColumns } from "./names.ts";
 import {
     type Around,
-    type Compiled,
-    type Context,
     newContext,
+    newPlace,
     newScope,
     type Place,
     type Plan,
     type Question,
+    type Read,
     type Scope,
 } from "./plan.ts";
 import { planQuery } from "./query.ts";
@@ -92,11 +92,13 @@ export type Joined = { readonly places: ReadonlySet<Place> } & (
 /** Puts the tables into a scope, so that expressions find their columns. */
 export function enter(tree: Tree, around: Around, scope: Scope): Joined {
     if (tree.kind === "table") {
-        const place: Place = { name: tree.name, plan: tree.plan, needed: [], slots: [], doubles: new Set() };
+        const place = newPlace(tree.name, tree.plan);
         scope.places.push(place);
         return { kind: "place", place, places: new Set([place]) };
     }
     const { at, how } = tree;
+    // What stands in brackets doesn't know the tables before them.
+    const before = scope.places.splice(0);
     const left = enter(tree.left, around, scope);
     const right = enter(tree.right, around, scope);
     const places = left.places.union(right.places);
@@ -104,41 +106,42 @@ export function enter(tree: Tree, around: Around, scope: Scope): Joined {
     if (!on.every((condition) => isWithin(condition, places))) {
         throw new Mistake(at, say("ON can use only the tables that it joins"));
     }
-    const using = tree.isNatural ? commonNames(left.places, right.places) : tree.using;
+    const using = tree.isNatural ? commonNames(left, right, at) : tree.using;
     for (const name of using) {
         // A row that only the right side has shows the value of that side.
         const isEither = how === "right" || how === "full";
-        const sides = makeOne(name, at, left, right, isEither, scope).map((read) => {
+        const sides = makeOne(columnOn(left, name, at), columnOn(right, name, at), isEither).map((read) => {
             const context = newContext(around, scope);
             return { context, compiled: read(context) };
         });
         on.push(equality(sides[0], sides[1]));
+        // Several tables in brackets can have a column with this name.
+        for (const place of right.places) place.hidden.add(columnIn(place, name));
     }
+    scope.places.unshift(...before);
     return { kind: "join", how, left, right, on, places };
 }
 
-/** The names of columns that both sides have. */
-function commonNames(left: ReadonlySet<Place>, right: ReadonlySet<Place>): string[] {
-    const [names, others] = [left, right].map((side) =>
-        [...side].flatMap(({ plan, doubles }) => plan.columns.filter((_, index) => !doubles.has(index))),
-    );
-    return names.map(({ name }) => name).filter((name) => others.some((other) => isSame(name, other.name)));
+/** The names of columns that both sides have. One that a side has twice counts once, but not both can have it twice. */
+function commonNames(left: Joined, right: Joined, at: number): string[] {
+    const [columns, others] = [left, right].map(({ places }) => {
+        const all = [...places].flatMap(({ plan, doubles }) => plan.columns.filter((_, index) => !doubles.has(index)));
+        return Map.groupBy(all, ({ name }) => name.toLowerCase());
+    });
+    return [...columns].flatMap(([key, [{ name }, second]]) => {
+        const [found, another] = others.get(key) ?? [];
+        if (second && another) throw severalColumns({ at, name }, columnOn(left, name, at).place);
+        return found ? [name] : [];
+    });
 }
 
-type Read = (context: Context) => Compiled;
-
 /** Makes one of two columns with the same name, and gives what reads each of them. */
-function makeOne(name: string, at: number, left: Joined, right: Joined, isEither: boolean, scope: Scope): [Read, Read] {
-    const key = name.toLowerCase();
-    const reading = ({ place, column }: { place: Place; column: number }) => {
-        return (context: Context) => columnAt(place, column, context);
-    };
-    const first = scope.merged.get(key) ?? reading(columnOn(left, name, at));
-    const other = columnOn(right, name, at);
-    const second = reading(other);
+function makeOne(one: Found, other: Found, isEither: boolean): [Read, Read] {
+    // Each of them can stand for two already, in a join before this one or in brackets.
+    const [first, second] = [reading(one), reading(other)];
     other.place.doubles.add(other.column);
     if (isEither) {
-        scope.merged.set(key, (context) => {
+        one.place.eithers.set(one.column, (context) => {
             const [a, b] = [first(context), second(context)];
             return { ...a, run: (row) => a.run(row) ?? b.run(row) };
         });
@@ -146,7 +149,7 @@ function makeOne(name: string, at: number, left: Joined, right: Joined, isEither
     return [first, second];
 }
 
-function columnOn({ places }: Joined, name: string, at: number): { place: Place; column: number } {
+function columnOn({ places }: Joined, name: string, at: number): Found {
     for (const place of places) {
         const column = columnIn(place, name);
         if (column >= 0 && !place.doubles.has(column)) return { place, column };

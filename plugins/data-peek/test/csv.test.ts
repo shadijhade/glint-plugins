@@ -2,8 +2,11 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { texts } from "./arrow-columns.ts";
+import { arrow } from "./arrow.ts";
 import { utf8 } from "./bytes.ts";
 import { opened, openedInParts } from "./open.ts";
+import { parquet, TYPE } from "./parquet.ts";
 
 /** The columns and the rows of a table that is written like this. */
 async function tableIn(text: string) {
@@ -236,6 +239,22 @@ test("the rows are the same, wherever a part of the file ends", async () => {
     const whole = await opened("a.csv", text);
     assert.equal(whole.tables.a.rows.length, 4);
     for (const size of [1, 2, 3, 5, 7, 11]) assert.deepEqual(await openedInParts("a.csv", text, size), whole);
+});
+
+test("the first column can be called like a file of another kind begins", async () => {
+    for (const name of ["PARENT_ID", "PAR1", "ARROW1", "FEA1"]) {
+        const table = { columns: [`${name} integer`, "note text"], rows: [[1n, "é"]] };
+        assert.deepEqual(await tableIn(`${name},note\n1,é\n`), table);
+        assert.deepEqual((await opened("a.tsv", `${name}\tnote\r\n1\té`)).tables.a, table);
+    }
+});
+
+test("a file of another kind is opened as what it is, even if it is called a CSV file", async () => {
+    const file = await parquet([{ name: "id", kind: TYPE.int32 }], [{ id: 7 }]);
+    const { kind, tables } = await opened("a.csv", file);
+    assert.deepEqual([kind, tables.a.rows], ["Parquet", [[7n]]]);
+    assert.equal((await opened("a.csv", arrow([[texts("name", ["Ada"])]]))).kind, "Arrow");
+    assert.equal((await opened("a.csv", arrow([[texts("name", ["Ada"])]], { isStream: true }))).kind, "Arrow stream");
 });
 
 test("a file without a table says so", async () => {

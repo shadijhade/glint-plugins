@@ -1,6 +1,6 @@
 // Answers questions about the tables of files. This is the way into the engine.
 
-import { counting } from "../data/memory.ts";
+import { counting, shortage } from "../data/memory.ts";
 import { allOf, type Column, type Formulated, type Source, type Table, type View } from "../data/table.ts";
 import type { Rows } from "../data/values.ts";
 import { say } from "../words.ts";
@@ -48,6 +48,9 @@ function runningWith(watch: Watch): Running {
 async function* ending(rows: Rows, { end }: Running): Rows {
     try {
         yield* rows;
+    } catch (error) {
+        // It is about a text of more than 500 million letters.
+        throw error instanceof RangeError && /string length/.test(error.message) ? shortage() : error;
     } finally {
         end();
     }

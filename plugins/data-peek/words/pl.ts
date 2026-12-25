@@ -165,9 +165,19 @@ export const pl = {
     "Line {line} isn't JSON": "Wiersz {line} nie jest JSON-em",
     "More than one file has “{name}”. Say which one is meant, as in {example}":
         "„{name}” jest w więcej niż jednym pliku. Wskaż, o który chodzi, tak jak w {example}",
-    "There is no table “{name}”. There are {names}": "Nie ma tabeli „{name}”. Są: {names}",
+    "There is no table “{name}”. There are {names}": {
+        one: "Nie ma tabeli „{name}”. Jest tylko: {names}",
+        few: "Nie ma tabeli „{name}”. Są: {names}",
+        many: "Nie ma tabeli „{name}”. Są: {names}",
+        other: "Nie ma tabeli „{name}”. Są: {names}",
+    },
     "There is no table “{name}”, as the file has none": "Nie ma tabeli „{name}”, bo w pliku nie ma żadnych tabel",
-    "There is no file “{file}” here. There are {names}": "Nie ma tu pliku „{file}”. Są: {names}",
+    "There is no file “{file}” here. There are {names}": {
+        one: "Nie ma tu pliku „{file}”. Jest tylko: {names}",
+        few: "Nie ma tu pliku „{file}”. Są: {names}",
+        many: "Nie ma tu pliku „{file}”. Są: {names}",
+        other: "Nie ma tu pliku „{file}”. Są: {names}",
+    },
     "The view “{name}” can't be read. {reason}": "Nie można odczytać widoku „{name}”. {reason}",
     "There is no function “{name}”. Is “{like}” meant?": "Nie ma funkcji „{name}”. Czy chodzi o „{like}”?",
     "There is no function “{name}”": "Nie ma funkcji „{name}”",
@@ -221,12 +231,21 @@ export const pl = {
     "FROM names no “{table}”, but {names}": "FROM nie wymienia „{table}”, lecz {names}",
     "There is no column “{name}”. A text stands between single quotes: '{name}'":
         "Nie ma kolumny „{name}”. Tekst zapisuje się w pojedynczych cudzysłowach: '{name}'",
-    "There is no column “{name}”. There are {names}": "Nie ma kolumny „{name}”. Są: {names}",
+    "There is no column “{name}”. There are {names}": {
+        one: "Nie ma kolumny „{name}”. Jest tylko: {names}",
+        few: "Nie ma kolumny „{name}”. Są: {names}",
+        many: "Nie ma kolumny „{name}”. Są: {names}",
+        other: "Nie ma kolumny „{name}”. Są: {names}",
+    },
     "LIMIT and OFFSET take whole numbers": "LIMIT i OFFSET przyjmują liczby całkowite",
     "* stands for the columns of a table, and FROM names none": "* oznacza kolumny tabeli, a FROM nie wymienia żadnej",
     "FROM names no “{table}”": "FROM nie wymienia „{table}”",
-    "{number} means the column with this number, and there are {n}":
-        "{number} oznacza kolumnę o tym numerze, a kolumn jest {n}",
+    "{number} means the column with this number, and there are {n}": {
+        one: "{number} oznacza kolumnę o tym numerze, a jest tylko jedna",
+        few: "{number} oznacza kolumnę o tym numerze, a są tylko {n}",
+        many: "{number} oznacza kolumnę o tym numerze, a jest tylko {n}",
+        other: "{number} oznacza kolumnę o tym numerze, a jest tylko {n}",
+    },
     "ESCAPE takes one character": "ESCAPE przyjmuje jeden znak",
     "{word} would change the file, and files are only read here":
         "{word} zmieniłoby plik, a pliki są tu tylko odczytywane",
@@ -247,8 +266,12 @@ export const pl = {
         many: "Ten SELECT ma {n} kolumn, a pierwszy {first}",
         other: "Ten SELECT ma {n} kolumn, a pierwszy {first}",
     },
-    "Behind UNION, ORDER BY takes a column of the answer. There are {names}":
-        "Po UNION w ORDER BY może być tylko kolumna odpowiedzi. Są: {names}",
+    "Behind UNION, ORDER BY takes a column of the answer. There are {names}": {
+        one: "Po UNION w ORDER BY może być tylko kolumna odpowiedzi. Jest tylko: {names}",
+        few: "Po UNION w ORDER BY może być tylko kolumna odpowiedzi. Są: {names}",
+        many: "Po UNION w ORDER BY może być tylko kolumna odpowiedzi. Są: {names}",
+        other: "Po UNION w ORDER BY może być tylko kolumna odpowiedzi. Są: {names}",
+    },
     "A query that reads itself has no ORDER BY. Put it at the end of the question":
         "Zapytanie, które czyta samo siebie, nie ma ORDER BY. Umieść je na końcu całego zapytania",
     "This SELECT stands for one value, and it has {n} columns": {

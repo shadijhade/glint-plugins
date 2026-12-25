@@ -1,12 +1,12 @@
 // What SQL can take out of JSON: `data -> 'name'`, `json_extract(data, '$.list[0]')` and the like.
 
-import { cellFrom, partsOf, withoutSpaces } from "../data/json.ts";
+import { cellFrom, partsOf, textFrom, withoutSpaces } from "../data/json.ts";
 import type { Cell } from "../data/values.ts";
 import { say } from "../words.ts";
 import { numberOf, textOf } from "./numbers.ts";
 
-/** A step into JSON: a name, or the number of an element. One below 0 counts from the end. */
-type Step = string | number;
+/** A step into JSON: what a name can mean, the likeliest first, or an element's number. One below 0 is from the end. */
+type Step = readonly string[] | number;
 
 /** What stands at a path in JSON, as JSON or as the value that it is. It is `null` when nothing is there. */
 export function extract(json: Cell, path: Cell, as: "json" | "value"): Cell {
@@ -67,20 +67,21 @@ function find(json: string, steps: readonly Step[]): string | undefined {
         const isList = found[0] === "[";
         if (isList !== (typeof step === "number") || (!isList && found[0] !== "{")) return undefined;
         const parts = partsOf(found);
-        const part = typeof step === "number" ? parts.at(step) : parts.find(({ name }) => name === step);
+        const named = (wanted: string) => parts.find(({ name }) => name === wanted);
+        const part = typeof step === "number" ? parts.at(step) : step.map(named).find(Boolean);
         if (!part) return undefined;
         found = part.json;
     }
     return found;
 }
 
-const STEP = /\.(?:"((?:[^"\\]|\\.)*)"|([^.["]+))|\[(\d+)\]|\[#-(\d+)\]/y;
+const STEP = /\.(?:"((?:[^"\\]|\\.)*)"|([^.["]+))|\[(\d+)\]|\[#(-\d+)?\]/y;
 
 /** The steps of a path such as `$.orders[0].total`. After `->` it can also be only a name, a number or `[0]`. */
 function stepsOf(path: Cell): Step[] {
     if (typeof path !== "string") return [Number(numberOf(path))];
     if (path.startsWith("[") && path.endsWith("]")) return stepsOf(`$${path}`);
-    if (!path.startsWith("$")) return [path];
+    if (!path.startsWith("$")) return [[path]];
     const steps: Step[] = [];
     STEP.lastIndex = 1;
     while (STEP.lastIndex < path.length) {
@@ -89,10 +90,18 @@ function stepsOf(path: Cell): Step[] {
             const example = "$.orders[0].total";
             throw new Error(say("“{path}” is no path in JSON. One looks like {example}", { path, example }));
         }
-        const [, quoted, name, index, fromEnd] = step;
-        if (index !== undefined) steps.push(Number(index));
-        else if (fromEnd !== undefined) steps.push(-Number(fromEnd));
-        else steps.push(name ?? quoted);
+        const [, quoted, name, index, fromEnd = "0"] = step;
+        if (name !== undefined) steps.push([name]);
+        else if (quoted !== undefined) steps.push(namesIn(quoted));
+        else if (index !== undefined) steps.push(Number(index));
+        // #-1 is the last element, and # the place behind it, where there is none.
+        else steps.push(Number(fromEnd) || Infinity);
     }
     return steps;
+}
+
+/** What a name between quotes can be. It is written as in JSON, but somebody can mean a \ that stands there alone. */
+function namesIn(quoted: string): string[] {
+    const json = `"${quoted}"`;
+    return isJson(json) ? [textFrom(json), quoted] : [quoted];
 }

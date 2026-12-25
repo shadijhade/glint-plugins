@@ -1,6 +1,5 @@
 // Unpacks Snappy, without the frames that some programs put around it.
 
-import { broken } from "../data/broken.ts";
 import { add, outputOf, repeat, whole } from "./output.ts";
 
 export function unsnap(bytes: Uint8Array, size: number): Uint8Array<ArrayBuffer> {
@@ -34,7 +33,6 @@ export function unsnap(bytes: Uint8Array, size: number): Uint8Array<ArrayBuffer>
             case 3:
                 repeat(output, next(4), upper + 1);
         }
-        if (Number.isNaN(at)) throw broken();
     }
     return whole(output);
 }

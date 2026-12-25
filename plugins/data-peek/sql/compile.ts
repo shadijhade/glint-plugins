@@ -181,14 +181,16 @@ function compileLike({ how, of, pattern, escape }: Of<"like">, context: Context)
     const like = compile(pattern, context);
     const escaping = escape && compile(escape, context);
     // The pattern is the same for all rows as a rule, and is read once then.
-    let known: { readonly like: Cell; readonly fits: (text: string) => boolean } | undefined;
+    let known: { readonly like: Cell; readonly sign?: Cell; readonly fits: (text: string) => boolean } | undefined;
     const holds = (row: Row): Cell => {
         const value = text.run(row);
         const wanted = like.run(row);
-        if (value === null || wanted === null) return null;
-        if (known?.like !== wanted) {
-            const sign = escaping && textOf(escaping.run(row));
-            known = { like: wanted, fits: how === "GLOB" ? globbing(textOf(wanted)) : likeness(textOf(wanted), sign) };
+        const sign = escaping?.run(row);
+        if (value === null || wanted === null || sign === null) return null;
+        if (known?.like !== wanted || known.sign !== sign) {
+            const character = sign === undefined ? undefined : textOf(sign);
+            const fits = how === "GLOB" ? globbing(textOf(wanted)) : likeness(textOf(wanted), character);
+            known = { like: wanted, sign, fits };
         }
         return truth(known.fits(textOf(value)));
     };

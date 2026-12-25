@@ -126,6 +126,20 @@ test("frames of Zstandard follow one another, and those that say something else 
     assert.equal(utf8From(await unzstd(all, 14)), "no lessno less");
 });
 
+test("a way back that is cut off at the end is broken, though all bytes would be there", () => {
+    /** The letter A, and then what repeats it four times: the way back has one, two or four bytes in Snappy. */
+    const five: [unpack: typeof unsnap, packed: number[]][] = [
+        [unpackLz4, [0x10, 65, 1, 0]],
+        [unsnap, [5, 0, 65, 0x01, 1]],
+        [unsnap, [5, 0, 65, 0x0e, 1, 0]],
+        [unsnap, [5, 0, 65, 0x0f, 1, 0, 0, 0]],
+    ];
+    for (const [unpack, packed] of five) {
+        assert.equal(utf8From(unpack(Uint8Array.from(packed), 5)), "AAAAA");
+        assert.throws(() => unpack(Uint8Array.from(packed.slice(0, -1)), 5), { message: BROKEN });
+    }
+});
+
 /** Each way to unpack, with something for it and how long that gets. */
 type Way = (bytes: Uint8Array, size: number) => Uint8Array | Promise<Uint8Array>;
 const ways: [name: string, unpack: Way, packed: Bytes, size: number][] = [

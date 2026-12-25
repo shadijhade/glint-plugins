@@ -5,7 +5,7 @@ import { say } from "../words.ts";
 import { compile } from "./compile.ts";
 import { Mistake } from "./mistake.ts";
 import { isNumeric } from "./numbers.ts";
-import type { Compiled, Context, Place, Scope } from "./plan.ts";
+import type { Compiled, Context, Place, Read, Scope } from "./plan.ts";
 import type { Expression } from "./syntax.ts";
 
 /** How many names a mistake lists. */
@@ -36,10 +36,11 @@ export function borrow(found: Compiled, { scope }: Context, context: Context): C
 /** The column in the tables of one query, or in its answer if this part of the query can use that. */
 function columnHere(column: Named, context: Context): Compiled | undefined {
     const name = column.table === undefined ? column.name.toLowerCase() : "";
-    const merged = context.scope.merged.get(name);
-    if (merged) return merged(context);
+    const formula = context.scope.formulas.get(name);
+    if (formula) return formula(context);
     const [found, other] = findIn(context.scope, column);
     if (other) throw severalColumns(column, found.place);
+    if (found && column.table === undefined) return reading(found)(context);
     if (found) return columnAt(found.place, found.column, context);
     const result = context.results?.get(name);
     return result && compile(result, { ...context, results: undefined });
@@ -60,13 +61,18 @@ export function columnAt(place: Place, column: number, { scope, uses, question }
     return { run: (row) => row[slot], name, affinity: isLong ? "long" : affinity, collation, type };
 }
 
-type Found = { readonly place: Place; readonly column: number };
+export type Found = { readonly place: Place; readonly column: number };
 
-function findIn(scope: Scope, { table, name }: Named): Found[] {
+/** What reads a column that is named without its table, or that stands for *. */
+export const reading = ({ place, column }: Found): Read =>
+    place.eithers.get(column) ?? ((context) => columnAt(place, column, context));
+
+/** The columns that a name can mean. */
+export function findIn(scope: Scope, { table, name }: Named): Found[] {
     return scope.places
         .filter((place) => table === undefined || isSame(place.name, table))
         .map((place) => ({ place, column: columnIn(place, name) }))
-        .filter(({ place, column }) => column >= 0 && (table !== undefined || !place.doubles.has(column)));
+        .filter(({ place, column }) => column >= 0 && (table !== undefined || !place.hidden.has(column)));
 }
 
 /** The number of the column with this name, or -1. One that is written exactly like it goes first. */
@@ -78,7 +84,7 @@ export function columnIn({ plan: { columns, hasRowid } }: Place, name: string): 
 
 export const isSame = (name: string, other: string): boolean => name.toLowerCase() === other.toLowerCase();
 
-function severalColumns({ at, name }: Named, { name: table }: Place): Mistake {
+export function severalColumns({ at, name }: Pick<Named, "at" | "name">, { name: table }: Place): Mistake {
     const example = `${table}.${name}`;
     return new Mistake(
         at,

@@ -5,7 +5,7 @@ import type { Row } from "../data/values.ts";
 import { say } from "../words.ts";
 import { compile } from "./compile.ts";
 import { Mistake } from "./mistake.ts";
-import { columnAt, isSame } from "./names.ts";
+import { columnAt, findIn, isSame, reading } from "./names.ts";
 import { orderBy } from "./order.ts";
 import type { Compiled, Context, Scope } from "./plan.ts";
 import type { Expression, Order, Result } from "./syntax.ts";
@@ -15,6 +15,8 @@ type Output = {
     readonly name?: string;
     /** What it is worked out of, if it has a name that other parts of the query can use. */
     readonly named?: Expression;
+    /** The name of the column of a table, if * stands for it. */
+    readonly column?: string;
     readonly compile: (context: Context) => Compiled;
 };
 
@@ -33,7 +35,7 @@ export function outputsOf(results: readonly Result[], scope: Scope): Output[] {
 }
 
 /** The columns that * stands for, or `orders.*`. */
-function allColumns({ at, table }: Extract<Result, { kind: "all" }>, { places, merged }: Scope): Output[] {
+function allColumns({ at, table }: Extract<Result, { kind: "all" }>, { places }: Scope): Output[] {
     const wanted = places.filter((place) => table === undefined || isSame(place.name, table));
     if (wanted.length === 0) {
         if (table === undefined) throw new Mistake(at, say("* stands for the columns of a table, and FROM names none"));
@@ -41,9 +43,8 @@ function allColumns({ at, table }: Extract<Result, { kind: "all" }>, { places, m
     }
     return wanted.flatMap((place) =>
         place.plan.columns.flatMap(({ name }, column): Output[] => {
-            if (table !== undefined) return [{ compile: (context) => columnAt(place, column, context) }];
-            if (place.doubles.has(column)) return [];
-            return [{ compile: merged.get(name.toLowerCase()) ?? ((context) => columnAt(place, column, context)) }];
+            if (table !== undefined) return [{ column: name, compile: (context) => columnAt(place, column, context) }];
+            return place.doubles.has(column) ? [] : [{ column: name, compile: reading({ place, column }) }];
         }),
     );
 }
@@ -82,7 +83,7 @@ export function valuesOf(
     const extras: Compiled[] = [];
     const terms = orders.map((order) => {
         const { value, collation } = withoutCollation(order.value);
-        const output = outputMeant(value, outputs);
+        const output = outputMeant(value, outputs, context.scope);
         if (output === undefined) return { compiled: compile(order.value, context), collation, place: -1 };
         if (!places.includes(output)) {
             places.push(output);
@@ -108,10 +109,14 @@ function withoutCollation(value: Expression): { value: Expression; collation?: C
     return value.kind === "collate" ? { value: value.of, collation: value.collation } : { value };
 }
 
-/** The column that ORDER BY means by a number, or by a name that AS has given it. */
-function outputMeant(value: Expression, outputs: readonly Output[]): number | undefined {
+/** The column that ORDER BY means by a number or a name, if it isn't simply one of a table. */
+function outputMeant(value: Expression, outputs: readonly Output[], scope: Scope): number | undefined {
     const place = placeOf(value, outputs.length);
     if (place !== undefined || value.kind !== "column" || value.table !== undefined) return place;
-    const index = outputs.findIndex(({ name, named }) => named && name !== undefined && isSame(name, value.name));
+    const named = outputs.findIndex(({ name, named }) => named && name !== undefined && isSame(name, value.name));
+    if (named >= 0) return named;
+    // Of several tables' columns with this name, it is the first that * stands for.
+    if (findIn(scope, value).length < 2) return undefined;
+    const index = outputs.findIndex(({ column }) => column !== undefined && isSame(column, value.name));
     return index < 0 ? undefined : index;
 }

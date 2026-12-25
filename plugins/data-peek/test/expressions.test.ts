@@ -1,16 +1,8 @@
 // Tests what expressions give in questions. All expected values are those of SQLite 3.50.4, by the module `sqlite3` of
 // Python 3.13, which was asked for the same `quote(…)`.
 
-import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer } from "./shop.ts";
-
-/** Compares expressions with their values as SQL writes them: 1, 1.0, 'text', X'00' or NULL. */
-async function assertValues(expected: Record<string, string>): Promise<void> {
-    const expressions = Object.keys(expected);
-    const [row] = (await answer(`SELECT ${expressions.map((one) => `quote(${one})`).join(", ")}`)).rows;
-    assert.deepEqual(Object.fromEntries(expressions.map((expression, at) => [expression, row[at]])), expected);
-}
+import { assertValues } from "./shop.ts";
 
 test("whole numbers divide without decimals, and those that are too large become real", () =>
     assertValues({

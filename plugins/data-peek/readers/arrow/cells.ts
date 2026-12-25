@@ -30,7 +30,7 @@ export async function cellsOf(vector: Vector, from: number, to: number, dictiona
     return made(count, (index) => {
         if (!isThere(index)) return null;
         const place = Number(found[index]);
-        if (!(place < values.length)) throw broken();
+        if (!(place >= 0 && place < values.length)) throw broken();
         return values[place];
     });
 }

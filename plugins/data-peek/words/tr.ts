@@ -112,9 +112,15 @@ export const tr = {
     "Line {line} isn't JSON": "{line}. satır JSON değil",
     "More than one file has “{name}”. Say which one is meant, as in {example}":
         "Birden fazla dosyada “{name}” var. Hangisi olduğunu {example} örneğindeki gibi belirtin",
-    "There is no table “{name}”. There are {names}": "“{name}” adlı tablo yok. Olanlar: {names}",
+    "There is no table “{name}”. There are {names}": {
+        one: "“{name}” adlı tablo yok. Yalnızca şu var: {names}",
+        other: "“{name}” adlı tablo yok. Olanlar: {names}",
+    },
     "There is no table “{name}”, as the file has none": "“{name}” adlı tablo yok, çünkü dosyada hiç tablo yok",
-    "There is no file “{file}” here. There are {names}": "Burada “{file}” adlı dosya yok. Olanlar: {names}",
+    "There is no file “{file}” here. There are {names}": {
+        one: "Burada “{file}” adlı dosya yok. Yalnızca şu var: {names}",
+        other: "Burada “{file}” adlı dosya yok. Olanlar: {names}",
+    },
     "The view “{name}” can't be read. {reason}": "“{name}” görünümü okunamıyor. {reason}",
     "There is no function “{name}”. Is “{like}” meant?": "“{name}” adlı işlev yok. “{like}” mi demek istediniz?",
     "There is no function “{name}”": "“{name}” adlı işlev yok",
@@ -156,7 +162,10 @@ export const tr = {
     "FROM names no “{table}”, but {names}": "FROM “{table}” değil, {names} belirtiyor",
     "There is no column “{name}”. A text stands between single quotes: '{name}'":
         "“{name}” sütunu yok. Bir metin tek tırnak içinde yazılır: '{name}'",
-    "There is no column “{name}”. There are {names}": "“{name}” sütunu yok. Olanlar: {names}",
+    "There is no column “{name}”. There are {names}": {
+        one: "“{name}” sütunu yok. Yalnızca şu var: {names}",
+        other: "“{name}” sütunu yok. Olanlar: {names}",
+    },
     "LIMIT and OFFSET take whole numbers": "LIMIT ve OFFSET tam sayı alır",
     "* stands for the columns of a table, and FROM names none":
         "* bir tablonun sütunlarını belirtir, FROM ise hiç tablo belirtmiyor",
@@ -183,8 +192,10 @@ export const tr = {
         one: "Bu SELECT'te {n} sütun var, ilkinde ise {first}",
         other: "Bu SELECT'te {n} sütun var, ilkinde ise {first}",
     },
-    "Behind UNION, ORDER BY takes a column of the answer. There are {names}":
-        "UNION ardından ORDER BY, yanıtın bir sütununu alır. Olanlar: {names}",
+    "Behind UNION, ORDER BY takes a column of the answer. There are {names}": {
+        one: "UNION ardından ORDER BY, yanıtın bir sütununu alır. Yalnızca şu var: {names}",
+        other: "UNION ardından ORDER BY, yanıtın bir sütununu alır. Olanlar: {names}",
+    },
     "A query that reads itself has no ORDER BY. Put it at the end of the question":
         "Kendini okuyan bir sorguda ORDER BY olmaz. Onu tüm sorgunun sonuna koyun",
     "This SELECT stands for one value, and it has {n} columns":

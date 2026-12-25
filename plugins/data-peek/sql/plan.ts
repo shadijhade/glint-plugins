@@ -49,13 +49,17 @@ export type Place = {
     readonly slots: number[];
     /** Columns that a table before this one has, too, and that USING has made one of. */
     readonly doubles: Set<number>;
+    /** Columns that are found only with the table's name, as the name alone means the one that USING has made. */
+    readonly hidden: Set<number>;
+    /** Columns that show the value of a later table where they have none, as an outer join with USING has made them. */
+    readonly eithers: Map<number, Read>;
 };
 
 /** What the rows of a query are made of. */
 export type Scope = {
     readonly places: Place[];
-    /** Columns by name that take more than one of a table: two that a join has made one, or one with a formula. */
-    readonly merged: Map<string, (context: Context) => Compiled>;
+    /** Columns that the file has only formulas for, by their names in small letters. */
+    readonly formulas: Map<string, Read>;
     /** How many values a row has. It grows while the expressions find their columns. */
     width: number;
     /** The row that the query is at, for the queries inside it. */
@@ -111,7 +115,20 @@ export type Compiled = {
     readonly type: string;
 };
 
-export const newScope = (): Scope => ({ places: [], merged: new Map(), width: 0, row: [] });
+/** What gives a column to an expression that names it. */
+export type Read = (context: Context) => Compiled;
+
+export const newScope = (): Scope => ({ places: [], formulas: new Map(), width: 0, row: [] });
+
+export const newPlace = (name: string, plan: Plan): Place => ({
+    name,
+    plan,
+    needed: [],
+    slots: [],
+    doubles: new Set(),
+    hidden: new Set(),
+    eithers: new Map(),
+});
 
 /** An expression whose value has no type of its own. A COLLATE in one of its parts goes for all of it. */
 export function working(run: (row: Row) => Cell, parts: readonly Compiled[] = []): Compiled {

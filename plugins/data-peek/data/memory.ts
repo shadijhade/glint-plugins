@@ -11,6 +11,11 @@ const MOST_BYTES = 150 * 2 ** 20;
 /** Marks the error that says so. */
 const SHORTAGE = Symbol("There isn't enough memory");
 
+export function shortage(): Error {
+    const sentence = "There isn't enough memory for so much at once. Ask with SQL for fewer rows or columns";
+    return new Error(say(sentence), { cause: SHORTAGE });
+}
+
 /** Whether something ended because it needed too much memory, so that less of it may still work. */
 export const isShortage = (error: unknown): boolean => error instanceof Error && error.cause === SHORTAGE;
 
@@ -63,10 +68,7 @@ export function counting(): Keeping {
                 grow(bytes) {
                     size += bytes;
                     add(bytes);
-                    if (left() >= 0) return;
-                    const sentence =
-                        "There isn't enough memory for so much at once. Ask with SQL for fewer rows or columns";
-                    throw new Error(say(sentence), { cause: SHORTAGE });
+                    if (left() < 0) throw shortage();
                 },
                 hold: ({ buffer }) => change(buffer),
                 clear() {

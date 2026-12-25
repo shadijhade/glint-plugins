@@ -2,7 +2,7 @@
 
 import type { Item } from "glint";
 import { asBroken, guarded } from "../data/broken.ts";
-import { utf8From, viewOf } from "../data/bytes.ts";
+import { NO_TEXT, utf8From, viewOf } from "../data/bytes.ts";
 import { shortName } from "../data/names.ts";
 import type { Source, Table } from "../data/table.ts";
 import { say } from "../words.ts";
@@ -35,14 +35,19 @@ const carefully = (table: Table): Table => ({ ...table, rows: (columns) => guard
 
 type Opener = (item: Item, search: Search) => Promise<Source>;
 
+/** The types of files that are written as texts. */
+const TEXTS = ["csv", "tsv", "json", "jsonl", "ndjson"];
+
 /** What is in the file goes before what it is called, as people rename files. */
 function openerOf({ type }: Item, head: Uint8Array): Opener {
     const mark = utf8From(head.subarray(0, 16));
     if (mark === "SQLite format 3\0") return openSqlite;
-    if (/^PAR[1E]/.test(mark)) return openParquet;
+    // The first column of a text can be called PARENT. In Parquet and Arrow files, bytes that no text has follow.
+    const isText = TEXTS.includes(type) && mark.search(NO_TEXT) < 0;
+    if (!isText && /^PAR[1E]/.test(mark)) return openParquet;
     // A stream begins with a mark of four bytes, or with the length of its first message in older ones.
     const isStream = head.length > 8 && viewOf(head).getUint32(0, true) === 0xffffffff;
-    if (/^(?:ARROW1|FEA1)/.test(mark) || isStream) return openArrow;
+    if (isStream || (!isText && /^(?:ARROW1|FEA1)/.test(mark))) return openArrow;
     switch (type) {
         case "csv":
         case "tsv":
