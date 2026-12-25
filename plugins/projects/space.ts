@@ -1,8 +1,9 @@
 // Measures what the tools of projects can make again. What Git keeps isn't among that: somebody wanted it to stay.
 
-import { itemAt, type Item } from "glint";
+import { type Item } from "glint";
 import { keptIn } from "./repository.ts";
 import { type Build, type Found } from "./scan.ts";
+import { findOut } from "./there.ts";
 
 /** What one tool can make again in a project. */
 export interface Spare {
@@ -43,8 +44,11 @@ export async function measure({ root, path, worked, builds }: Found, hasGit: boo
     const sure: Build[] = [];
     for (const [repositoryAt, some] of Map.groupBy(builds, ({ repositoryAt }) => repositoryAt)) {
         // Where none was seen, one can still begin above the folder that was looked through.
-        const isKept = hasGit ? await keptIn(repositoryAt ?? path) : repositoryAt ? undefined : () => false;
-        if (!isKept) {
+        const at = repositoryAt ?? path;
+        const withoutGit = repositoryAt ? undefined : () => false;
+        const isKept = hasGit ? await findOut({ root, path: at }, () => keptIn(at)) : withoutGit;
+        if (isKept === "gone") continue;
+        if (!isKept || isKept === "unreadable") {
             space.unsure = [path];
             continue;
         }
@@ -53,7 +57,7 @@ export async function measure({ root, path, worked, builds }: Found, hasGit: boo
     }
     for (const [by, some] of Map.groupBy(sure, ({ by }) => by)) {
         const folders = [];
-        for (const { item } of some) folders.push({ item, size: await bytesIn(item) });
+        for (const { item } of some) folders.push({ item, size: await bytesIn(item, root) });
         const changed = Math.max(worked, ...some.map(({ item }) => item.modified.getTime()));
         const isOld = changed < Date.now() - MONTH;
         space.spares.push({ path, root, by, folders: folders.filter(({ size }) => size > 0), changed, isOld });
@@ -61,13 +65,8 @@ export async function measure({ root, path, worked, builds }: Found, hasGit: boo
     return space;
 }
 
-async function bytesIn(folder: Item): Promise<number> {
-    try {
-        const { size } = await folder.total();
-        return size;
-    } catch (error) {
-        // A tool that is at work can have deleted it by now.
-        if (await itemAt(folder.path)) throw error;
-        return 0;
-    }
+/** How many bytes are in a `folder`. A tool that is at work can have deleted it by now. */
+async function bytesIn(folder: Item, root: Item): Promise<number> {
+    const total = await findOut({ root, path: folder.path }, () => folder.total());
+    return typeof total === "string" ? 0 : total.size;
 }

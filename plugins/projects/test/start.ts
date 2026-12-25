@@ -40,9 +40,11 @@ interface World extends Options {
     repositories?: Record<string, Repository>;
     /** Gets the arguments of each Git that was started. */
     calls?: string[][];
+    /** Is called with the folder that Git is asked about, right before it answers. */
+    asked?(folder?: string): void;
 }
 
-export function start({ files, repositories = {}, calls = [], ...options }: World): Promise<Glint> {
+export function start({ files, repositories = {}, calls = [], asked, ...options }: World): Promise<Glint> {
     const all: World["files"] = { [`${ROOT}\\`]: null };
     // That of a submodule or a worktree is a file, which the test has.
     for (const path of Object.keys(repositories)) {
@@ -51,6 +53,7 @@ export function start({ files, repositories = {}, calls = [], ...options }: Worl
     for (const [path, file] of Object.entries(files)) all[/^\w:/.test(path) ? path : `${ROOT}\\${path}`] = file;
     const git = (args: string[], about: Started) => {
         calls.push(args);
+        asked?.(about.folder);
         return answer(repositories, args, about);
     };
     return startGlint({ plugin, manifest, files: all, picked: [ROOT], programs: { git }, ...options });

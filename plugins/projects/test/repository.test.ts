@@ -27,10 +27,26 @@ test("a file with another name is one change, though Git writes two names for it
 
 test("before its first commit, a repository has nothing to push", async () => {
     const status = ["# branch.oid (initial)", "# branch.head main", "1 A. N... 000000 100644 100644 0000 9c59 a.txt"];
-    const { branch, changes, toPush, calls } = await shown({ status, ahead: 7 });
+    const { branch, changes, toPush, calls } = await shown({ status });
     assert.deepEqual([branch, changes, toPush], ["main", 1, null]);
     // There is no HEAD, and Git would fail for that.
-    assert.ok(!calls.some((args) => args.includes("rev-list")));
+    assert.ok(!calls.flat().includes("HEAD"));
+});
+
+test("on a new branch without a commit, what the other branches have to push still counts", async () => {
+    const { branch, toPush, calls } = await shown({
+        status: ["# branch.oid (initial)", "# branch.head pages"],
+        ahead: 4,
+    });
+    assert.deepEqual([branch, toPush], ["pages", 4]);
+    assert.ok(!calls.flat().includes("HEAD"));
+});
+
+test("a server counts only when the repository itself has it, not the person's settings for all of them", async () => {
+    const none = { chip: "no server", tone: "bad" };
+    for (const [scope, toPush] of Object.entries({ system: none, global: none, local: 5, worktree: 5 })) {
+        assert.deepEqual((await shown({ settings: [scope, "remote.origin.url"], ahead: 5 })).toPush, toPush);
+    }
 });
 
 test("no program is run that a repository names in its settings", async () => {

@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Projects",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
   "author": "Glint",
   "license": "MIT",
@@ -58,7 +58,7 @@
     },
     "pl": {
       "Projects": "Projekty",
-      "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Pokazuje Twój kod i to, co nie ma jeszcze commitu lub nie zostało wypchnięte, oraz zwalnia miejsce zajęte przez kompilacje i pakiety",
+      "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Pokazuje twój kod i to, co nie ma jeszcze commitu lub nie zostało wypchnięte, oraz zwalnia miejsce zajęte przez kompilacje i pakiety",
       "Free up space…": "Zwolnij miejsce…",
       "To find the projects in the folders that you pick": "Aby znajdować projekty w folderach, które wybierzesz",
       "To find what can be made again in a folder that you choose": "Aby znaleźć to, co można utworzyć ponownie w folderze, który wybierzesz",
@@ -85,12 +85,12 @@
     },
     "tr": {
       "Projects": "Projeler",
-      "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Kodlarınızı, henüz commit edilmemiş ya da gönderilmemiş olanlarla birlikte listeler; derlemelerin ve paketlerin kapladığı alanı boşaltır",
+      "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take": "Kodlarınızı, henüz commit edilmemiş ya da push edilmemiş olanlarla birlikte listeler; derlemelerin ve paketlerin kapladığı alanı boşaltır",
       "Free up space…": "Yer aç…",
       "To find the projects in the folders that you pick": "Seçtiğiniz klasörlerdeki projeleri bulmak için",
       "To find what can be made again in a folder that you choose": "Seçtiğiniz bir klasörde yeniden oluşturulabilecek olanları bulmak için",
       "To suggest what goes to the Recycle Bin": "Geri Dönüşüm Kutusu'na gidecekleri önermek için",
-      "To ask Git what isn't committed or pushed, and which folders it keeps": "Nelerin commit edilmediğini ya da gönderilmediğini ve hangi klasörleri izlediğini Git'e sormak için"
+      "To ask Git what isn't committed or pushed, and which folders it keeps": "Nelerin commit edilmediğini ya da push edilmediğini ve hangi klasörleri izlediğini Git'e sormak için"
     },
     "zh-CN": {
       "Projects": "项目",

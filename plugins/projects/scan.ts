@@ -1,6 +1,6 @@
 // Goes through a folder with projects, and finds which there are and what their tools can make again.
 
-import { find, type Item } from "glint";
+import { find, isForPerson, itemAt, type Item } from "glint";
 import { BUILD_NAMES, BUILD_SIGNS, makerOf, type Made } from "./builds.ts";
 import { KIND_SIGNS, isCode, kindOf, mainKinds } from "./kinds.ts";
 import { folderOf, isInstalled } from "./paths.ts";
@@ -61,13 +61,19 @@ export async function scan(root: Item, seen: (files: number) => Promise<void>): 
     let count = 0;
     for (const folder of left) {
         const suspects: Item[] = [];
-        for await (const item of find(folder, { skip })) {
-            if ((count += 1) % MANY === 0) await seen(count);
-            // What a link leads to is somewhere else, and is found there.
-            if (item.isLink) continue;
-            const about = note(folders, item);
-            if (item.name === ".git" && !item.isFolder) about.gitFile = await begin(item);
-            if (item.isFolder && BUILD_NAMES.has(item.name.toLowerCase())) suspects.push(item);
+        try {
+            for await (const item of find(folder, { skip })) {
+                if ((count += 1) % MANY === 0) await seen(count);
+                // What a link leads to is somewhere else, and is found there.
+                if (item.isLink) continue;
+                const about = note(folders, item);
+                if (item.name === ".git" && !item.isFolder) about.gitFile = await begin(item);
+                if (item.isFolder && BUILD_NAMES.has(item.name.toLowerCase())) suspects.push(item);
+            }
+        } catch (error) {
+            // A search passes over the folders that nobody can read. So does this where it goes on in one of them, but
+            // not where the whole drive was unplugged: nothing that was known of it may be forgotten.
+            if (folder === root || !isForPerson(error) || !(await itemAt(root.path))) throw error;
         }
         for (const item of suspects.filter(({ parent }) => !isInstalled(parent))) {
             // What is beside it is only known now, as the items come in no order.

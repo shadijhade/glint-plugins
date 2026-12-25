@@ -14,6 +14,8 @@ export interface State {
     /** How many commits are on no server, and how many the server had at the last fetch that aren't here. */
     toPush: number;
     toPull: number;
+    /** Whether Git can't read one of its submodules, so that there can be more of all this. */
+    isPartial?: boolean;
 }
 
 const ENVIRONMENT = {
@@ -51,8 +53,10 @@ export async function stateOf(folder: string, isWorktree: boolean): Promise<Stat
         const { hasServer, off } = await settingsOf(folder);
         if (!off) return undefined;
         const { hasCommit, ...state } = readStatus(await ask(folder, [...off, ...STATUS]));
-        const own = ["rev-list", "--count", "HEAD", ...(isWorktree ? [] : ["--branches"]), "--not", "--remotes"];
-        const toPush = hasServer && hasCommit ? Number(await ask(folder, own)) : 0;
+        // On a new branch there is no HEAD before its first commit, but others can have commits.
+        const own = [...(hasCommit ? ["HEAD"] : []), ...(isWorktree ? [] : ["--branches"])];
+        const count = ["rev-list", "--count", ...own, "--not", "--remotes"];
+        const toPush = hasServer ? Number(await ask(folder, count)) : 0;
         return { ...state, hasServer, toPush, stashes: isWorktree ? 0 : state.stashes };
     } catch (error) {
         if (error instanceof Exited) return undefined;
@@ -103,11 +107,11 @@ async function settingsOf(folder: string): Promise<{ hasServer: boolean; off?: s
     const asked = ["config", "-z", "--includes", "--show-scope", "--name-only", "--get-regexp", wanted];
     // Before each name stands whose setting it is. The code is 1 where there are none.
     const words = (await ask(folder, asked, [0, 1])).split("\0");
-    const isOwn = (_: string, at: number) => ["local", "worktree"].includes(words[at - 1]);
-    const filters = words.filter(isOwn).filter((name) => name.startsWith("filter."));
+    const own = words.filter((_, at) => ["local", "worktree"].includes(words[at - 1]));
+    const filters = own.filter((name) => name.startsWith("filter."));
     const settings = filters.flatMap((name) => [`${name}=`, `${name.slice(0, name.lastIndexOf("."))}.required=false`]);
     return {
-        hasServer: words.some((name) => name.startsWith("remote.")),
+        hasServer: own.some((name) => name.startsWith("remote.")),
         off: filters.some((name) => name.includes("=")) ? undefined : settings.flatMap((setting) => ["-c", setting]),
     };
 }

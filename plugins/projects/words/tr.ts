@@ -20,7 +20,7 @@ export const tr = {
     "No server": "Sunucusuz",
     Name: "Ad",
     Show: "Göster",
-    "None of your projects is like this.": "Projelerinizin hiçbiri böyle değil.",
+    "None of your projects is like this.": "Projelerinizin hiçbiri buna uymuyor.",
     "There are no projects in these folders.": "Bu klasörlerde proje yok.",
     "Folders…": "Klasörler…",
     "Look again": "Yeniden ara",
@@ -55,7 +55,7 @@ export const tr = {
         "Başlangıçta bir aydır kimsenin dokunmadıkları işaretlidir.",
     "There is nothing here that the tools of a project could make again.":
         "Burada bir projenin araçlarının yeniden oluşturabileceği bir şey yok.",
-    "Move {size} to the Recycle Bin": "{size} kadarını Geri Dönüşüm Kutusu'na taşı",
+    "Move {size} to the Recycle Bin": "{size} veriyi Geri Dönüşüm Kutusu'na taşı",
     Folders: "Klasörler",
     "Made by": "Oluşturan",
     "Last changed": "Son değişiklik",

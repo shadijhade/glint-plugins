@@ -93,6 +93,24 @@ test("a submodule belongs to the project that has it, and its changes are change
     assert.deepEqual(cells(page, "Project", "Changes", "Stashes", "To push"), [["shop", 3, 1, 5]]);
 });
 
+test("a submodule that Git can't read is told, beside what is known of the rest", async () => {
+    const files = {
+        "shop\\lib\\.git": "gitdir: ../.git/modules/lib\n",
+        "shop\\more\\.git": "gitdir: ../.git/modules/m\n",
+    };
+    const refusal = "fatal: gitfile does not point to a valid repository: D:/Code/shop/lib/.git\n";
+    const repositories = {
+        shop: { status: [...ON_MAIN, "? new.txt"] },
+        "shop\\lib": { refusal },
+        "shop\\more": { ahead: 2 },
+    };
+    const page = await (await start({ files, repositories })).place("Projects");
+    assert.deepEqual(cells(page, "Branch", "Changes", "To push"), [
+        [{ chip: "Git can't read it", tone: "warn" }, 1, 2],
+    ]);
+    assert.match(page.texts[1], /^Git can't read some of these projects\./);
+});
+
 test("a worktree is a project, and what its repository has besides counts only there", async () => {
     const calls: string[][] = [];
     const glint = await start({
@@ -120,6 +138,18 @@ test("a folder of the person's own can have the name of a build", async () => {
         "Library\\app": "Rust",
         target: "",
     });
+});
+
+test("one of them that nobody can read is passed over, as any other folder is", async () => {
+    const files = {
+        "shop\\go.mod": "",
+        "logs\\": { fails: "Access is denied" },
+        "more\\": { fails: "Access is denied" },
+    };
+    assert.deepEqual(cells(await (await start({ files })).place("Projects"), "Project"), [["shop"]]);
+    // It says why when that is the folder in which all of them should be.
+    const closed = await start({ files: { "D:\\Work\\": { fails: "Access is denied" } }, picked: ["D:\\Work"] });
+    await assert.rejects(closed.place("Projects"), /Access is denied/);
 });
 
 test("programs and packages that were installed aren't projects of the person", async () => {

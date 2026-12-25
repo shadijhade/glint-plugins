@@ -5,6 +5,7 @@ import { from, isIn } from "./paths.ts";
 import { isGitThere, isInRepository, stateOf, type State } from "./repository.ts";
 import { scan, type Found } from "./scan.ts";
 import { measure, sizeOf, type Known, type Space } from "./space.ts";
+import { findOut } from "./there.ts";
 import { inTurns } from "./turns.ts";
 
 export interface Project {
@@ -117,8 +118,12 @@ function projectOf({ isProject, path, kinds, worked }: Found, before: Project | 
     return isProject ? { ...before, path, kinds, worked } : undefined;
 }
 
-async function askGit({ project, found }: Seen, hasGit: boolean): Promise<void> {
-    if (project) project.git = hasGit ? await gitOf(found) : undefined;
+async function askGit({ root, project, found }: Seen, hasGit: boolean): Promise<void> {
+    if (!project) return;
+    const git = hasGit ? await findOut(found, () => gitOf(found)) : undefined;
+    // Somebody has moved or deleted it since it was found.
+    if (git === "gone") root.projects = root.projects.filter((other) => other !== project);
+    else project.git = git;
 }
 
 async function measureIn({ root, found, project }: Seen, hasGit: boolean): Promise<void> {
@@ -150,13 +155,15 @@ export async function takeOff(list: List, gone: readonly { path: string; size: n
     await keep(list);
 }
 
-async function gitOf({ path, repository, submodules }: Found): Promise<Project["git"]> {
+async function gitOf({ root, path, repository, submodules }: Found): Promise<Project["git"]> {
     if (!repository) return (await isInRepository(path)) ? undefined : "none";
     const state = await stateOf(path, repository === "worktree");
     if (!state) return "unreadable";
     for (const submodule of submodules) {
-        const own = await stateOf(submodule, false);
-        for (const count of ["changes", "stashes", "toPush"] as const) state[count] += own?.[count] ?? 0;
+        const own = await findOut({ root, path: submodule }, () => stateOf(submodule, false));
+        if (own === "gone") continue;
+        if (!own || own === "unreadable") state.isPartial = true;
+        else for (const count of ["changes", "stashes", "toPush"] as const) state[count] += own[count];
     }
     return state;
 }

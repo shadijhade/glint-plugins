@@ -133,7 +133,7 @@ function aboutGit(rows: Row[], hasGit: boolean): Content {
     if (!hasGit) {
         return ui.note(say("Git isn't on this PC, so nothing is known of commits. Get it from git-scm.com"), "warn");
     }
-    const isAny = rows.some(({ git }) => git === "unreadable");
+    const isAny = rows.some(({ git }) => git === "unreadable" || (isState(git) && git.isPartial));
     return (
         isAny && ui.note(say("Git can't read some of these projects. “git status” in their folders says why"), "warn")
     );
@@ -177,7 +177,7 @@ function table(rows: Row[], isGrouped: boolean, { open, freeUp }: Presses): Bloc
 
 function branchOf({ git }: Row): Value {
     if (git === "none") return { chip: say("not in Git"), tone: "bad" };
-    if (git === "unreadable") return { chip: say("Git can't read it"), tone: "warn" };
+    if (git === "unreadable" || git?.isPartial) return { chip: say("Git can't read it"), tone: "warn" };
     return git && (git.branch ?? { chip: say("no branch"), tone: "warn" });
 }
 

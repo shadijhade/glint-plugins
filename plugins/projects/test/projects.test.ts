@@ -144,12 +144,14 @@ test("whoever leaves the page early loses nothing of what was known", async () =
     const known = { git: { branch: "main", changes: 3, stashes: 0, toPull: 0, hasServer: true, toPush: 0 }, space: 5 };
     const path = `${ROOT}\\shop`;
     const stored = { projects: { [ROOT]: [{ path, kinds: ["Node"], worked: 1, ...known }] } };
-    const git = (args: string[]) => {
-        if (args.includes("status")) throw new Error("The page was closed");
-        return "";
-    };
-    const glint = await start({ files: { "shop\\go.mod": "" }, repositories: { shop: {} }, stored, programs: { git } });
-    await assert.rejects(glint.place("Projects"), /The page was closed/);
+    const glint = await start({
+        files: { "shop\\go.mod": "" },
+        repositories: { shop: {} },
+        stored,
+        asked: (folder) => void (folder && page.close()),
+    });
+    const page = glint.begin("Projects");
+    await page.done;
     const now = { path, kinds: ["Go"], worked: Date.UTC(2026, 0, 1), ...known };
     assert.deepEqual(glint.stored.get("projects"), { [ROOT]: [now] });
 });
