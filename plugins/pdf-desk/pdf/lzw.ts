@@ -12,7 +12,7 @@ const MOST_CODES = 4096;
  * it, and one byte more. A code has more bits once they are needed, or `early`: that many codes before.
  */
 export function lzwUnpacked(bytes: Bytes, early: number, most: number): Bytes {
-    let plain = new Uint8Array(bytes.length * 4 + 256);
+    let plain = new Uint8Array(Math.min(bytes.length * 4, most) + MOST_CODES);
     let have = 0;
     // Each text has stood in `plain` before: where that was, and how long it is.
     const starts = new Uint32Array(MOST_CODES);
@@ -33,8 +33,9 @@ export function lzwUnpacked(bytes: Bytes, early: number, most: number): Bytes {
         }
         // Only broken data has a code that means nothing yet.
         if (code >= next) break;
+        // No text is longer than there are codes.
         const length = lengths[code];
-        if (have + length > plain.length) plain = grown(plain, have + length);
+        if (have + length > plain.length) plain = grown(plain, Math.min(plain.length * 2, most) + MOST_CODES);
         // One after another: the last byte of the newest text is the first that is written here.
         if (code < CLEAR) plain[have] = code;
         else for (let at = 0; at < length; at += 1) plain[have + at] = plain[starts[code] + at];
@@ -52,8 +53,8 @@ function bitsAt(bytes: Bytes, at: number, width: number): number {
     return (three >> (24 - (at & 7) - width)) & ((1 << width) - 1);
 }
 
-function grown(bytes: Bytes, least: number): Bytes {
-    const larger = new Uint8Array(Math.max(bytes.length * 2, least));
+function grown(bytes: Bytes, size: number): Bytes {
+    const larger = new Uint8Array(size);
     larger.set(bytes);
     return larger;
 }

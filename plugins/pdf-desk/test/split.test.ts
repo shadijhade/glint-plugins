@@ -84,6 +84,19 @@ test("bookmarks cut a file into chapters with their titles as names, whatever is
     assert.deepEqual((await writtenBy(glint))["Report (split)\\2 1 2 What.pdf"], ["Page 2", "Page 3"]);
 });
 
+test("a title that is too long for a name isn't cut in the middle of an emoji or a letter", async () => {
+    // The last three are made of several signs: a flag, a family, and a letter whose accent is one of its own.
+    for (const letter of ["📖", "🇯🇴", "👨\u200d👩\u200d👧", "e\u0301"]) {
+        const units = `${"A".repeat(79)}${letter} and more`.split("");
+        const title = units.map((unit) => unit.charCodeAt(0).toString(16).padStart(4, "0")).join("");
+        const objects = { 30: "<</First 31 0 R/Last 31 0 R>>", 31: `<</Title<FEFF${title}>/Dest[11 0 R/Fit]>>` };
+        const glint = await desk({ files: { [REPORT]: book(1, { catalog: "/Outlines 30 0 R", objects }) } });
+        const page = await glint.run("Split…", REPORT);
+        await page.fill("How", "bookmarks");
+        assert.deepEqual(page.rows, [[`1 ${"A".repeat(79)}.pdf`, "1"]], letter);
+    }
+});
+
 test("what stands before the first bookmark is a part too, and without bookmarks nobody is offered them", async () => {
     const objects = { 30: "<</First 31 0 R/Last 31 0 R>>", 31: "<</Title(Chapter)/Dest[13 0 R/Fit]>>" };
     const glint = await desk({

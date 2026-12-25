@@ -323,13 +323,19 @@ test("a PNG of a kind that PDF doesn't have goes through Glint", async () => {
         "one color stands for nothing": pngOf(8, 2, { tRNS: new Uint8Array(6), IDAT: packed }),
         "it gets clearer while it loads": pngOf(8, 2, { IDAT: packed }, true),
         "its palette is missing": pngOf(8, 3, { IDAT: packed }),
+        "its palette ends within a color": pngOf(8, 3, { PLTE: new Uint8Array(7), IDAT: packed }),
+        "its palette is empty": pngOf(8, 3, { PLTE: new Uint8Array(), IDAT: packed }),
+        "its values have no bits": pngOf(0, 2, { IDAT: packed }),
+        "its values have a single bit, where only whole bytes can be": pngOf(1, 6, { IDAT: packed }),
+        "it is packed in a way that no PNG is": pngOf(8, 2, { IDAT: packed }).with(26, 1),
         "there is no picture in it": pngOf(8, 2, {}),
         "it is cut off": PNG.slice(0, -20),
     };
     for (const [kind, png] of Object.entries(kinds)) {
         const encode = async (type: string) => new Uint8Array(type === "png" ? PNG_PALETTE : JPEG);
         const [page] = await drawing(encode, async () => pagesIn(await made({ "a.png": png })));
-        assert.equal(page.about[3], "Indexed", kind);
+        // Two bits for each value: that is the picture which Glint made of it, and not the PNG itself.
+        assert.deepEqual(page.about, [4, 2, 2, "Indexed", "FlateDecode"], kind);
     }
 });
 

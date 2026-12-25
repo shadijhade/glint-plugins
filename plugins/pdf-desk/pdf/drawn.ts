@@ -40,6 +40,9 @@ interface Drawing {
 /** What draws in ways that aren't followed here: patterns, masks, and letters that are pictures. */
 const ELSEWHERE = ["Pattern", "ExtGState", "Font"];
 
+/** With how many scales a part is followed. In a few parts that draw each other there can be any number of them. */
+const MOST_SCALES = 10_000;
+
 /**
  * How large each picture is where it is largest. One that is used in a way that isn't followed here is as large as can
  * be. There is nothing for a picture that isn't on any of the `pages`.
@@ -53,6 +56,8 @@ export async function drawnSizes(
     const elsewhere: Value[] = [];
     // The same part is often on many pages. What it draws there is as large as before when its scale is.
     const seen = new RefMap<Set<string>>();
+    // The parts that are followed right now. In a broken file one of them can draw itself, each time a little larger.
+    const open = new RefMap<boolean>();
 
     async function follow({ content, resources, scale }: Drawing): Promise<void> {
         await pause();
@@ -65,7 +70,13 @@ export async function drawnSizes(
             const thing = place ? await draft.valueOf(place) : null;
             if (!place || !isStream(thing)) continue;
             if ((await nameIn(thing.dict, "Subtype")) === "Image") grow(sizes, place, own);
-            else if (isNew(place, own, seen)) await follow(await partOf(thing, own, resources));
+            else if (!isNew(place, own, seen)) continue;
+            else if (open.get(place) || (seen.get(place)?.size ?? 0) > MOST_SCALES) elsewhere.push(place);
+            else {
+                open.set(place, true);
+                await follow(await partOf(thing, own, resources));
+                open.set(place, false);
+            }
         }
     }
 

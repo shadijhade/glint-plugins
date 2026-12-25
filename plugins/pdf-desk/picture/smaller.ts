@@ -88,7 +88,7 @@ export async function plainIn(stream: Stream): Promise<Plain | undefined> {
         const jpeg = name === "DCTDecode" ? await jpegIn(sourceOfBytes(bytes).read) : undefined;
         const isMixed = (await numberIn(options, "ColorTransform")) !== 0;
         if (jpeg?.components !== colors || !isMixed) return undefined;
-        return { picture: pictureOf(await bareJpeg(bytes)), width: jpeg.width, height: jpeg.height, colors };
+        return { picture: pictureOf(bareJpeg(bytes)), width: jpeg.width, height: jpeg.height, colors };
     }
     const [width = 0, height = 0] = [await numberIn(dict, "Width"), await numberIn(dict, "Height")];
     const count = width * height;

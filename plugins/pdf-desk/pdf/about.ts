@@ -2,9 +2,10 @@
 // dictionary and in XMP, and both have to say the same.
 
 import { bareJpeg } from "../picture/jpeg.ts";
+import { bareJpeg2000 } from "../picture/jpeg2000.ts";
 import type { Draft } from "./draft.ts";
 import type { Pdf } from "./file.ts";
-import { filtersOf, unpack, unpacked } from "./filters.ts";
+import { filtersOf, isCutOff, unpack, unpacked } from "./filters.ts";
 import { textBytes, textOf } from "./text.ts";
 import {
     dictIn,
@@ -37,6 +38,8 @@ export interface About extends Words {
     readonly maker: string;
     readonly created?: Date;
     readonly changed?: Date;
+    /** Whether the two places say different things in {@link Words}, as a program has changed only one of them. */
+    readonly isMixed: boolean;
 }
 
 /** How XMP holds a text: by itself, in a list of all languages, or as one of several, with or without an order. */
@@ -48,7 +51,7 @@ interface Place {
     readonly inXmp: readonly (Property & { readonly shape: Shape })[];
 }
 
-const PLACES: Record<keyof About, Place> = {
+const PLACES: Record<Exclude<keyof About, "isMixed">, Place> = {
     title: { key: "Title", inXmp: [{ space: DUBLIN_CORE, name: "title", shape: "Alt" }] },
     author: { key: "Author", inXmp: [{ space: DUBLIN_CORE, name: "creator", shape: "Seq" }] },
     subject: { key: "Subject", inXmp: [{ space: DUBLIN_CORE, name: "description", shape: "Alt" }] },
@@ -68,18 +71,26 @@ const PLACES: Record<keyof About, Place> = {
 /** What separates several authors or keywords in one text. */
 const BETWEEN: Record<Shape, RegExp | undefined> = { text: undefined, Alt: undefined, Seq: /;/, Bag: /[,;]/ };
 
+/** What takes out of a photo all that it says of itself, by the filter that stands for its kind. */
+const BARE = new Map([
+    ["DCTDecode", bareJpeg],
+    ["JPXDecode", bareJpeg2000],
+]);
+
 /** What programs keep for themselves all over a file, and what else tells where something in it comes from. */
 const TRACES = dictWith({ Metadata: null, PieceInfo: null, LastModified: null });
 
 export async function aboutOf(pdf: Pdf): Promise<About> {
     const info = await dictIn(pdf.trailer, "Info");
     const xml = await xmpIn(pdf.catalog);
-    const said = async (what: keyof About) => {
+    const textsOf = async (what: keyof typeof PLACES) => {
         const { key, inXmp } = PLACES[what];
         const value = await resolved(info?.get(key));
         const texts = inXmp.map((property) => textsIn(xml, property).join("; "));
-        return [isText(value) ? textOf(value) : "", ...texts].map((text) => text.trim()).find(Boolean) ?? "";
+        return [isText(value) ? textOf(value) : "", ...texts].map((text) => text.trim()).filter(Boolean);
     };
+    const said = async (what: keyof typeof PLACES) => (await textsOf(what))[0] ?? "";
+    const words = await Promise.all((["title", "author", "subject", "keywords"] as const).map(textsOf));
     return {
         title: await said("title"),
         author: await said("author"),
@@ -89,6 +100,7 @@ export async function aboutOf(pdf: Pdf): Promise<About> {
         maker: await said("maker"),
         created: momentIn(await said("created")),
         changed: momentIn(await said("changed")),
+        isMixed: words.some((texts) => new Set(texts).size > 1),
     };
 }
 
@@ -107,7 +119,7 @@ export async function changeAbout(draft: Draft, words: ReadonlyMap<keyof Words, 
     let xml = await xmpIn(root);
     // Every reader looks into the dictionary, so a file without XMP does without it.
     if (!isRef(metadata) || !xml) return;
-    for (const [what, text] of new Map<keyof About, string>([...words, ["changed", moment]])) {
+    for (const [what, text] of new Map<keyof typeof PLACES, string>([...words, ["changed", moment]])) {
         for (const property of PLACES[what].inXmp)
             xml = withProperty(xml, property, text ? elementOf(property, text) : undefined);
     }
@@ -128,19 +140,22 @@ export async function dropAbout(draft: Draft): Promise<void> {
 }
 
 /**
- * The JPEG in `stream` without what a camera and other programs have written into it. It is made again when the file is
- * written, as there can be more of them than there is memory for.
+ * The photo in `stream` without what a camera and other programs have written into it. It is made again when the file
+ * is written, as there can be more of them than there is memory for.
  */
 async function barePhoto(stream: Stream): Promise<Stream | undefined> {
-    const last = (await filtersOf(stream.dict)).at(-1);
-    if (last?.name !== "DCTDecode") return undefined;
+    const filters = await filtersOf(stream.dict);
+    const last = filters.at(-1);
+    const bare = BARE.get(last?.name ?? "");
+    if (!last || !bare) return undefined;
     const { bytes, left } = await unpack(stream);
-    if (left.length > 1) return undefined;
-    const { length } = await bareJpeg(bytes);
+    // Of a photo that was unpacked up to the limit, this can be only the beginning.
+    if (left.length > 1 || (left.length < filters.length && isCutOff(bytes))) return undefined;
+    const { length } = bare(bytes);
     const changes = dictWith({ Filter: nameOf(last.name), DecodeParms: last.options ?? null });
-    async function* parts() {
-        yield bareJpeg((await unpack(stream)).bytes);
-    }
+    const parts = async function* () {
+        yield bare((await unpack(stream)).bytes);
+    };
     return { dict: new Map([...stream.dict, ...changes]), size: async () => length, parts };
 }
 

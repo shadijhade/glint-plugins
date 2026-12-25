@@ -14,7 +14,9 @@ const LOOKS = ["DA", "Q"];
 export const signedFields = oncePer(async (pdf: Pdf): Promise<readonly Ref[]> => {
     const signed: Ref[] = [];
     for await (const [ref, dict] of fieldsBelow(await fieldsAbove(pdf))) {
-        if ((await nameIn(dict, "FT")) === "Sig" && dict.get("V")) signed.push(ref);
+        // The kind of a field can stand in the one above it. But of all values only a signature is a dictionary.
+        const isSignature = (await nameIn(dict, "FT")) === "Sig" || (await dictIn(dict, "V"));
+        if (isSignature && dict.get("V")) signed.push(ref);
     }
     return signed;
 });

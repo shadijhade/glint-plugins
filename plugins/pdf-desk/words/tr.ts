@@ -50,7 +50,7 @@ export const tr = {
     "{first} and {second}": "{first} ve {second}",
     "Pictures to PDF": "Resimlerden PDF",
     "Size of the pages": "Sayfaların boyutu",
-    "As the picture": "Resim gibi",
+    "As the picture": "Resim boyutunda",
     Margin: "Kenar boşluğu",
     mm: "mm",
     "Drag the pictures into the order you want.": "Resimleri istediğiniz sıraya sürükleyin.",

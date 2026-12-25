@@ -44,9 +44,19 @@ export function partsByBookmarks(pdf: Pdf, bookmarks: readonly Bookmark[], level
     const digits = String(starts.length).length;
     return starts.map(([first, title], at) => {
         const last = (starts[at + 1]?.[0] ?? pdf.pages.length + 1) - 1;
-        const name = `${`${at + 1}`.padStart(digits, "0")} ${plainName(title).slice(0, MOST_TITLE).trim()}`.trim();
+        const name = `${`${at + 1}`.padStart(digits, "0")} ${beginningOf(plainName(title))}`.trim();
         return { pdf, name: `${name}.pdf`, pages: pdf.pages.slice(first - 1, last) };
     });
+}
+
+/** As much of a title as fits. No emoji and no letter is cut in half: many of them are made of several signs. */
+function beginningOf(title: string): string {
+    let end = 0;
+    for (const { index, segment } of new Intl.Segmenter().segment(title)) {
+        if (index + segment.length > MOST_TITLE) break;
+        end = index + segment.length;
+    }
+    return title.slice(0, end).trim();
 }
 
 /** The least number of levels with which the bookmarks split a file: often the first has only one, for the whole. */

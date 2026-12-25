@@ -12,7 +12,7 @@ import { isWord, read } from "./parse.ts";
 import { rebuiltTable } from "./repair.ts";
 import { sourceOf, type Source } from "./source.ts";
 import { readTable, type Table } from "./table.ts";
-import { dictIn, isDict, isRef, isStream, isText, listIn, nameIn, numberIn, resolved } from "./values.ts";
+import { dictIn, isDict, isName, isRef, isStream, isText, listIn, nameIn, numberIn, resolved } from "./values.ts";
 import type { Dict, Home, Value } from "./values.ts";
 
 /** How many objects are kept, and how many of those that have others packed into them. */
@@ -127,17 +127,23 @@ export class Pdf implements Home {
     }
 
     async #rebuild(): Promise<void> {
-        const table = await rebuiltTable(this.#source, this);
-        await this.#uses(table);
-        for (const pack of table.packs) {
-            const place = table.entries.get(pack);
-            for (const number of (await this.#packs(pack)).keys()) {
-                const entry = table.entries.get(number);
-                // What stands further behind is newer, and so are the packs that come later.
-                const isNewer = entry && "at" in entry && place && "at" in place && entry.at > place.at;
-                if (!isNewer) table.entries.set(number, { pack });
+        const { entries, trailer, packs, catalog } = await rebuiltTable(this.#source, this);
+        await this.#uses({ entries, trailer });
+        let last = catalog;
+        for (const pack of packs) {
+            const place = entries.get(pack);
+            if (!place || !("at" in place)) continue;
+            for (const [number, value] of await this.#packs(pack)) {
+                const entry = entries.get(number);
+                // What stands further behind is newer, and so are the packs that come later. The last can be cut off.
+                if (value === null || (entry && "at" in entry && entry.at > place.at)) continue;
+                entries.set(number, { pack });
+                if (isCatalog(value) && !(last && last.at > place.at)) last = { number, at: place.at };
             }
         }
+        const root = trailer.get("Root") ?? null;
+        const isThere = isRef(root) && entries.has(root.number);
+        if (!isThere && last) trailer.set("Root", { home: this, number: last.number });
     }
 
     async #load(number: number): Promise<Value> {
@@ -191,6 +197,12 @@ export class Pdf implements Home {
         }
         return objects;
     }
+}
+
+/** Whether it says of itself that it leads to all else in a document. */
+function isCatalog(value: Value): boolean {
+    const type = isDict(value) ? (value.get("Type") ?? null) : null;
+    return isName(type) && type.name === "Catalog";
 }
 
 /** `value` with each text in it changed. */

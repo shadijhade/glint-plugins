@@ -136,10 +136,11 @@ test("what a camera and other programs have written into a photo goes, and the p
     const photo = "/Type/XObject/Subtype/Image/Width 8/Height 4/BitsPerComponent 8/ColorSpace/DeviceRGB/Filter";
     const inHex = Array.from(said, (byte) => byte.toString(16).padStart(2, "0")).join("");
     const file = book(1, {
-        page: () => "/Resources<</Font<</F 3 0 R>>/XObject<</A 20 0 R/B 21 0 R>>>>",
+        page: () => "/Resources<</Font<</F 3 0 R>>/XObject<</A 20 0 R/B 21 0 R/C 22 0 R>>>>",
         objects: {
             20: stream(textIn(said), `${photo}/DCTDecode/Metadata 51 0 R`),
             21: stream(inHex, `${photo}[/ASCIIHexDecode/DCTDecode]/DecodeParms[null<</ColorTransform 1>>]`),
+            22: stream("\0\0\0\x0exml Secret\0\0\0\x0fjp2cPicture", `${photo}/JPXDecode`),
             51: stream("Secret camera", "/Type/Metadata"),
         },
     });
@@ -152,10 +153,10 @@ test("what a camera and other programs have written into a photo goes, and the p
     assert.ok(!textIn(bytes).includes("Secret"));
     const photos = await reading(bytes, async ({ pages }) => {
         const things = await dictIn(await dictIn(await dictOfPage(pages[0]), "Resources"), "XObject");
-        const all = [await streamIn(things, "A"), await streamIn(things, "B")].filter((stream) => stream !== undefined);
-        return Promise.all(all.map(async (stream) => (await unpack(stream)).bytes));
+        const all = await Promise.all(["A", "B", "C"].map((name) => streamIn(things, name)));
+        return Promise.all(all.map(async (stream) => stream && (await unpack(stream)).bytes));
     });
-    assert.deepEqual(photos, [JPEG, JPEG]);
+    assert.deepEqual(photos, [JPEG, JPEG, bytesOf("\0\0\0\x0fjp2cPicture")]);
 });
 
 test("in several files only what is typed changes", async () => {
@@ -183,6 +184,55 @@ test("in several files only what is typed changes", async () => {
     assert.deepEqual(page.notices, ["2 files are changed"]);
 });
 
+test("a file that says it all already isn't written", async () => {
+    const [one, two] = ["/Title(One)/Author(Ada)", "/Title(Two)"].map((info) =>
+        book(1, { trailer: `/Info<<${info}>>` }),
+    );
+    const glint = await desk({ files: { "C:\\1.pdf": one, "C:\\2.pdf": two } });
+    const alone = await glint.run("Title and author…", "C:\\1.pdf");
+    await alone.fill("Title", "Uno");
+    await alone.fill("Title", "One");
+    await assert.rejects(alone.press("Change the file"));
+    // Here the page still shows how it was before.
+    await alone.fill("Take all of this out", true);
+    const takenBack = alone.fill("Take all of this out", false);
+    alone.stop();
+    await alone.press("Change the file");
+    await takenBack;
+    assert.deepEqual([glint.bytes("C:\\1.pdf"), alone.notices], [one, []]);
+
+    const both = await glint.run("Title and author…", "C:\\1.pdf", "C:\\2.pdf");
+    await both.fill("Author", "Ada");
+    await both.press("Change the files");
+    assert.deepEqual([glint.bytes("C:\\1.pdf"), both.notices], [one, ["The file is changed"]]);
+    assert.equal((await about(glint.bytes("C:\\2.pdf"))).author, "Ada");
+});
+
+test("a file is written where only one of the two places says it already", async () => {
+    const [info, objects] = ["/Info<</Author(Ada; Grace)/Title(New)>>", { 50: stream(XMP, "/Type/Metadata") }];
+    const mixed = book(1, { catalog: "/Metadata 50 0 R", trailer: info, objects });
+    const glint = await desk({ files: { [FILE]: mixed, "C:\\2.pdf": book(1) } });
+    const page = await glint.run("Title and author…", FILE, "C:\\2.pdf");
+    await page.fill("Title", "New");
+    await page.press("Change the files");
+    assert.deepEqual(page.notices, ["2 files are changed"]);
+    assert.match((await xmpIn(glint.bytes(FILE))) ?? "", /<rdf:li xml:lang="x-default">New</);
+});
+
+test("a copy that couldn't be written can be tried again, also of a file that says it all already", async () => {
+    const files = Object.fromEntries(
+        ["One", "Two"].map((title, at) => [`C:\\${at + 1}.pdf`, book(1, { trailer: `/Info<</Title(${title})>>` })]),
+    );
+    const glint = await desk({ files });
+    const page = await glint.run("Title and author…", ...Object.keys(files));
+    await page.fill("Title", "Two");
+    glint.add("C:\\2.pdf", book(2, { trailer: "/Info<</Title(Two)>>" }));
+    await assert.rejects(page.press("Save a copy"), /2\.pdf/);
+    glint.add("C:\\2.pdf", files["C:\\2.pdf"]);
+    await page.press("Save a copy");
+    assert.deepEqual(glint.paths.toSorted(), ["C:\\1 (2).pdf", "C:\\1.pdf", "C:\\2 (2).pdf", "C:\\2.pdf"]);
+});
+
 test("a file that would lose its lock is only changed in a copy", async () => {
     const [locked] = Object.values(LOCKED);
     const glint = await desk({ files: { [FILE]: locked } });
@@ -193,6 +243,45 @@ test("a file that would lose its lock is only changed in a copy", async () => {
     await page.press("Save a copy");
     assert.deepEqual(glint.bytes(FILE), locked);
     assert.equal((await about(glint.bytes("C:\\Letter (2).pdf"))).title, "New");
+});
+
+test("a signed file is only changed in a copy, whichever field of its form says so", async () => {
+    // Which kind a field is and what it has can both stand in the one above it.
+    const formOf = (above: string, below: string) =>
+        book(1, {
+            catalog: "/AcroForm<</SigFlags 3/Fields[40 0 R]>>",
+            objects: {
+                40: `<</T(All)/Kids[41 0 R]${above}>>`,
+                41: `<</T(One)/Parent 40 0 R${below}>>`,
+                42: "<</Type/Sig/Filter/Adobe.PPKLite/Contents<00>/ByteRange[0 1 2 3]>>",
+                43: stream("A long text"),
+            },
+        });
+    const signed = [
+        ["", "/FT/Sig/V 42 0 R"],
+        ["/FT/Sig", "/V 42 0 R"],
+        ["/V 42 0 R", "/FT/Sig"],
+    ];
+    for (const [above, below] of signed) {
+        const file = formOf(above, below);
+        const glint = await desk({ files: { [FILE]: file } });
+        const page = await glint.run("Title and author…", FILE);
+        assert.deepEqual(page.texts, ["“Letter.pdf” is signed. A new file can't have the signature"], above);
+        await page.fill("Title", "New");
+        await assert.rejects(page.press("Change the file"));
+        await page.press("Save a copy");
+        assert.deepEqual(glint.bytes(FILE), file);
+        assert.ok(!textIn(glint.bytes("C:\\Letter (2).pdf")).includes("ByteRange"), above);
+    }
+    // One field still waits for its signature, and the others have a text.
+    for (const [above, below] of [
+        ["/FT/Sig", ""],
+        ["/FT/Tx", "/V(Ada)"],
+        ["/FT/Tx", "/V 43 0 R"],
+    ]) {
+        const glint = await desk({ files: { [FILE]: formOf(above, below) } });
+        assert.deepEqual((await glint.run("Title and author…", FILE)).texts, [], below);
+    }
 });
 
 test("a file whose end is missing says so, and what is left of it is only written into a copy", async () => {

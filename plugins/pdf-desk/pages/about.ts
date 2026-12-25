@@ -19,9 +19,18 @@ export async function about({ items, progress, notify }: Call): Promise<View> {
     let takesOut = false;
     let left = pdfs;
 
+    /** Whether a file would say something else than it does already, in one of the two places where that stands. */
+    const isNew = (pdf: Pdf) => {
+        const said = known.get(pdf);
+        return takesOut || [...typed].some(([what, text]) => said?.isMixed || text !== said?.[what]);
+    };
+
     async function save(isCopy: boolean) {
-        const count = left.length;
-        for (const [done, pdf] of left.entries()) {
+        // Beside copies of the others, there is also one of a file that says all of this already.
+        const wanted = isCopy && pdfs.some(isNew) ? left : left.filter(isNew);
+        const count = wanted.length;
+        if (!count) return;
+        for (const [done, pdf] of wanted.entries()) {
             const { item } = pdf;
             const draft = await documentOf(allOf(pdf));
             if (takesOut) await dropAbout(draft);
@@ -49,7 +58,6 @@ export async function about({ items, progress, notify }: Call): Promise<View> {
     }
 
     return () => {
-        const off = !takesOut && !typed.size;
         return ui.page(
             say("Title and author"),
             notes,
@@ -63,11 +71,15 @@ export async function about({ items, progress, notify }: Call): Promise<View> {
                 hint: say("Also which program made it and when, and what its pictures say of themselves"),
                 change: (to) => void (takesOut = to),
             }),
-            ui.button(say("Save a copy"), () => save(true), { main: losesSomething, closes: true, off }),
+            ui.button(say("Save a copy"), () => save(true), {
+                main: losesSomething,
+                closes: true,
+                off: !pdfs.some(isNew),
+            }),
             ui.button(isOne ? say("Change the file") : say("Change the files"), () => save(false), {
                 main: !losesSomething,
                 closes: true,
-                off: off || losesSomething,
+                off: losesSomething || !left.some(isNew),
             }),
         );
     };

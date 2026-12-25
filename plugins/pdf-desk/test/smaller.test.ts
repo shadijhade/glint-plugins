@@ -4,10 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Picture } from "glint";
 import type { Page } from "glint/test";
-import { toBytes } from "../pdf/bytes.ts";
 import { dictOf, isStream, nameIn, numberIn, type Value } from "../pdf/values.ts";
-import { bareJpeg } from "../picture/jpeg.ts";
-import { drawing, JPEG, jpegHeld, jpegOf, jpegWith } from "./drawing.ts";
+import { drawing, jpegOf } from "./drawing.ts";
 import { assertSound, book, desk, reading, stream, textIn, textsOn } from "./making.ts";
 
 const FILE = "C:\\Scan.pdf";
@@ -166,6 +164,27 @@ test("a picture keeps all pixels that a pattern or a note draws, as nobody measu
     }
 });
 
+test("a picture keeps all pixels in a part that draws itself, or that is drawn in too many sizes", async () => {
+    const part = (content: string, things: string) =>
+        stream(content, `/Type/XObject/Subtype/Form/BBox[0 0 9 9]${drawn(things)}`);
+    // Each of these parts draws the next one as it is, a little wider, and a little higher.
+    const more = Array.from({ length: 9 }, (_, at) => {
+        const content = `/Q Do q 1.${at + 11} 0 0 1 0 0 cm /Q Do Q 1 0 0 1.${at + 11} 0 0 cm /Q Do`;
+        return [at + 30, part(content, `/Q ${at + 31} 0 R`)];
+    });
+    const kinds = {
+        "a part that draws itself": { 30: part("/P Do 1.001 0 0 1.001 0 0 cm /Q Do", "/P 20 0 R/Q 30 0 R") },
+        "one that is drawn in 19683 sizes": { ...Object.fromEntries(more), 39: part("/P Do", "/P 20 0 R") },
+    };
+    for (const [kind, parts] of Object.entries(kinds)) {
+        const file = book(1, {
+            page: () => drawn("/Q 30 0 R"),
+            objects: { ...parts, 20: image(300, 200), 101: stream("BT (Page 1) Tj ET 7 0 0 5 0 0 cm /Q Do") },
+        });
+        assert.deepEqual((await smaller(file)).asked[0], { width: 300, height: 200, quality: 75 }, kind);
+    }
+});
+
 test("what would only get larger stays as it is, and a file that gets hardly smaller isn't written", async () => {
     const file = book(1, { page: () => drawn("/P 20 0 R"), objects: { 20: image(20, 10) } });
     const { glint, page } = await smaller(file, async () => {}, 600);
@@ -290,24 +309,4 @@ test("before anything is done, it shows what takes the room", async () => {
         "Text and drawings": 17,
         "Everything else": file.length - 1317,
     });
-});
-
-test("a photo that was held on its side isn't turned twice", async () => {
-    // A PDF doesn't look at what the photo says of that, so Glint isn't to see it.
-    assert.deepEqual(await bareJpeg(new Uint8Array(jpegHeld(6))), JPEG);
-    assert.deepEqual(await bareJpeg(new Uint8Array(jpegWith(0xe2, "ICC_PROFILE\0\x01\x01what its colors are"))), JPEG);
-    // This one says how its colors are to be read.
-    const byAdobe = jpegWith(0xee, "Adobe\0d\0\0\0\0\x01");
-    assert.deepEqual(await bareJpeg(new Uint8Array(byAdobe)), byAdobe);
-});
-
-test("a photo that gets clearer step by step keeps all of its steps", async () => {
-    // In the data of a step, a 0 or a mark without a length follows each byte of 255. Tables can have the end mark.
-    const step = "\xff\xda\0\x08\x01\x01\0\0\x3f\0ab\xff\0\xd9\xff\xd0cd";
-    const photo = `\xff\xd8${step}\xff\xc4\0\x06\xff\xd9\xff\xd9${step}\xff\xff\xd9`;
-    assert.deepEqual(await bareJpeg(toBytes(`${photo}\xff\xd8 and another one \xff\xd9`)), toBytes(photo));
-    // Without an end, nothing says what doesn't belong to it. The second one ends within the length of a table.
-    for (const cutOff of [photo.slice(0, 30), "\xff\xd8\xff\xdb\0\x03a\xff\xc4\0"].map(toBytes)) {
-        assert.deepEqual(await bareJpeg(cutOff), cutOff);
-    }
 });

@@ -5,12 +5,14 @@ import { objectAt, readFrom } from "./objects.ts";
 import { read } from "./parse.ts";
 import type { Source } from "./source.ts";
 import type { Entry, Table } from "./table.ts";
-import { isRef, type Dict, type Home, type Value } from "./values.ts";
+import type { Dict, Home, Value } from "./values.ts";
 
 /** A table that was put together from what was found. */
 export interface Rebuilt extends Table {
     /** The numbers of those that have others packed into them, in the order in which they stand in the file. */
     readonly packs: ReadonlySet<number>;
+    /** The last catalog that stands by itself. A newer one can be in a pack. */
+    readonly catalog?: { readonly number: number; readonly at: number };
 }
 
 /** Where an object begins, where a trailer does, and what says that an object is one of those that matter here. */
@@ -32,7 +34,7 @@ export async function rebuiltTable(source: Source, home: Home): Promise<Rebuilt>
         if (!(newer instanceof Map)) return;
         for (const key of KEYS) if (newer.has(key)) trailer.set(key, newer.get(key) ?? null);
     };
-    let catalog: number | undefined;
+    let catalog: Rebuilt["catalog"];
     let object = { number: 0, at: 0 };
     for await (const { at, number, type } of marksIn(source)) {
         if (number !== undefined) {
@@ -40,14 +42,11 @@ export async function rebuiltTable(source: Source, home: Home): Promise<Rebuilt>
             entries.set(object.number, { at });
             packs.delete(object.number);
         } else if (type === "ObjStm") packs.add(object.number);
-        else if (type === "Catalog") catalog = object.number;
+        else if (type === "Catalog") catalog = object;
         else if (type === "XRef") add((await objectAt(source, home, object.at))?.value);
         else add(await dictAfterWord(source, home, at));
     }
-    const root = trailer.get("Root") ?? null;
-    const isThere = isRef(root) && entries.has(root.number);
-    if (!isThere && catalog !== undefined) trailer.set("Root", { home, number: catalog });
-    return { entries, trailer, packs };
+    return { entries, trailer, packs, catalog };
 }
 
 /** Where each mark stands in the file, and what it says. */

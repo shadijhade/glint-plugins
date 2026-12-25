@@ -1,7 +1,6 @@
 // What a JPEG says of itself before its picture begins. With that it can stand in a PDF as it is.
 
 import { integerAt, joined, latin, type Bytes } from "../pdf/bytes.ts";
-import { sourceOfBytes } from "../pdf/source.ts";
 import { heldIn } from "./exif.ts";
 
 export interface Jpeg {
@@ -56,43 +55,62 @@ export async function jpegIn(read: (at: number, length: number) => Promise<Bytes
     return undefined;
 }
 
-/** Whether a part belongs to the picture. The others say something of it: how it was held, where, or any words. */
-const isNeeded = (kind: number) => kind <= JFIF || kind === ADOBE;
-
 /**
- * A JPEG without what it says of its colors, of how it was held and of all else. A PDF doesn't look at that, so its
- * picture is what the numbers in the JPEG say.
+ * A JPEG without what it says of its colors, of how it was held and of all else, and without the small copy of itself
+ * that it can have. A PDF doesn't look at that, so its picture is what the numbers in the JPEG say.
  */
-export async function bareJpeg(bytes: Bytes): Promise<Bytes> {
-    const kept = [bytes.subarray(0, 2)];
-    let end = 2;
-    for await (const part of partsOf(sourceOfBytes(bytes).read)) {
-        if (isNeeded(part.kind)) kept.push(bytes.subarray(part.at, part.end));
-        end = part.end;
-    }
-    return joined([...kept, bytes.subarray(end, endOfPicture(bytes, end))]);
-}
-
-/** Whether no length follows this kind of mark. With a 0, it is no mark, but a byte of the scan. */
-const standsAlone = (kind: number) => kind < FRAMES[0] || (kind >= 0xd0 && kind <= END) || kind === 0xff;
-
-/**
- * Where the picture ends that begins at `at`: behind its last scan. What some phones write there, such as a film of the
- * same moment, isn't shown by a PDF.
- */
-function endOfPicture(bytes: Bytes, at: number): number {
-    for (let mark = bytes.indexOf(0xff, at); mark >= 0; mark = bytes.indexOf(0xff, at)) {
+export function bareJpeg(bytes: Bytes): Bytes {
+    // Some PDFs have a few other bytes before it.
+    const start = latin(bytes.subarray(0, 1024)).indexOf("\xff\xd8");
+    if (start < 0) return bytes;
+    const kept = [bytes.subarray(0, start + 2)];
+    for (let mark = nextMark(bytes, start + 2); mark < bytes.length;) {
         const kind = bytes[mark + 1];
-        if (kind === END) return mark + 2;
-        at = mark + (standsAlone(kind) ? 1 : 2 + integerAt(bytes, mark + 2, 2));
+        // What some phones write behind the picture, such as a film of the same moment, isn't shown by a PDF.
+        if (kind === END) return joined([...kept, bytes.subarray(mark, mark + 2)]);
+        const end = endOfPart(bytes, mark);
+        // The numbers of a scan stand between its head and the next mark.
+        const next = nextMark(bytes, end, kind === SCAN);
+        kept.push(kind >= JFIF ? aboutColors(bytes.subarray(mark, end)) : bytes.subarray(mark, next));
+        mark = next;
     }
-    return bytes.length;
+    return joined(kept);
 }
 
-/** A part of a JPEG: from where to where it is, of which kind, and what is in it. */
+/**
+ * What a part says of how the numbers become colors. Only the one that nearly every JPEG begins with does, and that of
+ * Adobe's programs. All others say how it was held, where, or any words.
+ */
+function aboutColors(part: Bytes): Bytes {
+    const name = latin(part.subarray(4, 9));
+    const isJfif = part[1] === JFIF && name === "JFIF\0";
+    if (!isJfif && !(part[1] === ADOBE && name === "Adobe")) return new Uint8Array();
+    const head = part.slice(0, isJfif ? 18 : 16);
+    head.set([0, head.length - 2], 2);
+    // The last two bytes of the first one say how large the copy is that follows it.
+    return head.fill(0, 16);
+}
+
+/** Where the next part begins from `at` on, or where the bytes end. */
+function nextMark(bytes: Bytes, at: number, isInScan = false): number {
+    let mark = bytes.indexOf(0xff, at);
+    while (mark >= 0 && (isWithin(bytes[mark + 1]) || (isInScan && isDamage(bytes, mark)))) {
+        mark = bytes.indexOf(0xff, mark + 1);
+    }
+    return mark < 0 ? bytes.length : mark;
+}
+
+/** Whether no part begins with such a mark: it stands within a scan, or it is no mark, as with a 0. */
+const isWithin = (kind: number) => kind < FRAMES[0] || (kind >= 0xd0 && kind < END) || kind === 0xff;
+
+/** Whether what looks like a part with words is only a broken place in a scan, as no other part follows it. */
+const isDamage = (bytes: Bytes, mark: number) => bytes[mark + 1] >= JFIF && bytes[endOfPart(bytes, mark)] !== 0xff;
+
+/** Where the part ends that begins with this `mark`. The two bytes that say how long it is count too. */
+const endOfPart = (bytes: Bytes, mark: number) => mark + 2 + Math.max(2, integerAt(bytes, mark + 2, 2));
+
+/** A part of a JPEG: of which kind it is, and what is in it. */
 interface Part {
-    readonly at: number;
-    readonly end: number;
     readonly kind: number;
     readonly bytes: Bytes;
 }
@@ -108,7 +126,7 @@ async function* partsOf(read: (at: number, length: number) => Promise<Bytes>): A
         if (kind === 0xff) at += 1;
         else {
             const end = at + 2 + high * 256 + low;
-            yield { at, end, kind, bytes: await read(at + 4, end - at - 4) };
+            yield { kind, bytes: await read(at + 4, end - at - 4) };
             at = end;
         }
     }

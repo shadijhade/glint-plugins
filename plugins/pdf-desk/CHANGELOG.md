@@ -1,3 +1,12 @@
+## 1.2.1
+
+- A PDF that was signed in a group of fields is known as signed too, and is only changed in a copy
+- “Take all of this out” also finds what photos say in other places, and the small copies of themselves in some of them
+- A PDF whose end is missing keeps its bookmarks and the order of its pages, if they are still in it
+- A damaged PNG no longer becomes a PDF that can't be shown
+- Some broken PDFs no longer fill up the memory
+- “Title and author…” no longer writes a file that says all of it already
+
 ## 1.2.0
 
 - A right click on a page turns it or takes it out, and so it does with all that are ticked when it is one of them

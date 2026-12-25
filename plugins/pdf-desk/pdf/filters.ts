@@ -16,6 +16,12 @@ export interface Filter {
 /** The most bytes that are unpacked of a stream. A small file can hold more than there is memory for. */
 const MOST = 256 << 20;
 
+/**
+ * Whether there can be more than these `bytes` of a filter. What is made of them would look as if it were all. Flate
+ * stops before the block that would go too far, which can have 65,535 bytes.
+ */
+export const isCutOff = (bytes: Bytes) => bytes.length > MOST - 65_536;
+
 /** The filter that packs best what isn't a picture. */
 const BEST = "FlateDecode";
 
@@ -65,7 +71,8 @@ export async function unpack(stream: Stream, keeps?: string): Promise<{ bytes: B
     let bytes = await gathered(stream.parts());
     const filters = await filtersOf(stream.dict);
     for (const [at, { name, options }] of filters.entries()) {
-        const undone = name === keeps ? undefined : await UNDOES[name]?.(bytes, options);
+        const isLeft = name === keeps || (at > 0 && isCutOff(bytes));
+        const undone = isLeft ? undefined : await UNDOES[name]?.(bytes, options);
         if (!undone) return { bytes, left: filters.slice(at) };
         bytes = undone;
     }
@@ -86,7 +93,7 @@ export async function repacked(stream: Stream): Promise<Stream | undefined> {
     const [first] = await filtersOf(stream.dict);
     if (first && (first.name === BEST || !UNDOES[first.name])) return undefined;
     const { bytes, left } = await unpack(stream, BEST);
-    if (bytes.length >= MOST) return undefined;
+    if (isCutOff(bytes)) return undefined;
     const filters = dictWith({
         Filter: left.length ? left.map(({ name }) => nameOf(name)) : null,
         DecodeParms: left.length ? left.map(({ options }) => options ?? null) : null,
@@ -122,7 +129,7 @@ async function withoutPrediction(bytes: Bytes, options?: Dict): Promise<Bytes | 
     const bits = (await numberIn(options, "BitsPerComponent")) ?? 8;
     const columns = (await numberIn(options, "Columns")) ?? 1;
     const width = Math.ceil((colors * bits * columns) / 8);
-    if (!(width > 0)) return undefined;
+    if (!(width > 0) || isCutOff(bytes)) return undefined;
     if (predictor >= 10) return withoutPngFilters(bytes, width, Math.ceil((colors * bits) / 8));
     // The way of TIFF. With any other size of the values nobody has seen it in a PDF.
     if (bits !== 8) return undefined;
@@ -211,7 +218,7 @@ const [FIRST, LAST, ZEROS] = toBytes("!uz");
 function fromAscii85(bytes: Bytes): Bytes {
     const text = upTo("~", bytes);
     const zeros = text.reduce((count, byte) => (byte === ZEROS ? count + 1 : count), 0);
-    const plain = new DataView(new ArrayBuffer((zeros + Math.ceil(text.length / 5)) * 4));
+    const plain = new DataView(new ArrayBuffer(Math.min((zeros + Math.ceil(text.length / 5)) * 4, MOST)));
     let [have, number, count] = [0, 0, 0];
     function take(digit: number) {
         number = number * 85 + digit;
@@ -221,11 +228,12 @@ function fromAscii85(bytes: Bytes): Bytes {
         [have, number, count] = [have + 4, 0, 0];
     }
     for (const byte of text) {
+        if (have === plain.byteLength) break;
         if (byte === ZEROS) for (let left = 5; left > 0; left -= 1) take(0);
         else if (byte >= FIRST && byte <= LAST) take(byte - FIRST);
     }
     // The last five can be fewer. It is as if `u` came behind them, which gives so many bytes too many.
-    const missing = count && 5 - count;
+    const missing = count && have < plain.byteLength ? 5 - count : 0;
     for (let left = missing; left > 0; left -= 1) take(LAST - FIRST);
     return new Uint8Array(plain.buffer, 0, have - missing);
 }
@@ -244,10 +252,12 @@ function fromRuns(bytes: Bytes): Bytes {
 
 /** Where the bytes of each run are, how many it becomes, and whether that is one byte again and again. */
 function* runsIn(bytes: Bytes): Generator<{ at: number; length: number; isOne: boolean }> {
-    for (let at = 0; at < bytes.length && bytes[at] !== 128;) {
+    let left = MOST;
+    for (let at = 0; at < bytes.length && bytes[at] !== 128 && left > 0;) {
         const isOne = bytes[at] > 128;
         const length = isOne ? 257 - bytes[at] : Math.min(bytes[at] + 1, bytes.length - at - 1);
-        yield { at: at + 1, length, isOne };
+        yield { at: at + 1, length: Math.min(length, left), isOne };
+        left -= length;
         at += isOne ? 2 : length + 1;
     }
 }

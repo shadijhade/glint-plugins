@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isSame } from "../pdf/bytes.ts";
 import { deflated, packed, repacked, unpack, unpacked, withPngFilters } from "../pdf/filters.ts";
+import { lzwUnpacked } from "../pdf/lzw.ts";
 import { dictWith, nameOf, streamOf, type Dict, type Value } from "../pdf/values.ts";
 import { bytesOf, textIn } from "./making.ts";
 
@@ -45,6 +46,31 @@ test("a photo of many megabytes doesn't need many times as much memory, however 
         const found = await unpacked(streamOf(dictWith({ Filter: nameOf(name) }), repeated(eightBytes, times)));
         assert.ok(found && isSame(found, photo), name);
     }
+});
+
+test("a few bytes that would become gigabytes give no more than there is room for, and stay as they are", async () => {
+    const [runs, ascii85] = [nameOf("RunLengthDecode"), nameOf("ASCII85Decode")];
+    // Each time two of these bytes become 128 of them. After the fourth time it would be four gigabytes.
+    const four = streamOf(dictWith({ Filter: Array.from({ length: 5 }, () => runs) }), bytes("\x81\x81\x81\x81"));
+    // Two of these become 128 letters, each of which stands for four bytes.
+    const letters = streamOf(dictWith({ Filter: [runs, ascii85] }), repeated("\x81z", 600_000));
+    for (const stream of [four, letters]) {
+        assert.equal((await unpacked(stream))?.length, 256 << 20);
+        assert.equal(await repacked(stream), undefined);
+    }
+    // The room can end within five of the letters.
+    const within = repeated("z", (64 << 20) + 2);
+    within.set(bytes("!!"));
+    assert.equal((await unpacked(streamOf(dictWith({ Filter: ascii85 }), within)))?.length, 256 << 20);
+    // Flate ends a little earlier, and doesn't fill the room.
+    const flate = [nameOf("FlateDecode"), runs];
+    const almost = streamOf(dictWith({ Filter: flate }), await deflated(new Uint8Array((256 << 20) + 1)));
+    assert.equal(await unpacked(almost), undefined);
+    // Nothing is made of what was cut off.
+    const more = streamOf(dictWith({ Filter: Array.from({ length: 6 }, () => runs) }), bytes("\x81\x81\x81\x81"));
+    assert.equal(await unpacked(more), undefined);
+    const { buffer, length } = lzwUnpacked(bytes(lzwPacked("a".repeat(20_000), 1)), 1, 9_000);
+    assert.ok(length >= 9_000 && buffer.byteLength < 9_000 + 4_097);
 });
 
 test("LZW is undone, with codes that get longer early or late", async () => {
