@@ -6,6 +6,165 @@
       "manifest": {
         "glint": "1.0",
         "name": "Servers & Buckets",
+        "version": "1.2.0",
+        "description": "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "places"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Send to a server…",
+            "call": "send",
+            "icon": "cloud-upload"
+          }
+        ],
+        "places": [
+          {
+            "label": "Servers",
+            "call": "servers",
+            "icon": "server"
+          }
+        ],
+        "may": [
+          {
+            "reach": "added",
+            "why": "To open the servers that you add"
+          },
+          {
+            "run": [
+              "ssh"
+            ],
+            "why": "To sign in to SFTP servers with your keys, as Windows does it"
+          },
+          {
+            "read": "chosen",
+            "why": "To send the files and folders you choose"
+          },
+          {
+            "write": "picked",
+            "why": "To put what you download in a folder you pick"
+          },
+          {
+            "read": [
+              "%USERPROFILE%/.ssh/config"
+            ],
+            "why": "To suggest the servers from your SSH settings"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Servers & Buckets": "الخوادم والحاويات",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "يفتح المجلدات على الخوادم: SFTP وWebDAV وS3 كما لدى Amazon وCloudflare وغيرهما",
+            "Send to a server…": "إرسال إلى خادم…",
+            "Servers": "الخوادم",
+            "To open the servers that you add": "لفتح الخوادم التي تضيفها",
+            "To sign in to SFTP servers with your keys, as Windows does it": "لتسجيل الدخول إلى خوادم SFTP بمفاتيحك، كما يفعل Windows",
+            "To send the files and folders you choose": "لإرسال الملفات والمجلدات التي تختارها",
+            "To put what you download in a folder you pick": "لوضع ما تنزّله في مجلد تختاره",
+            "To suggest the servers from your SSH settings": "لاقتراح الخوادم من إعدادات SSH لديك"
+          },
+          "de": {
+            "Servers & Buckets": "Server & Buckets",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "Öffnet Ordner auf Servern: SFTP, WebDAV und S3, wie es Amazon, Cloudflare und andere anbieten",
+            "Send to a server…": "An einen Server senden…",
+            "Servers": "Server",
+            "To open the servers that you add": "Um die Server zu öffnen, die Sie hinzufügen",
+            "To sign in to SFTP servers with your keys, as Windows does it": "Um sich mit Ihren Schlüsseln bei SFTP-Servern anzumelden, so wie Windows es tut",
+            "To send the files and folders you choose": "Um die Dateien und Ordner zu senden, die Sie auswählen",
+            "To put what you download in a folder you pick": "Um Heruntergeladenes in einem Ordner abzulegen, den Sie auswählen",
+            "To suggest the servers from your SSH settings": "Um die Server aus Ihren SSH-Einstellungen vorzuschlagen"
+          },
+          "es": {
+            "Servers & Buckets": "Servidores y buckets",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "Abre carpetas en servidores: SFTP, WebDAV y S3, como el de Amazon, Cloudflare y otros",
+            "Send to a server…": "Enviar a un servidor…",
+            "Servers": "Servidores",
+            "To open the servers that you add": "Para abrir los servidores que agregues",
+            "To sign in to SFTP servers with your keys, as Windows does it": "Para iniciar sesión en servidores SFTP con tus claves, como lo hace Windows",
+            "To send the files and folders you choose": "Para enviar los archivos y carpetas que elijas",
+            "To put what you download in a folder you pick": "Para guardar lo que descargues en la carpeta que elijas",
+            "To suggest the servers from your SSH settings": "Para sugerir los servidores de tu configuración de SSH"
+          },
+          "he": {
+            "Servers & Buckets": "שרתים ו-Buckets",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "פותח תיקיות בשרתים: SFTP, WebDAV ו-S3 כפי שהוא אצל Amazon, Cloudflare ואחרים",
+            "Send to a server…": "שלח לשרת…",
+            "Servers": "שרתים",
+            "To open the servers that you add": "כדי לפתוח את השרתים שתוסיף",
+            "To sign in to SFTP servers with your keys, as Windows does it": "כדי להתחבר לשרתי SFTP עם המפתחות שלך, כפי ש-Windows עושה זאת",
+            "To send the files and folders you choose": "כדי לשלוח את הקבצים והתיקיות שתבחר",
+            "To put what you download in a folder you pick": "כדי לשים את מה שתוריד בתיקייה שתבחר",
+            "To suggest the servers from your SSH settings": "כדי להציע את השרתים מהגדרות ה-SSH שלך"
+          },
+          "pl": {
+            "Servers & Buckets": "Serwery i zasobniki",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "Otwiera foldery na serwerach: SFTP, WebDAV i S3, jak w Amazon, Cloudflare i innych",
+            "Send to a server…": "Wyślij na serwer…",
+            "Servers": "Serwery",
+            "To open the servers that you add": "Aby otwierać serwery, które dodasz",
+            "To sign in to SFTP servers with your keys, as Windows does it": "Aby logować się do serwerów SFTP Twoimi kluczami, tak jak robi to Windows",
+            "To send the files and folders you choose": "Aby wysyłać pliki i foldery, które wybierzesz",
+            "To put what you download in a folder you pick": "Aby umieszczać to, co pobierasz, w folderze, który wybierzesz",
+            "To suggest the servers from your SSH settings": "Aby proponować serwery z Twoich ustawień SSH"
+          },
+          "pt-BR": {
+            "Servers & Buckets": "Servidores e buckets",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "Abre pastas em servidores: SFTP, WebDAV e S3, como o da Amazon, Cloudflare e outros",
+            "Send to a server…": "Enviar para um servidor…",
+            "Servers": "Servidores",
+            "To open the servers that you add": "Para abrir os servidores que você adicionar",
+            "To sign in to SFTP servers with your keys, as Windows does it": "Para entrar em servidores SFTP com suas chaves, como o Windows faz",
+            "To send the files and folders you choose": "Para enviar os arquivos e as pastas que você escolher",
+            "To put what you download in a folder you pick": "Para colocar o que você baixar em uma pasta que você escolher",
+            "To suggest the servers from your SSH settings": "Para sugerir os servidores das suas configurações de SSH"
+          },
+          "ru": {
+            "Servers & Buckets": "Серверы и бакеты",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "Открывает папки на серверах: SFTP, WebDAV и S3, как у Amazon, Cloudflare и других",
+            "Send to a server…": "Отправить на сервер…",
+            "Servers": "Серверы",
+            "To open the servers that you add": "Чтобы открывать добавленные вами серверы",
+            "To sign in to SFTP servers with your keys, as Windows does it": "Чтобы входить на серверы SFTP с вашими ключами, как это делает Windows",
+            "To send the files and folders you choose": "Чтобы отправлять выбранные вами файлы и папки",
+            "To put what you download in a folder you pick": "Чтобы сохранять загруженное в выбранную вами папку",
+            "To suggest the servers from your SSH settings": "Чтобы предлагать серверы из ваших настроек SSH"
+          },
+          "tr": {
+            "Servers & Buckets": "Sunucular ve Bucket'lar",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "Sunuculardaki klasörleri açar: SFTP, WebDAV ve Amazon, Cloudflare ve diğerlerindeki S3",
+            "Send to a server…": "Sunucuya gönder…",
+            "Servers": "Sunucular",
+            "To open the servers that you add": "Eklediğiniz sunucuları açmak için",
+            "To sign in to SFTP servers with your keys, as Windows does it": "SFTP sunucularında anahtarlarınızla, Windows'un yaptığı gibi oturum açmak için",
+            "To send the files and folders you choose": "Seçtiğiniz dosya ve klasörleri göndermek için",
+            "To put what you download in a folder you pick": "İndirdiklerinizi seçtiğiniz bir klasöre koymak için",
+            "To suggest the servers from your SSH settings": "SSH ayarlarınızdaki sunucuları önermek için"
+          },
+          "zh-CN": {
+            "Servers & Buckets": "服务器与存储桶",
+            "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it": "打开服务器上的文件夹：SFTP、WebDAV，以及 Amazon、Cloudflare 等提供的 S3",
+            "Send to a server…": "发送到服务器…",
+            "Servers": "服务器",
+            "To open the servers that you add": "用于打开你添加的服务器",
+            "To sign in to SFTP servers with your keys, as Windows does it": "用于像 Windows 那样使用你的密钥登录 SFTP 服务器",
+            "To send the files and folders you choose": "用于发送你选择的文件和文件夹",
+            "To put what you download in a folder you pick": "用于将你下载的内容放到你选择的文件夹",
+            "To suggest the servers from your SSH settings": "用于根据你的 SSH 设置推荐服务器"
+          }
+        }
+      },
+      "date": "2026-12-25T02:54:22.545Z",
+      "news": "A right click on a file or a folder on a server downloads, renames or deletes it, or copies a link to it. A right click on a server in the list opens, changes or removes it. F5 looks anew at a folder, Alt+Up goes to the one above, and Escape cancels",
+      "size": 121015,
+      "sha256": "fae22f5116438d1cdeb956e92d8a9e85786c0353e03212563992dfde13a276d3"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Servers & Buckets",
         "version": "1.1.0",
         "description": "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it",
         "author": "Glint",

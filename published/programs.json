@@ -6,6 +6,113 @@
       "manifest": {
         "glint": "1.0",
         "name": "Programs",
+        "version": "1.2.0",
+        "description": "Updates, installs and removes what is on your PC, with winget and Scoop",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "places"
+        ],
+        "main": "main.ts",
+        "places": [
+          {
+            "label": "Programs",
+            "call": "programs",
+            "icon": "package"
+          }
+        ],
+        "may": [
+          {
+            "run": [
+              "winget",
+              "scoop"
+            ],
+            "why": "To look for programs, and to update, install and remove those you choose"
+          },
+          {
+            "write": "picked",
+            "why": "To save the list of your programs in a folder you pick"
+          },
+          {
+            "read": "picked",
+            "why": "To install programs from a list in a folder you pick"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Programs": "البرامج",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "يحدّث البرامج على الكمبيوتر ويثبّتها ويزيلها، باستخدام winget وScoop",
+            "To look for programs, and to update, install and remove those you choose": "للبحث عن البرامج، ولتحديث ما تختاره منها وتثبيته وإزالته",
+            "To save the list of your programs in a folder you pick": "لحفظ قائمة برامجك في مجلد تختاره",
+            "To install programs from a list in a folder you pick": "لتثبيت البرامج من قائمة في مجلد تختاره"
+          },
+          "de": {
+            "Programs": "Programme",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "Aktualisiert, installiert und entfernt, was auf Ihrem PC ist, mit winget und Scoop",
+            "To look for programs, and to update, install and remove those you choose": "Um Programme zu suchen und die zu aktualisieren, zu installieren und zu entfernen, die Sie auswählen",
+            "To save the list of your programs in a folder you pick": "Um die Liste Ihrer Programme in einem Ordner zu speichern, den Sie auswählen",
+            "To install programs from a list in a folder you pick": "Um Programme aus einer Liste in einem Ordner zu installieren, den Sie auswählen"
+          },
+          "es": {
+            "Programs": "Programas",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "Actualiza, instala y quita lo que hay en tu equipo, con winget y Scoop",
+            "To look for programs, and to update, install and remove those you choose": "Para buscar programas y actualizar, instalar y quitar los que elijas",
+            "To save the list of your programs in a folder you pick": "Para guardar la lista de tus programas en la carpeta que elijas",
+            "To install programs from a list in a folder you pick": "Para instalar programas de una lista que esté en la carpeta que elijas"
+          },
+          "he": {
+            "Programs": "תוכניות",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "מעדכן, מתקין ומסיר את מה שיש במחשב, בעזרת winget ו-Scoop",
+            "To look for programs, and to update, install and remove those you choose": "כדי לחפש תוכניות, ולעדכן, להתקין ולהסיר את אלה שתבחר",
+            "To save the list of your programs in a folder you pick": "כדי לשמור את רשימת התוכניות שלך בתיקייה שתבחר",
+            "To install programs from a list in a folder you pick": "כדי להתקין תוכניות מתוך רשימה בתיקייה שתבחר"
+          },
+          "pl": {
+            "Programs": "Programy",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "Aktualizuje, instaluje i usuwa programy na komputerze za pomocą winget i Scoop",
+            "To look for programs, and to update, install and remove those you choose": "Aby szukać programów oraz aktualizować, instalować i usuwać te, które wybierzesz",
+            "To save the list of your programs in a folder you pick": "Aby zapisać listę Twoich programów w folderze, który wybierzesz",
+            "To install programs from a list in a folder you pick": "Aby instalować programy z listy w folderze, który wybierzesz"
+          },
+          "pt-BR": {
+            "Programs": "Programas",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "Atualiza, instala e remove os programas do seu computador, com winget e Scoop",
+            "To look for programs, and to update, install and remove those you choose": "Para procurar programas e atualizar, instalar e remover os que você escolher",
+            "To save the list of your programs in a folder you pick": "Para salvar a lista dos seus programas em uma pasta que você escolher",
+            "To install programs from a list in a folder you pick": "Para instalar programas de uma lista em uma pasta que você escolher"
+          },
+          "ru": {
+            "Programs": "Программы",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "Обновляет, устанавливает и удаляет программы на вашем компьютере через winget и Scoop",
+            "To look for programs, and to update, install and remove those you choose": "Чтобы искать программы, а выбранные вами обновлять, устанавливать и удалять",
+            "To save the list of your programs in a folder you pick": "Чтобы сохранить список ваших программ в выбранной вами папке",
+            "To install programs from a list in a folder you pick": "Чтобы устанавливать программы из списка в выбранной вами папке"
+          },
+          "tr": {
+            "Programs": "Programlar",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "Bilgisayarınızdaki programları winget ve Scoop ile günceller, yükler ve kaldırır",
+            "To look for programs, and to update, install and remove those you choose": "Program aramak ve seçtiklerinizi güncellemek, yüklemek ve kaldırmak için",
+            "To save the list of your programs in a folder you pick": "Programlarınızın listesini seçtiğiniz bir klasöre kaydetmek için",
+            "To install programs from a list in a folder you pick": "Seçtiğiniz bir klasördeki listeden program yüklemek için"
+          },
+          "zh-CN": {
+            "Programs": "程序",
+            "Updates, installs and removes what is on your PC, with winget and Scoop": "通过 winget 和 Scoop 更新、安装和卸载电脑上的程序",
+            "To look for programs, and to update, install and remove those you choose": "用于查找程序，并更新、安装和卸载你选择的程序",
+            "To save the list of your programs in a folder you pick": "用于将你的程序列表保存到你选择的文件夹",
+            "To install programs from a list in a folder you pick": "用于从你选择的文件夹中的列表安装程序"
+          }
+        }
+      },
+      "date": "2026-12-25T02:54:22.545Z",
+      "news": "A right click on a program updates, installs, skips or removes it, in each of the lists. A program that you skip is no longer ticked among the updates, also after you have changed other ticks",
+      "size": 87287,
+      "sha256": "1438cff79ee21edcba9b3f83ed9ef75de77ea83c2d50f3c91b672a413694fea7"
+    },
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Programs",
         "version": "1.1.0",
         "description": "Updates, installs and removes what is on your PC, with winget and Scoop",
         "author": "Glint",
