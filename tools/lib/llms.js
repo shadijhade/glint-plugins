@@ -20,6 +20,11 @@ const PAGES = [
     ["GUIDE.md", "The guide", "from nothing to the marketplace with Glint, and what is turned down"],
 ];
 
+/** What is too long for the one file, and is searched rather than read. */
+const LISTS = [
+    ["sdk/signs.d.ts", "The names of signs", "each `icon` there is, with the words that people look for it by"],
+];
+
 const ABOUT = [
     "# Plugins for Glint",
     "",
@@ -31,13 +36,14 @@ const ABOUT = [
 
 /** The two files, by their paths on the site, from the repository at `root`. */
 export function textsFor(root) {
-    const list = PAGES.map(([path, title, about]) => `- [${title}](${RAW}/${path}): ${about}`);
+    const linesOf = (pages) => pages.map(([path, title, about]) => `- [${title}](${RAW}/${path}): ${about}`);
     const all = PAGES.map(([path]) => {
         const text = readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n").trim();
         return `<file path="${path}">\n${text}\n</file>\n`;
     });
     const whole = `- [All of this in one file](${SITE}/llms-full.txt)`;
-    const index = [ABOUT, "## To write a plugin", "", whole, ...list, ""].join("\n");
+    const toSearch = ["", "## To look something up", "", ...linesOf(LISTS)];
+    const index = [ABOUT, "## To write a plugin", "", whole, ...linesOf(PAGES), ...toSearch, ""].join("\n");
     return new Map([
         ["llms.txt", Buffer.from(index)],
         ["llms-full.txt", Buffer.from([ABOUT, ...all].join("\n"))],

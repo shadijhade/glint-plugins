@@ -1,6 +1,6 @@
 // All that the studio has, to be found by a word: the options of the look, effects, what it draws, and its pages.
 
-import { type Content, type Drawn, type LookOption, looks, ui } from "glint";
+import { type Content, type Drawn, type LookOption, looks, type Sign, ui } from "glint";
 import { dressed, MAKERS, usual } from "../making/drawn/index.ts";
 import { EFFECTS } from "../making/effects.ts";
 import { say } from "../words.ts";
@@ -26,7 +26,7 @@ interface Thing extends Words {
 
 /** A page of the studio. */
 interface Place extends Words {
-    readonly icon: string;
+    readonly icon: Sign;
     opens(): Promise<void>;
 }
 

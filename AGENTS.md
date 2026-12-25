@@ -14,8 +14,9 @@ Windows.
 For anything larger than one command, read `ADVANCED.md` first: it has the whole way, and says what to read next.
 
 Read `sdk/begin/AGENTS.md` too: those rules are for the code of every plugin. In this repository, what it calls `.glint` is `sdk`:
-`sdk/glint.d.ts` has all that the code can do, `sdk/test.d.ts` what tests can do, and `sdk/plugin.schema.json` each key of
-`plugin.json`. `RECIPES.md` has small plugins that work, and `REFERENCE.md` the limits.
+`sdk/glint.d.ts` has all that the code can do, `sdk/test.d.ts` what tests can do, `sdk/plugin.schema.json` each key of `plugin.json`,
+and `sdk/signs.d.ts` the name of each sign that an `icon` can be. `RECIPES.md` has small plugins that work, and `REFERENCE.md` the
+limits.
 
 - `deno task make <id> --author "Ada"` makes a new one that works, without Glint.
 - Run `deno task check <id>` after each change. It says what is wrong, with the file and the line, and runs the plugin's tests.

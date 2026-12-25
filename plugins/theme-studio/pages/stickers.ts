@@ -1,6 +1,6 @@
 // The tab "Stickers": a pad for signs of one's own, what they can be for in the look, and Glint's own stickers.
 
-import { type Content, looks, ui } from "glint";
+import { type Content, looks, type Sign, ui } from "glint";
 import { type Begin, BEGINS } from "../making/pixels.ts";
 import type { Theme } from "../making/theme.ts";
 import { say } from "../words.ts";
@@ -43,7 +43,7 @@ export function stickers({ work, given }: Studio): Side {
     function uses(): Content {
         const { name } = desk.board.drawing;
         const { theme } = work;
-        const use = (label: string, icon: string, isThere: boolean, put: (theme: Theme, isOn: boolean) => Theme) =>
+        const use = (label: string, icon: Sign, isThere: boolean, put: (theme: Theme, isOn: boolean) => Theme) =>
             ui.button(label, () => change(label, (theme) => put(theme, !isThere)), { icon: isThere ? "check" : icon });
         const icons = ICONS.map((icon) => ({ value: icon.name, label: say(icon.label) }));
         return [

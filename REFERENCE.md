@@ -102,9 +102,12 @@ export default plugin({
 | `search` | Answers in `Ctrl+K` | `label`, `call`, `keyword` | The text | What was found |
 | `places` | Pages of its own, in the sidebar | `label`, `call`, `icon`, `beside` | `{ show, … }` | A page |
 
-An `icon` is the name of a sign at [lucide.dev](https://lucide.dev/icons), such as `file-stack`. The `kind` of a column is `text`,
-`number`, `size`, `date`, `duration`, `yesno` or `code`: Glint writes and sorts the values by it. With `"beside": true`, the page of a
-command or a place is shown beside the files, which stay in sight and can be used.
+An `icon` is the name of a sign at [lucide.dev](https://lucide.dev/icons), such as `file-stack`.
+[`sdk/signs.d.ts`](sdk/signs.d.ts) has all of them, each with the words that people look for it by. Name the one that is right in
+English: where the interface is read from the right, Glint turns arrows and chevrons around, so `arrow-left` leads back everywhere.
+
+The `kind` of a column is `text`, `number`, `size`, `date`, `duration`, `yesno` or `code`: Glint writes and sorts the values by it.
+With `"beside": true`, the page of a command or a place is shown beside the files, which stay in sight and can be used.
 
 ### Where a command is offered
 
@@ -169,7 +172,8 @@ return ui.page(
   says what any other row is about. Of what your plugin may not reach, only the path can be copied.
 - **Tiles whose pictures all have one shape** say which: `ratio: 16 / 9`. Then there is no empty room around them.
 - **A field for a pattern, a query or a command** has `code: true`. Each of its letters is as wide as any other then.
-- **A button with `small` shows only its `icon`.** `keys: "Ctrl+Z"` has these keys press it.
+- **A button with `small` shows only its `icon`.** `keys: "Ctrl+Z"` has these keys press it. The type of an `icon` is `Sign`, which you
+  can import for your own functions.
 - **A page can take files that are dropped on it:** `ui.dropped("Add them", (items) => …, { types: ["jpg"] })`. The plugin may read
   them like chosen ones. Nothing is to be seen of it until somebody holds files over the page.
 - **The page of a command is a dialog.** `close()` closes it, and so does a button with `closes`.

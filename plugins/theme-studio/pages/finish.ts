@@ -1,6 +1,6 @@
 // The tab "Save and share": the look gets a name and becomes a theme of its own, which others can have too.
 
-import { type Content, looks, ui } from "glint";
+import { type Content, looks, type Sign, ui } from "glint";
 import { ready } from "../making/check.ts";
 import { MOST_TAGS, tagsFor } from "../making/fits.ts";
 import { paletteOf } from "../making/theme.ts";
@@ -21,7 +21,7 @@ export function finish(studio: Studio): Side {
     const said = new Said(work);
     let hasAllTags = false;
 
-    const door = (label: string, icon: string, side: () => Side) =>
+    const door = (label: string, icon: Sign, side: () => Side) =>
         ui.button(label, () => studio.over(label, side()), { icon });
 
     /** The look as on a poster: both of its sides when it is made for both, with a line between them to drag. */

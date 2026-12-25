@@ -1,5 +1,6 @@
 // A theme as others see it: those who see fewer colors, and everybody whose screen stands in the sun.
 
+import type { Sign } from "glint";
 import { distance, eachOf, hexOf, isColor, light, middle, type Rgb, rgbOf } from "./color.ts";
 import { type Palette, paletteOf, type Seen, SIGNS, styleOf, type Theme, withColors } from "./theme.ts";
 
@@ -9,7 +10,7 @@ export interface Eye {
     label: string;
     detail: string;
     /** The sign for it, by its name at lucide.dev. */
-    icon: string;
+    icon: Sign;
 }
 
 /** All that a theme can be looked at with. */

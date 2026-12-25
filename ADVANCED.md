@@ -37,6 +37,7 @@ or options. In a plugin that Glint made, it is `.glint/glint.d.ts`. Look into th
 
 - [`sdk/begin/AGENTS.md`](sdk/begin/AGENTS.md): the rules that all code of plugins keeps to. It is short, so read it too.
 - [`sdk/plugin.schema.json`](sdk/plugin.schema.json) for `plugin.json`, and [`sdk/test.d.ts`](sdk/test.d.ts) for tests
+- [`sdk/signs.d.ts`](sdk/signs.d.ts) for the name of an `icon`. It is long, so search it for a word such as "undo"
 - [REFERENCE.md](REFERENCE.md) for rights and limits, and [RECIPES.md](RECIPES.md) for small plugins that work
 
 Whoever has only the web finds all of it in one file: <https://shadijhade.github.io/glint-plugins/llms-full.txt>.

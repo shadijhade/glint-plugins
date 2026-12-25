@@ -1,6 +1,6 @@
 // The ways to begin with something of one's own, each on a page that takes the place of the tab.
 
-import { files } from "glint";
+import { files, type Sign } from "glint";
 import { say } from "../words.ts";
 import { agent } from "./agent.ts";
 import { arms } from "./arms.ts";
@@ -13,13 +13,13 @@ import { taste } from "./taste.ts";
 
 /** One of them. */
 interface Beginning {
-    readonly icon: string;
+    readonly icon: Sign;
     label(): string;
     opens(studio: Studio): Promise<void>;
 }
 
 /** One whose page is called as it is. */
-const page = (icon: string, label: () => string, side: (studio: Studio) => Side | Promise<Side>): Beginning => ({
+const page = (icon: Sign, label: () => string, side: (studio: Studio) => Side | Promise<Side>): Beginning => ({
     icon,
     label,
     opens: async (studio) => studio.over(label(), await side(studio)),

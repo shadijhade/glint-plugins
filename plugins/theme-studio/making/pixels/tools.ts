@@ -1,5 +1,6 @@
 // What a person draws on a pad with: the tools, and the mirrors that draw along in other places.
 
+import type { Sign } from "glint";
 import { besides, type Ink, inkAt, type Pad, padOf } from "./pad.ts";
 
 /** Which other cells are drawn along with one. */
@@ -18,7 +19,7 @@ export const MIRRORS: readonly { id: Mirror; label: string }[] = [
 export type Tool = "pen" | "eraser" | "fill" | "line" | "rectangle" | "circle";
 
 /** The tools to choose from, each with the name of its sign. */
-export const TOOLS: readonly { id: Tool; label: string; icon: string }[] = [
+export const TOOLS: readonly { id: Tool; label: string; icon: Sign }[] = [
     { id: "pen", label: "Pen", icon: "pencil" },
     { id: "eraser", label: "Eraser", icon: "eraser" },
     { id: "fill", label: "Fill", icon: "paint-bucket" },

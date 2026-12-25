@@ -2,7 +2,7 @@
 // and each other part comes from either of them. Where a second look is chosen, here and in the garden, is in this
 // file too.
 
-import { type Drawn, looks, type Theme, ui } from "glint";
+import { type Drawn, looks, type Sign, type Theme, ui } from "glint";
 import { newSeed } from "../making/chance.ts";
 import { blended, joined } from "../making/mix.ts";
 import { differs, type Part } from "../making/theme.ts";
@@ -28,7 +28,7 @@ const MANY = 8;
 interface Group {
     readonly value: string;
     readonly label: string;
-    readonly icon: string;
+    readonly icon: Sign;
     readonly themes: readonly Theme[];
 }
 
@@ -50,12 +50,13 @@ export function second(work: Work, near: readonly Theme[], takes: (look: Look) =
     return {
         async opens() {
             const [own, shared, ideas] = await Promise.all([looks.saved(), looks.shared(), think()]);
-            groups = [
+            const each: Group[] = [
                 { value: "near", label: say("From here"), icon: "sprout", themes: near },
                 { value: "own", label: say("Yours"), icon: "bookmark", themes: own },
                 { value: "shared", label: say("From others"), icon: "users", themes: shared },
                 { value: "new", label: say("New ones"), icon: "sparkles", themes: ideas },
-            ].filter(({ themes }) => themes.length > 0);
+            ];
+            groups = each.filter(({ themes }) => themes.length > 0);
             if (!groups.some(({ value }) => value === open)) open = groups[0].value;
         },
         blocks() {

@@ -1,7 +1,7 @@
 // Where somebody begins who doesn't know yet what they want: whole looks by chance or by a word, and the ways to begin with
 // something of one's own.
 
-import { looks, type Theme, ui } from "glint";
+import { looks, type Sign, type Theme, ui } from "glint";
 import { newSeed } from "../making/chance.ts";
 import { children } from "../making/garden.ts";
 import { blended } from "../making/mix.ts";
@@ -20,7 +20,7 @@ const MANY = 6;
 const TRIES = 4;
 
 /** What else a press can have by chance, where the rest stays. */
-const SOME: readonly { icon: string; parts: readonly Part[]; label(): string }[] = [
+const SOME: readonly { icon: Sign; parts: readonly Part[]; label(): string }[] = [
     { icon: "palette", parts: ["colors"], label: () => say("Other colors") },
     { icon: "app-window", parts: PARTS.filter((part) => part !== "colors"), label: () => say("All but the colors") },
     { icon: "mountain-snow", parts: ["background"], label: () => say("Another background") },

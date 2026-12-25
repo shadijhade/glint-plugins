@@ -73,10 +73,9 @@ test("agents find all pages on the web, also in one file", () => {
     const texts = textsFor(ROOT);
     const [index, all] = ["llms.txt", "llms-full.txt"].map((path) => texts.get(path).toString("utf8"));
     const listed = Array.from(index.matchAll(/\/master\/([^)]+)\)/g), ([, path]) => path);
-    assert.deepEqual(
-        Array.from(all.matchAll(/^<file path="([^"]+)">$/gm), ([, path]) => path),
-        listed,
-    );
+    const whole = Array.from(all.matchAll(/^<file path="([^"]+)">$/gm), ([, path]) => path);
+    // The names of signs are there to be searched.
+    assert.deepEqual(listed, [...whole, "sdk/signs.d.ts"]);
     assert.ok(listed.includes("ADVANCED.md") && listed.includes("sdk/glint.d.ts"));
     assert.ok(all.includes("export function startGlint("));
 });

@@ -1,6 +1,6 @@
 // The studio itself: its tabs, the buttons below them, and what takes the place of a tab for a while.
 
-import { type Content, looks, type Page, type Stay, store, ui } from "glint";
+import { type Content, looks, type Page, type Sign, type Stay, store, ui } from "glint";
 import { say } from "../words.ts";
 import { sessionOf } from "./agent/session.ts";
 import { background } from "./background.ts";
@@ -41,7 +41,7 @@ export interface Studio {
     readonly work: Work;
     readonly given: Stay;
     /** All tabs, as they are called. */
-    readonly tabs: readonly { readonly value: Tab; readonly icon: string; readonly label: string }[];
+    readonly tabs: readonly { readonly value: Tab; readonly icon: Sign; readonly label: string }[];
     /** Opens a tab. With an `id` it shows what is called so there, see {@link Side.shows}. */
     go(tab: Tab, id?: string): Promise<void>;
     /** Shows `side` in the place of the tab, or of the side that is there already, until the person goes back. */
@@ -70,7 +70,7 @@ const TABS = {
     stickers: { icon: "sticker", label: () => say("Stickers"), side: stickers },
     garden: { icon: "sprout", label: () => say("Garden"), side: garden },
     finish: { icon: "badge-check", label: () => say("Save and share"), side: finish },
-} as const satisfies Record<string, { icon: string; label(): string; side(studio: Studio): Side }>;
+} as const satisfies Record<string, { icon: Sign; label(): string; side(studio: Studio): Side }>;
 
 export type Tab = keyof typeof TABS;
 

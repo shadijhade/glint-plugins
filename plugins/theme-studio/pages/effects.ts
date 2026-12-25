@@ -1,7 +1,7 @@
 // The tab "Effects": filters for the whole window, as a photo has them. Each is seen first as a small window of the
 // look with that effect on it, and those that are on have a slider each.
 
-import { type Content, looks, ui } from "glint";
+import { type Content, looks, type Sign, ui } from "glint";
 import { applied, type Effect, EFFECTS, GROUPS } from "../making/effects.ts";
 import type { Theme } from "../making/theme.ts";
 import { say } from "../words.ts";
@@ -27,7 +27,7 @@ interface Layers {
 const FULL = 100;
 
 /** The signs of the groups. With them all have room in one line. */
-const ICONS: Readonly<Record<Effect["group"], string>> = {
+const ICONS: Readonly<Record<Effect["group"], Sign>> = {
     light: "sun",
     mood: "heart",
     print: "newspaper",

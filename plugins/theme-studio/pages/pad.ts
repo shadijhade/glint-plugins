@@ -1,6 +1,6 @@
 // The pad of the tab "Stickers": a small sign that the person draws cell by cell, with all that they draw it with.
 
-import { type Content, ui } from "glint";
+import { type Content, type Sign, ui } from "glint";
 import {
     emptyPad,
     flipped,
@@ -23,12 +23,12 @@ import { newDrawing } from "./pad/uses.ts";
 import type { Work } from "./work.ts";
 
 /** What a drag over the pad can do. */
-const HANDS: readonly { id: Hand; label: string; icon: string }[] = [
+const HANDS: readonly { id: Hand; label: string; icon: Sign }[] = [
     ...TOOLS,
     { id: "move", label: "Move", icon: "move" },
 ];
 
-const MIRROR_ICONS: Readonly<Record<Mirror, string>> = {
+const MIRROR_ICONS: Readonly<Record<Mirror, Sign>> = {
     none: "ban",
     sideways: "flip-horizontal-2",
     both: "grid-2x2",
@@ -105,7 +105,7 @@ function paintBox(desk: Desk, colors: (ink: string) => string): Content {
 /** What is done with all of the pad at once. */
 function withAllOfIt(desk: Desk): Content {
     const { board, isLast } = desk;
-    const small = (label: string, icon: string, does: () => void, more: { off?: boolean; keys?: string } = {}) => {
+    const small = (label: string, icon: Sign, does: () => void, more: { off?: boolean; keys?: string } = {}) => {
         const press = () => {
             does();
             return desk.changed();

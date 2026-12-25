@@ -110,4 +110,5 @@ How this repository works, and what there is to look after, is in [MAINTAINING.m
 ## License
 
 [MIT](LICENSE), for the tools and for the plugins by Glint. Every other plugin names its own in its `plugin.json`. The icons that Glint
-makes for new plugins have a sign from [Lucide](https://lucide.dev), under [the ISC license](https://lucide.dev/license).
+makes for new plugins have a sign from [Lucide](https://lucide.dev), and the names in `sdk/signs.json` are Lucide's too, both under
+[the ISC license](https://lucide.dev/license).
