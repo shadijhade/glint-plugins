@@ -1,5 +1,5 @@
 // How the page of the agents gets in front of the person: it is drawn anew whenever something happens there, and what
-// matters is told in a corner of the window while they look at another page of the studio.
+// matters is told in a corner of the window while they look at another page of the studio, or have closed it.
 
 import type { Studio } from "../studio.ts";
 
@@ -34,7 +34,7 @@ export class Sight {
         this.isSeen = false;
         this.show();
         setTimeout(() => {
-            if (!this.isSeen && !given.signal.aborted) given.notify(text);
+            if (!(this.isSeen && given.isInSight) && !given.signal.aborted) given.notify(text);
         }, DRAWN);
     }
 }

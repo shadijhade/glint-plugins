@@ -4,6 +4,7 @@
 import { type Block, looks, type Theme, ui } from "glint";
 import { textOfLook } from "../making/theme.ts";
 import { say } from "../words.ts";
+import { alone } from "./alone.ts";
 import type { Side, Studio } from "./studio.ts";
 import type { Work } from "./work.ts";
 
@@ -28,12 +29,15 @@ function textOf(theme: Theme): string {
 /** Puts a look on. */
 const put = (work: Work, { title, theme, isDark }: Choice) => work.change(title, () => theme, { isDark });
 
-/** Looks as small windows, of which a press puts one on, with `wear` if it says how. The one that is on is marked. */
+/**
+ * Looks as small windows. The one that is on is marked, and a press puts another one on, or does what `wear` says. Where it
+ * puts them on, a right click takes one part alone.
+ */
 export function windows<One extends Choice>(
     work: Work,
     id: string,
     choices: readonly One[],
-    wear: (choice: One) => unknown = (choice) => put(work, choice),
+    wear?: (choice: One) => unknown,
     size: "medium" | "large" = "medium",
 ): Block {
     const { backdrop } = work.theme;
@@ -49,7 +53,8 @@ export function windows<One extends Choice>(
         picture: ({ theme, isDark }) => looks.picture(theme, { isDark }),
         title: ({ title }) => title,
         detail: ({ detail }) => detail ?? "",
-        change: ([choice]) => choice && wear(choice),
+        change: ([choice]) => choice && (wear ? wear(choice) : put(work, choice)),
+        menu: wear ? [] : alone(work, ({ theme }) => theme),
     });
 }
 

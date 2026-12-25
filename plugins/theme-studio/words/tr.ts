@@ -34,6 +34,7 @@ export const tr = {
     Kept: "Kalıcı",
     "Keep it": "Böyle kalsın",
     "Compare others with it": "Diğerlerini bununla karşılaştır",
+    "No longer keep it": "Artık kalmasın",
     "All others": "Diğerleri",
     "Earlier ones": "Daha eskiler",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -135,6 +136,15 @@ export const tr = {
     "Other shapes and letters": "Başka şekiller ve yazı tipleri",
     "Other folders and files": "Başka klasörler ve dosyalar",
     "Other header and bars": "Başka başlık ve çubuklar",
+    "Right-click a look to take only its colors, or another part of it":
+        "Yalnızca renklerini ya da başka bir parçasını almak için bir görünüme sağ tıklayın",
+    "Only its colors": "Yalnızca renkleri",
+    "Only its background": "Yalnızca arka planı",
+    "Only its shapes": "Yalnızca şekilleri",
+    "Only its folders and files": "Yalnızca klasörleri ve dosyaları",
+    "Only its header and bars": "Yalnızca başlığı ve çubukları",
+    "Only its letters": "Yalnızca yazı tipleri",
+    "Only its stickers": "Yalnızca çıkartmaları",
     "Surprise me": "Beni şaşırt",
     "A word or a mood": "Bir sözcük ya da ruh hali",
     "Rainy night, candy, old maps…": "Yağmurlu gece, şeker, eski haritalar…",
@@ -315,6 +325,9 @@ export const tr = {
     Silhouettes: "Siluetler",
     "Colored pencils": "Boya kalemleri",
     "One color": "Tek renk",
+    "Known colors": "Bilinen renkler",
+    "Palettes that people know from other programs, for the light and the dark":
+        "Başka programlardan bilinen, hem açık hem koyu görünüm için paletler",
     "One tube of light": "Tek neon tüp",
     "Faded prints": "Solmuş baskılar",
     "Tinted glass": "Renkli cam",
@@ -913,8 +926,8 @@ export const tr = {
     "None of these": "Hiçbiri",
     "{agent} is at work": "{agent} çalışıyor",
     Stop: "Durdur",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "Bu sırada başka sayfalara bakabilirsiniz. Stüdyoyu kapatırsanız çalışma durur.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "Bu sırada başka sayfalara bakabilir ya da stüdyoyu kapatabilirsiniz: çalışma sürer.",
     "What {agent} looks at": "{agent} şuna bakıyor",
     "Bring it back": "Geri getir",
     "Take it all back": "Hepsini geri al",
@@ -928,6 +941,7 @@ export const tr = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "{agent} görünümü değiştirmeye başlıyor. “Ajanınız” sayfasında izleyebilirsiniz.",
     "{agent} is done": "{agent} işini bitirdi",
+    "{agent} was stopped as the studio closed": "Stüdyo kapanınca {agent} durduruldu",
     "Asks you: {question}": "Size soruyor: {question}",
     "{agent} asks you: {question}": "{agent} size soruyor: {question}",
     "I take {name}": "Seçimim: {name}",

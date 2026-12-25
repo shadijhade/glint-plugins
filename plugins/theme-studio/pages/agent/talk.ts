@@ -6,6 +6,9 @@ import type { Shown } from "../../making/agent.ts";
 /** The longest that is shown of something that an agent says at once. */
 const LONGEST = 3_000;
 
+/** How much there is to see at most of what was said and done. */
+export const PARTS = 40;
+
 /** What one of them has said, and what was done after that. */
 export interface Part {
     /** The person's words. */
@@ -13,6 +16,12 @@ export interface Part {
     /** The agent's, in Markdown. */
     readonly says?: string;
     readonly deeds: readonly string[];
+}
+
+/** What is kept of a talk until the studio is opened the next time: all but the pictures, which the agent has seen. */
+export interface Kept extends Pick<Talk, "name" | "agent" | "before" | "after" | "parts" | "id" | "isDone"> {
+    /** Whether the agent was at work then. */
+    readonly isCut: boolean;
 }
 
 export class Talk {
@@ -44,6 +53,18 @@ export class Talk {
         this.name = name;
         this.before = before;
         this.agent = agent;
+    }
+
+    /** One that was kept. Its agent does nothing more by itself. */
+    static again({ name, before, agent, isCut: _isCut, ...more }: Kept): Talk {
+        const talk = Object.assign(new Talk(name, before, agent), more);
+        talk.end();
+        return talk;
+    }
+
+    get kept(): Kept {
+        const { name, agent, before, after, parts, id, isDone, isAtWork } = this;
+        return { name, agent, before, after, parts: parts.slice(-PARTS), id, isDone, isCut: isAtWork };
     }
 
     /** What the person has written to it so far. */

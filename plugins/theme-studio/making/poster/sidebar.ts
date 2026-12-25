@@ -46,11 +46,10 @@ export function sidebarOf(look: Look, room: Room, foot: number): string {
     const before = room.x === 0 ? GAP : 0;
     const island = { ...room, x: room.x + before, wide: room.wide - before - GAP, high: room.high - GAP };
     const inner = isApart ? island : room;
-    // A color of its own goes up to the top of the window, unless it is an island.
-    const up = path(
-        cornered({ ...room, y: 0, high: room.y + room.high }, [before && windowRound(look), 0, 0, 0]),
-        paint,
-    );
+    // A color of its own goes up to the top of the window, or to the rows that are under tabs in the title bar.
+    const from = style.tabs === "title" ? room.y : 0;
+    const round = from === 0 && before ? windowRound(look) : 0;
+    const up = path(cornered({ ...room, y: from, high: room.y + room.high - from }, [round, 0, 0, 0]), paint);
     const under = isApart ? card(look, inner, roundOf(look, "Sheet", 10, 20), paint) : isOwn ? up : "";
     const parts: readonly (readonly [part: Part, high: number, least: number])[] = [
         ...(style.tabs === "sidebar" ? [[tabsIn, 74, 74] as const] : []),

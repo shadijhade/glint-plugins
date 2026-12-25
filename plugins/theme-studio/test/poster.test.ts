@@ -61,6 +61,17 @@ test("nothing on a poster lies over what the sidebar keeps clear, and that is ne
     assert.doesNotMatch(stuck(900, true), /#123456/);
 });
 
+test("with tabs in the title bar the sidebar's own color begins under the rows that are there", () => {
+    const own = (tabs: string) => {
+        const theme = withStyle(plain("Tide"), { tabs, dark: { sidebar: "#7a1040" } });
+        const [, way] = /<path d="([^"]*)" fill="#7a1040"/.exec(drawn(theme, "wide", true)) ?? [];
+        return Math.min(
+            ...[...(way ?? assert.fail(tabs)).matchAll(/M[\d.-]+[ ,]([\d.-]+)/g)].map(([, y]) => Number(y)),
+        );
+    };
+    assert.ok(own("title") > own("sidebar") + 40, `${own("title")} and ${own("sidebar")}`);
+});
+
 test("a sticker that wants more room than there is isn't on a poster", () => {
     const drawings = { moon: "<svg viewBox='0 0 9 9'><circle cx='4' cy='4' r='3' fill='#123456'/></svg>" };
     const stuck = (room: number) =>

@@ -59,7 +59,11 @@ function levelOf(theme: Theme, key: string, recipe: Recipe, far: number, coming:
     const along = (end: number) => was + (end - was) * far;
     const has = thing === undefined ? [] : allOf(theme, thing);
     if (OPTIONS[thing]?.hasSides && has.length > 0 && !coming.includes(thing)) return along(was * keeps);
-    if (goal === undefined) return undefined;
+    if (goal === undefined) {
+        // An effect colors the window, and more than usual of the desktop over that would leave nothing of it to see.
+        const usual = Number(OPTIONS.desktop.usual);
+        return key === "desktop" && was > usual ? along(usual) : undefined;
+    }
     if (thing in brings && !has.includes(brings[thing])) return coming.includes(thing) ? Number(goal) * far : undefined;
     return along(Number(goal));
 }
@@ -71,14 +75,14 @@ function allOf(theme: Theme, key: string): unknown[] {
 }
 
 /**
- * Whether `theme` keeps what it has for `key` and doesn't take this `value`: its scene, a pattern that it draws, a head
- * that is made for a drawing, and icons that are more than flat.
+ * Whether `theme` keeps what it has for `key` and doesn't take this `value`: its scene while that is seen, a pattern that
+ * it draws, a head that is made for a drawing, and icons that are more than flat.
  */
 function isKept(theme: Theme, key: string, value: unknown): boolean {
-    if (key === "scene") return allOf(theme, key).length > 0;
+    const { drawings = {}, headCover, sceneStrength } = styleOf(theme);
+    if (key === "scene") return allOf(theme, key).length > 0 && sceneStrength !== 0;
     if (key === "pattern") return allOf(theme, key).includes("own");
-    if (key === "icons") return value === "flat" && allOf(theme, key).length > 0;
-    const { drawings = {}, headCover } = styleOf(theme);
+    if (key === "icons") return value === "flat" && allOf(theme, key).some((icons) => icons !== OPTIONS.icons.usual);
     const hasDrawing = headCover === "scene" || Object.keys(drawings).some((name) => partOfDrawing(name) === "bars");
     return HEAD.includes(key) && hasDrawing;
 }

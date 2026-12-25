@@ -4,7 +4,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { colorOf, colorsOf, contrast, isDark, lchOf, wayRound } from "../making/color.ts";
 import { blended, type Mix } from "../making/mix.ts";
-import { isSame, paletteOf, PARTS, plain, SIGNS, styleOf, taken, type Theme, withColors } from "../making/theme.ts";
+import {
+    isSame,
+    paletteOf,
+    PARTS,
+    plain,
+    SIGNS,
+    styleOf,
+    taken,
+    type Theme,
+    withColors,
+    withStyle,
+} from "../making/theme.ts";
 import { seenOf } from "./seen.ts";
 
 const drawn = (color: string): string =>
@@ -90,6 +101,14 @@ test("on the whole way from one theme to another all can be read", () => {
             }
         }
     }
+});
+
+test("the light behind the window is in the color that its theme has for it", () => {
+    const one = withColors(withStyle(plain(), { glowFrom: "own" }), false, { glow: "#ffbbcc", accent: "#c81e1e" });
+    const other = withColors(withStyle(plain(), { glowFrom: "own", scene: "sea" }), false, { glow: "#8899ff" });
+    const made = blended(one, other, { colors: 0, parts: { background: "other" } }, seenOf);
+    assert.deepEqual(paletteOf(made, false), { glow: "#8899ff", accent: "#c81e1e" });
+    assert.equal(paletteOf(blended(one, other, { colors: 0, parts: {} }, seenOf), false).glow, "#ffbbcc");
 });
 
 test("a color goes the shorter way round the wheel", () => {

@@ -1,6 +1,6 @@
 // The sidebar of a window: the open tabs, the places, two disks and a few tags.
 
-import { box, disc, filled, hasRows, lookOfTabs, painted, type Room, roundOf } from "../../poster/look.ts";
+import { box, disc, filled, lookOfTabs, painted, type Room, roundOf } from "../../poster/look.ts";
 import { type Frame } from "./frame.ts";
 import { glassIn, isGlass } from "./glass.ts";
 import { GAP, rowOf, sheetRound, weightsOf, wideIn, writeAt } from "./layout.ts";
@@ -46,9 +46,9 @@ export function railIn(frame: Frame, room: Room, air: (tone: Tone, room: Room) =
         : room;
     const round = sheetRound(look);
     // With no color of its own an island is a sheet as the files' is. Any other sidebar has its color up to the top, or to
-    // the rows that are over all of the window.
+    // the rows that are under tabs in the title bar.
     const isOwn = tone !== window;
-    const from = hasRows(look) ? room.y : 0;
+    const from = style.tabs === "title" ? room.y : 0;
     const card = () =>
         isOwn
             ? lain(look, inner, round, painted(look, tone.fill))

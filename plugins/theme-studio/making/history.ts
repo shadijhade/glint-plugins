@@ -54,6 +54,13 @@ export function firstIn(history: History): Moment {
     return first;
 }
 
+/** Whether the one that is seen is the one with this `id`, or was made from that. */
+export function comesFrom(history: History, id: number): boolean {
+    let moment: Moment | undefined = hereIn(history);
+    while (moment && moment.id !== id) moment = withId(history, moment.from);
+    return moment !== undefined;
+}
+
 /** The one that "Undo" leads to. */
 export const before = (history: History): Moment | undefined => withId(history, hereIn(history).from);
 

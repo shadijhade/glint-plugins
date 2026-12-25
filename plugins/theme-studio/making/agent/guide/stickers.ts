@@ -23,7 +23,11 @@ something. A sticker in the middle of nowhere looks like an advertisement.
 - The right end of the header: "on": "head", "at": "top-end" to hang from its top (y 0) or "bottom-end" to stand on its
   foot (y 0). It is behind the words, and right under them it is made paler, as far as it takes to read them. So a face
   or a hand stands where no name comes, and \`room\` has it go before one does. A "small" header has no room for a
-  sticker. With a drawing "head" of yours you don't need any. In the gallery it stands at the foot of the theme's card.
+  sticker. With a drawing "head" of yours you don't need any. The gallery shows one large on the theme's card that is at
+  "top-end", has a \`room\` and comes down to the header's foot. One at "bottom-end" is small there.
+- Under the header: "on": "files", "at": "top-end", with the header's height as its \`y\` (138 for "poster", 108 for
+  "huge"). What shines or stands in the header goes on there: its light on the floor, its mirror in the wet ground. It
+  is behind the names of the files, so draw it fading out downward, with \`strength\` 15 to 40.
 - Out of the header: "on": "breakout", "at": "bottom-end". It stands in the header as with "head", and where it is
   higher than that it goes on over the tabs and the title bar: the ears of a cat, the mast of a ship, a hand that
   waves. This is what people remember of a theme. Keep it left of minimize, maximize and close (\`x\` 150 or more).

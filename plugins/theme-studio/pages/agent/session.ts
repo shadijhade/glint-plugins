@@ -7,12 +7,14 @@ import type { Answer, Desk, Look, Reply, Shown, Tool } from "../../making/agent.
 import { deedOf } from "../../making/agent/deeds.ts";
 import type { Way } from "../../making/agent/programs.ts";
 import { sideNamed } from "../../making/agent/said.ts";
+import { comesFrom } from "../../making/history.ts";
 import { mainColors } from "../../making/photo.ts";
 import { styleOf } from "../../making/theme.ts";
 import { say } from "../../words.ts";
 import type { Choice } from "../of-theme.ts";
 import type { Studio } from "../studio.ts";
 import { sidesOf } from "../work.ts";
+import { leave, left } from "./left.ts";
 import { isStop, Sight } from "./sight.ts";
 import { Talk } from "./talk.ts";
 
@@ -74,7 +76,10 @@ export class Session {
     constructor(studio: Studio) {
         this.#studio = studio;
         this.sight = new Sight(studio);
-        studio.given.signal.addEventListener("abort", () => clearTimeout(this.#quiet));
+        studio.given.signal.addEventListener("abort", () => {
+            clearTimeout(this.#quiet);
+            this.#keep();
+        });
     }
 
     /** The agent that gets the next wish. */
@@ -127,6 +132,7 @@ export class Session {
     }
 
     async #offer(): Promise<void> {
+        await this.#recall();
         const tools = toolsFor(this.#desk()).map((tool) => ({
             ...tool,
             does: (input: any, call: { agent: string; signal: AbortSignal }) => this.#use(tool, input, call),
@@ -134,6 +140,29 @@ export class Session {
         const { here, ...way } = await agents.offer({ about: ABOUT, tools, changes: (here) => this.#meet(here) });
         this.here = here;
         this.way = way;
+    }
+
+    /** Has it all be there the next time that the studio is opened. */
+    #keep(): void {
+        leave({ wish: this.wish, talk: this.talk?.kept });
+    }
+
+    /** Goes on where the person was the last time, unless the window has a look by now that has nothing to do with it. */
+    async #recall(): Promise<void> {
+        const last = await left();
+        if (!last) return;
+        this.wish = last.wish;
+        if (!last.talk || !comesFrom(this.#studio.work.history, last.talk.before)) return;
+        const talk = Talk.again(last.talk);
+        this.talk = talk;
+        if (!last.talk.isCut) return;
+        // Where nothing had become of it yet, the person has their words back.
+        if (!this.isBack || talk.id) {
+            this.trouble = say("{agent} was stopped as the studio closed", { agent: talk.name });
+        } else {
+            this.clear();
+            this.wish ||= talk.wishes.at(-1) ?? "";
+        }
     }
 
     #desk(): Desk {
@@ -179,6 +208,7 @@ export class Session {
         } finally {
             talk.now = undefined;
             if (!talk.agent) this.#wait(talk);
+            this.#keep();
             if (work.history !== history) await this.#studio.renew();
         }
     }
@@ -246,6 +276,7 @@ export class Session {
         this.release();
         talk.begin();
         talk.hears(words, picked);
+        this.#keep();
         this.#asked = asked;
         void this.#follow(asked, talk, words, picked);
     }
@@ -271,12 +302,18 @@ export class Session {
         } catch (why) {
             error = why;
         }
-        // Something else can be under way since the person has stopped it.
-        if (this.#asked !== asked || this.talk !== talk) return;
+        // Something else can be under way since the person has stopped it. As the studio closes, it is kept as it was then.
+        if (this.#asked !== asked || this.talk !== talk || this.#studio.given.signal.aborted) return;
         this.#asked = undefined;
         this.release();
         talk.end();
-        if (!error) return this.sight.tell(say("{agent} is done", { agent: talk.name }));
+        if (error) this.#fails(error, talk, words, pictures);
+        else this.sight.tell(say("{agent} is done", { agent: talk.name }));
+        this.#keep();
+    }
+
+    /** An agent has ended with this `error`, or was stopped, before it was done with what the person's `words` say. */
+    #fails(error: unknown, talk: Talk, words: string, pictures: readonly Shown[]): void {
         // Where nothing has become of it, there is nothing to go on with, and the person can say it otherwise.
         if (this.isBack && !talk.id) this.clear();
         if (!this.talk || !isStop(error)) {

@@ -36,8 +36,9 @@ the light and a soft shade below.
 - "scene-light" and "scene-dark" go on behind the sidebar and the title bar with what the header began: the same hill, the
   same wall, the same sky, quieter and larger. With a clear stage at the lower left.
 - \`sheet\` "islands" or "card" lets one see more of it, and glass still more, if there is glass in the topic "options".
-- Weather belongs to the hour: name \`weather\`, \`weatherStrength\` and \`weatherColor\` in \`light\` and \`dark\`, each
-  with its own. So do \`pattern\` and \`scene\`.
+- Weather belongs to the hour: name \`weather\` and \`weatherColor\` in \`light\` and in \`dark\`, each with its own.
+  \`weatherStrength\` is one for both. \`pattern\` and \`scene\` can be others in the dark too.
+- Light falls out of the header onto the files, and wet ground mirrors it: a faint sticker under the header does that.
 
 ## All that one touches
 - "folder" and all seven kinds of it, each with another thing in it that belongs to the place, and not another sign.

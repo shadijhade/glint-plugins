@@ -178,6 +178,28 @@ test("what a theme says of itself and what it draws stays", () => {
     }
 });
 
+test("an effect over that of Windows 11 is seen as it is on any other look", () => {
+    const effect = (id: string) => EFFECTS.find((effect) => effect.id === id) ?? assert.fail(id);
+    const fog = { ...plain("Dunes"), style: { scene: "dunes", sceneStrength: 80 } };
+    const over = (theme: Theme, id: string) => styleOf(made(effect(id), made(effect("windows-11"), theme, 100), 100));
+    // Of the window's color something is to be seen, and its icons are flat ones as on Glint's own look.
+    assert.equal(styleOf(made(effect("windows-11"), plain("Plain"), 100)).desktop, 100);
+    const sepia = over(plain("Plain"), "sepia");
+    assert.deepEqual([sepia.desktop, sepia.icons], [18, "flat"]);
+    // The scene that Windows' look has put away makes room for the effect's own.
+    const under = over(fog, "under-water");
+    const alone = styleOf(made(effect("under-water"), plain("Plain"), 100));
+    assert.deepEqual([under.scene, under.sceneStrength], [alone.scene, alone.sceneStrength]);
+    assert.equal(styleOf(made(effect("under-water"), fog, 100)).scene, "dunes");
+});
+
+test("a sheet that comes with an effect has the effect's color, and not the window's that it lay on", () => {
+    const windows = EFFECTS.find(({ id }) => id === "windows-11") ?? assert.fail();
+    const open: Theme = { ...plain("Open"), style: { sheet: "open" } };
+    const sheets = [open, plain("Plain")].map((theme) => paletteOf(made(windows, theme, 100), true).sheet);
+    assert.equal(sheets[0], sheets[1]);
+});
+
 test("Glint knows all that an effect writes", () => {
     const beside = ["light", "dark", "stickers", "drawings"];
     each([1, 50, 75, 100], (theme, _was, what) => {

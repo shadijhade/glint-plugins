@@ -36,7 +36,7 @@ export function filesOf(look: Look, sheet: Room, [a, b, c, d]: Corners): string 
     const isAway = isBarInRows(look);
     const high = isAway ? 0 : style.barShape === "strip" ? 42 : 54;
     const [top, foot] = [sheet.y + (isTop ? high : 0), sheet.y + sheet.high - (isTop ? 0 : high)];
-    const head = headOf(look, { ...sheet, y: top }, isTop ? [0, 0, 0, 0] : [a, b, 0, 0]);
+    const head = headOf(look, { ...sheet, y: top }, isTop && !isAway ? [0, 0, 0, 0] : [a, b, 0, 0]);
     return (
         stickersOn(look, "files", sheet, seen.sheet) +
         head.drawn +

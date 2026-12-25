@@ -108,7 +108,10 @@ function rowIn(frame: Frame, one: File, nth: number, room: Room, { dates, types,
         isCard && !isSelected ? lineRound(room, round, on.line) : "",
         isStriped ? box(x, y, wide, high, round, filled(tone.hover[0], tone.hover[1] / 2)) : "",
         isSelected ? markedAt(look, room, on, tones.mark, on.selected, round) : "",
-        style.rows === "ruled" ? lineAt(x, y + high, wide, 1, tones.files.line) : "",
+        // There also in a window without lines, as whoever asks for ruled rows means these.
+        style.rows === "ruled"
+            ? lineAt(x, y + high, wide, 1, tones.files.line[1] > 0 ? tones.files.line : [tones.files.text, 0.09])
+            : "",
         kind === "folder"
             ? folderAt(frame, tone, x + 6, middle - 9, 18)
             : pageAt(frame, tone, x + 6, middle - 9, 18, kind),

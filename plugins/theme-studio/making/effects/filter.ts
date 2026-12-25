@@ -89,7 +89,7 @@ function isShown(theme: Theme, isDarkSide: boolean): boolean {
 
 /** The colors of one side so far on their way: those that every effect writes, those it names, and the effect's own. */
 function dyed(theme: Theme, isDarkSide: boolean, seen: Seen, recipe: Recipe, far: number): Palette {
-    const isOpen = styleOf(theme).sheet === "open";
+    const isOpen = (recipe.brings?.sheet ?? styleOf(theme).sheet) === "open";
     const isOnDark = isDark(seen.sheet);
     const [dyes, others] = [recipe.dyes(isOnDark, seen), recipe.dyes(!isOnDark, seen)];
     const { own = {} } = dyes;

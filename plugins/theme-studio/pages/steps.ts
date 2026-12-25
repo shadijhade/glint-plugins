@@ -5,6 +5,7 @@ import { app, type Content, format, looks, ui } from "glint";
 import type { Moment } from "../making/history.ts";
 import { barAt, ribbonOf } from "../making/ribbon.ts";
 import { say } from "../words.ts";
+import { alone } from "./alone.ts";
 import { bytesOf } from "./shelf.ts";
 import type { Side, Studio } from "./studio.ts";
 
@@ -77,6 +78,27 @@ export function steps({ work }: Studio): Side {
             title: ({ label }) => label,
             detail: (moment) => detailOf(moment, all[all.indexOf(moment) - 1]),
             change: ([moment]) => work.goTo(moment?.id),
+            menu: [
+                {
+                    label: say("Keep it"),
+                    icon: "pin",
+                    press: ({ id }) => work.keep(id, true),
+                    when: ({ isKept }) => !isKept,
+                },
+                {
+                    label: say("No longer keep it"),
+                    icon: "pin-off",
+                    press: ({ id }) => work.keep(id, false),
+                    when: ({ isKept }) => isKept,
+                },
+                {
+                    label: say("Compare others with it"),
+                    icon: "columns-2",
+                    press: ({ id }) => void (base = id),
+                    when: ({ id }) => id !== base,
+                },
+                ...alone(work, ({ theme }: Moment) => theme),
+            ],
         });
     }
 

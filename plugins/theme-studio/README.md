@@ -12,6 +12,8 @@ once, and every step can be taken back.
   looks for it.
 - **A coat of arms.** Type a name, and see the shields that go with it: a lion, an owl, a ship. Each one dresses the
   whole window, and a name always has the same ones.
+- Colors that you know from other programs: Nord, Dracula, Catppuccin, Gruvbox, Tokyo Night, Solarized and others, each
+  for the light and the dark. Your words can name one too: "rainy night in Nord".
 - One color, some colors from a text, or a theme for VS Code, base16 or a terminal: Windows Terminal, iTerm, Kitty,
   Ghostty, Alacritty, WezTerm or foot.
 - Nothing at all: press **Surprise me**.
@@ -21,7 +23,7 @@ once, and every step can be taken back.
 - Say what you want: "my window as a night train through the snow". Claude Code, Gemini CLI or opencode, whichever is on
   your PC, makes the theme while you watch, and another agent can be connected by hand.
 - Give it a few minutes, or as long as it needs: then it paints the light and the dark by hand, with all that belongs in
-  them.
+  them. You can close the studio meanwhile. It goes on, and Glint tells you when it is done.
 - Or show it a picture, and it makes something of its own with the same light and the same feeling.
 - It draws scenes, header pictures and folders of its own, looks at the window as you do, checks that all can be read,
   and shows you several looks to choose from when it isn't sure.
@@ -40,6 +42,7 @@ once, and every step can be taken back.
   that nobody has seen before. They can float, drift, glow or pass by.
 - **Shapes**, **Files** and **Header** show each option as a small window first: round or square, of paper or of glass. Or
   press **Point at a part**, and then any part of the window.
+- **Right-click any look** to take one part of it alone: only its colors, its folders, its header.
 - In the **Garden**, your look has children, alone or with a second parent. Breed the one that you like best, and it has
   children of its own.
 
@@ -56,3 +59,6 @@ Good to know:
   and pictures of it to the company that it belongs to, as it always does.
 - **All steps** has the looks that you tried, also those that you had taken back. They are still there the next time.
 - A right-click on a picture has **Make a theme of its colors…**
+- The known colors are by those who made them: Nord by Sven Greb, Dracula by Zeno Rocha, Catppuccin and Rosé Pine by their
+  communities, Gruvbox by Pavel Pertsev, Tokyo Night by enkia, Solarized by Ethan Schoonover, Everforest by Sainnhe Park,
+  One Dark by the makers of Atom, Kanagawa by Tommaso Laurenzi, Night Owl by Sarah Drasner, and Ayu by Ike Ku.

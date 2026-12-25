@@ -34,6 +34,7 @@ export const pl = {
     Kept: "Zachowane",
     "Keep it": "Zachowaj",
     "Compare others with it": "Porównaj z nim inne",
+    "No longer keep it": "Już nie zachowuj",
     "All others": "Wszystkie pozostałe",
     "Earlier ones": "Wcześniejsze",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -135,6 +136,15 @@ export const pl = {
     "Other shapes and letters": "Inne kształty i czcionki",
     "Other folders and files": "Inne foldery i pliki",
     "Other header and bars": "Inny nagłówek i inne paski",
+    "Right-click a look to take only its colors, or another part of it":
+        "Kliknij wygląd prawym przyciskiem, aby wziąć tylko jego kolory lub inną część",
+    "Only its colors": "Tylko jego kolory",
+    "Only its background": "Tylko jego tło",
+    "Only its shapes": "Tylko jego kształty",
+    "Only its folders and files": "Tylko jego foldery i pliki",
+    "Only its header and bars": "Tylko jego nagłówek i paski",
+    "Only its letters": "Tylko jego czcionki",
+    "Only its stickers": "Tylko jego naklejki",
     "Surprise me": "Losuj",
     "A word or a mood": "Słowo lub nastrój",
     "Rainy night, candy, old maps…": "Deszczowa noc, cukierek, stare mapy…",
@@ -320,6 +330,9 @@ export const pl = {
     Silhouettes: "Sylwetki",
     "Colored pencils": "Kredki",
     "One color": "Jeden kolor",
+    "Known colors": "Znane kolory",
+    "Palettes that people know from other programs, for the light and the dark":
+        "Palety znane z innych programów, dla trybu jasnego i ciemnego",
     "One tube of light": "Jedna neonowa rurka",
     "Faded prints": "Wyblakłe odbitki",
     "Tinted glass": "Barwione szkło",
@@ -922,8 +935,8 @@ export const pl = {
     "None of these": "Żaden z nich",
     "{agent} is at work": "{agent} pracuje",
     Stop: "Zatrzymaj",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "W tym czasie możesz przeglądać inne strony. Zamknięcie studia kończy pracę.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "W tym czasie możesz przeglądać inne strony albo zamknąć studio: praca trwa dalej.",
     "What {agent} looks at": "Na co patrzy {agent}",
     "Bring it back": "Przywróć",
     "Take it all back": "Cofnij wszystko",
@@ -937,6 +950,7 @@ export const pl = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "{agent} zaczyna zmieniać wygląd. Możesz to oglądać w „Twój agent”.",
     "{agent} is done": "{agent}: gotowe",
+    "{agent} was stopped as the studio closed": "{agent} przerwał pracę, gdy studio zostało zamknięte",
     "Asks you: {question}": "Pyta Cię: {question}",
     "{agent} asks you: {question}": "{agent} pyta Cię: {question}",
     "I take {name}": "Biorę {name}",

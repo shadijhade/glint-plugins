@@ -6,6 +6,7 @@ import { newSeed } from "../making/chance.ts";
 import { children } from "../making/garden.ts";
 import { type Part, PARTS, paletteOf, type Theme } from "../making/theme.ts";
 import { say } from "../words.ts";
+import { alone } from "./alone.ts";
 import { type Look, mixing, second, windowOf } from "./mixing.ts";
 import { named } from "./names.ts";
 import { nameOfPart } from "./parts.ts";
@@ -122,6 +123,9 @@ export function garden(studio: Studio): Side {
         return all.slice(first, first + IN_LINE);
     }
 
+    /** What a right click offers. The look that it makes belongs to nobody here, and can have children of its own. */
+    const parts = <Of>(lookOf: (one: Of) => Theme) => alone(work, lookOf, () => show({ ...line, on: work.theme }));
+
     return {
         async opens() {
             const before = known.get(work.theme);
@@ -140,6 +144,7 @@ export function garden(studio: Studio): Side {
                     picture: ({ theme }) => windowOf(theme, work),
                     title: ({ at }) => say("Generation {n}", { n: at + 1 }),
                     change: ([one]) => one && wear(one.theme, one.at, one.at + 1),
+                    menu: parts(({ theme }) => theme),
                 }),
                 isParentOn()
                     ? ui.button(say("Other children"), next, { icon: "dices", main: true })
@@ -154,6 +159,7 @@ export function garden(studio: Studio): Side {
                     picture: (theme) => windowOf(theme, work),
                     title: ({ name }) => name,
                     change: ([child]) => (child ? wear(child, line.at, line.at + 2) : next()),
+                    menu: parts((theme) => theme),
                 }),
                 ui.slider(say("How wild they are"), wild, { unit: "%", change: tame }),
                 ui.table([{ title: say("What stays as it is"), value: nameOfPart }], PARTS, {

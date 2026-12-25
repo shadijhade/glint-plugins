@@ -34,6 +34,7 @@ export const ptBR = {
     Kept: "Mantido",
     "Keep it": "Manter",
     "Compare others with it": "Comparar outros com este",
+    "No longer keep it": "Não manter mais",
     "All others": "Todos os outros",
     "Earlier ones": "Ver anteriores",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -135,6 +136,15 @@ export const ptBR = {
     "Other shapes and letters": "Outras formas e letras",
     "Other folders and files": "Outras pastas e arquivos",
     "Other header and bars": "Outro cabeçalho e outras barras",
+    "Right-click a look to take only its colors, or another part of it":
+        "Clique com o botão direito em um visual para pegar só as cores ou outra parte dele",
+    "Only its colors": "Só as cores dele",
+    "Only its background": "Só o plano de fundo dele",
+    "Only its shapes": "Só as formas dele",
+    "Only its folders and files": "Só as pastas e os arquivos dele",
+    "Only its header and bars": "Só o cabeçalho e as barras dele",
+    "Only its letters": "Só as letras dele",
+    "Only its stickers": "Só os adesivos dele",
     "Surprise me": "Surpresa",
     "A word or a mood": "Uma palavra ou um clima",
     "Rainy night, candy, old maps…": "Noite de chuva, doce, mapas antigos…",
@@ -315,6 +325,9 @@ export const ptBR = {
     Silhouettes: "Silhuetas",
     "Colored pencils": "Lápis de cor",
     "One color": "Uma cor",
+    "Known colors": "Cores conhecidas",
+    "Palettes that people know from other programs, for the light and the dark":
+        "Paletas que as pessoas conhecem de outros programas, para o claro e o escuro",
     "One tube of light": "Um tubo de luz",
     "Faded prints": "Gravuras desbotadas",
     "Tinted glass": "Vidro tingido",
@@ -908,8 +921,8 @@ export const ptBR = {
     "None of these": "Nenhum destes",
     "{agent} is at work": "{agent} está trabalhando",
     Stop: "Parar",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "Enquanto isso, você pode ver outras páginas. Se você fechar o estúdio, o trabalho para.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "Enquanto isso, você pode ver outras páginas ou fechar o estúdio: o trabalho continua.",
     "What {agent} looks at": "O que {agent} está vendo",
     "Bring it back": "Restaurar",
     "Take it all back": "Desfazer tudo",
@@ -923,6 +936,7 @@ export const ptBR = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "{agent} começa a mudar o visual. Você pode acompanhar em “Seu agente”.",
     "{agent} is done": "{agent} terminou",
+    "{agent} was stopped as the studio closed": "{agent} parou quando o estúdio foi fechado",
     "Asks you: {question}": "Pergunta a você: {question}",
     "{agent} asks you: {question}": "{agent} pergunta a você: {question}",
     "I take {name}": "Fico com {name}",

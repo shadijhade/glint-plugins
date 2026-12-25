@@ -154,6 +154,19 @@ export function differs(one: Theme, other: Theme): Part[] {
     return PARTS.filter((part) => !isSame(one, taken(one, other, [part])));
 }
 
+/** What each part of a theme looks like, as texts. Some have large drawings, and no theme ever changes. */
+const partTexts = new WeakMap<Theme, Partial<Record<Part, string>>>();
+
+function textOfPart(theme: Theme, part: Part): string {
+    const texts = partTexts.get(theme) ?? {};
+    partTexts.set(theme, texts);
+    return (texts[part] ??= textOfLook({ ...taken(plain(), theme, [part]), mode: undefined }));
+}
+
+/** Whether two themes have this `part` alike, whichever side they ask for. It is quick for those that were asked about before. */
+export const isAlikeIn = (part: Part, one: Theme, other: Theme): boolean =>
+    textOfPart(one, part) === textOfPart(other, part);
+
 /** Whether two themes look the same, whatever they are called. */
 export function isSame(one: Theme, other: Theme): boolean {
     return textOfLook(one) === textOfLook(other);

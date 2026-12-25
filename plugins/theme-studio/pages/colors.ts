@@ -3,15 +3,16 @@
 
 import { type Content, type Drawn, looks, pictureOf, ui } from "glint";
 import { newSeed } from "../making/chance.ts";
-import { faults, mended } from "../making/check.ts";
+import { faults, mended, readOn } from "../making/check.ts";
 import { colorOf } from "../making/color.ts";
 import { HARMONIES } from "../making/harmony.ts";
-import { otherSide, swapped, underFiles, wholeOf } from "../making/modes.ts";
+import { otherSide, swapped, underFiles } from "../making/modes.ts";
 import { KINDS, type Kind, ROLES } from "../making/palette.ts";
-import { paletteOf, styleOf, type Theme, withStyle } from "../making/theme.ts";
+import { paletteOf, type Theme, withStyle } from "../making/theme.ts";
 import { drawnWheel, placeOf } from "../making/wheel.ts";
 import { say } from "../words.ts";
 import { dragged, type Handles, handlesOf, inKind, painted, relit, ruled, thrown, withOwn } from "./colors/handles.ts";
+import { ofFamous } from "./famous.ts";
 import type { Side, Studio } from "./studio.ts";
 
 /** How large the wheel is, how many times finer it is drawn, and how light. */
@@ -32,7 +33,8 @@ interface Small {
     readonly sides: readonly [light: Drawn, dark: Drawn];
 }
 
-export function colors({ work, given }: Studio): Side {
+export function colors(studio: Studio): Side {
+    const { work, given } = studio;
     const wheel = pictureOf(drawnWheel(WHEEL * FINER, LIGHT)).resize(WHEEL, WHEEL);
     /** The handles by the colors that the window had here. So "Undo" brings them back too, and other shapes keep them. */
     const known = new Map<string, Handles>();
@@ -122,6 +124,9 @@ export function colors({ work, given }: Studio): Side {
             ui.button(say("Other colors"), () => put(thrown(handles, newSeed()), say("Other colors")), {
                 icon: "dices",
             }),
+            ui.button(say("Known colors"), () => studio.over(say("Known colors"), ofFamous(studio)), {
+                icon: "swatch-book",
+            }),
             ui.choice(
                 say("Harmony"),
                 harmony.id,
@@ -201,15 +206,6 @@ export function colors({ work, given }: Studio): Side {
             looks.section("sign-colors"),
         ],
     };
-}
-
-/** `theme` where all of its light or its dark side can be read. */
-function readOn(theme: Theme, isDark: boolean): Theme {
-    const named = paletteOf(theme, isDark);
-    const seen = wholeOf(named, isDark);
-    // The words on a toolbar that is filled with the accent are on that.
-    if (styleOf(theme).barFill === "accent" && !named.toolbar) seen.toolbar = seen.accent;
-    return mended(theme, isDark, seen);
 }
 
 /** Whether all of the window is made in the manner of `kind`. */

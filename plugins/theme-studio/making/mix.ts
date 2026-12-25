@@ -21,7 +21,10 @@ import {
 export interface Mix {
     /** How far all colors are on their way: 0 is the first theme, and 100 the second. */
     colors: number;
-    /** Which theme a part is from: the first one, if it isn't named. Of the colors, only the number above decides. */
+    /**
+     * Which theme a part is from: the first one, if it isn't named. Of the colors, only the number above decides, but the
+     * second theme's background brings those of its own light, pattern and weather with it.
+     */
     parts: Partial<Record<Part, "one" | "other">>;
 }
 
@@ -37,7 +40,9 @@ const TOGETHER = ["window", "sheet", "text"];
 export function blended(one: Theme, other: Theme, mix: Mix, seen: How["seen"]): Theme {
     const far = Math.min(1, Math.max(0, mix.colors / 100));
     const parts = PARTS.filter((part) => (part === "colors" ? far >= 0.5 : mix.parts[part] === "other"));
-    const [light, dark] = [false, true].map((isDarkSide) => paletteBetween(one, other, isDarkSide, far, seen));
+    // Where the colors stay as they are, those behind the window are still the background's.
+    const start = far === 0 && parts.includes("background") ? taken(one, other, ["background"]) : one;
+    const [light, dark] = [false, true].map((isDarkSide) => paletteBetween(start, other, isDarkSide, far, seen));
     const painted = repainted(repainted(unsmeared(joined(one, other, parts), parts), false, light), true, dark);
     const made = far === 0 || far === 1 ? painted : [false, true].reduce(legible, painted);
     const from = parts.includes("background") ? other : one;

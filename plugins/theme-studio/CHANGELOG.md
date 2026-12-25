@@ -1,3 +1,14 @@
+## 1.6.0
+
+- **Your agent** goes on when you close the studio. Glint says when it is done, and what you said to each other is there
+  the next time
+- **Known colors** has twelve palettes that people know from other programs, such as Nord, Dracula, Catppuccin and Tokyo
+  Night, for the light and the dark. Name one in **A word or a mood**, and all looks for it are in its colors
+- A right-click on any look takes one part of it alone: only its colors, its background, its folders or its header
+- Another background brings the color of its own light with it
+- Your agent knows how light falls out of a header onto the files below it, and what of a theme its card in the gallery
+  shows
+
 ## 1.5.0
 
 - **Windows 11** is a new effect under **Screens**: quiet grays, fine signs, and the tabs in the title bar

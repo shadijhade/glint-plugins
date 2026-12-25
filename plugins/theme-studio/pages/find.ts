@@ -55,7 +55,12 @@ export function find(studio: Studio): Side {
 
     const places: readonly Place[] = [
         ...studio.tabs.map(({ value, label, icon }) => ({ label, icon, opens: () => studio.go(value) })),
-        ...BEGINNINGS.map(({ label, icon, opens }) => ({ label: label(), icon, opens: () => opens(studio) })),
+        ...BEGINNINGS.map(({ label, icon, more, opens }) => ({
+            label: label(),
+            icon,
+            more,
+            opens: () => opens(studio),
+        })),
     ];
 
     const effects = EFFECTS.map(({ id, label, detail, make }): Thing => ({

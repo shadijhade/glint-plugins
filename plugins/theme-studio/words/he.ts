@@ -33,6 +33,7 @@ export const he = {
     Kept: "נשאר כאן",
     "Keep it": "השאר אותו",
     "Compare others with it": "השווה אליו אחרים",
+    "No longer keep it": "לא להשאיר אותו עוד",
     "All others": "כל השאר",
     "Earlier ones": "הצג ישנים יותר",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -134,6 +135,15 @@ export const he = {
     "Other shapes and letters": "צורות ואותיות אחרות",
     "Other folders and files": "תיקיות וקבצים אחרים",
     "Other header and bars": "כותרת וסרגלים אחרים",
+    "Right-click a look to take only its colors, or another part of it":
+        "לחיצה ימנית על מראה מאפשרת לקחת רק את הצבעים שלו, או חלק אחר",
+    "Only its colors": "רק הצבעים שלו",
+    "Only its background": "רק הרקע שלו",
+    "Only its shapes": "רק הצורות שלו",
+    "Only its folders and files": "רק התיקיות והקבצים שלו",
+    "Only its header and bars": "רק הכותרת והסרגלים שלו",
+    "Only its letters": "רק האותיות שלו",
+    "Only its stickers": "רק המדבקות שלו",
     "Surprise me": "הפתע אותי",
     "A word or a mood": "מילה או מצב רוח",
     "Rainy night, candy, old maps…": "לילה גשום, ממתקים, מפות ישנות…",
@@ -318,6 +328,9 @@ export const he = {
     Silhouettes: "צלליות",
     "Colored pencils": "עפרונות צבעוניים",
     "One color": "צבע אחד",
+    "Known colors": "צבעים מוכרים",
+    "Palettes that people know from other programs, for the light and the dark":
+        "פלטות שמוכרות מתוכנות אחרות, למצב בהיר ולמצב כהה",
     "One tube of light": "שפופרת אור אחת",
     "Faded prints": "הדפסים דהויים",
     "Tinted glass": "זכוכית צבועה",
@@ -907,8 +920,8 @@ export const he = {
     "None of these": "אף אחד מאלה",
     "{agent} is at work": "{agent} עובד",
     Stop: "עצור",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "בינתיים אפשר להסתכל בדפים אחרים. סגירת הסטודיו עוצרת את העבודה.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "בינתיים אפשר להסתכל בדפים אחרים או לסגור את הסטודיו: העבודה נמשכת.",
     "What {agent} looks at": "על מה {agent} מסתכל",
     "Bring it back": "החזר אותו",
     "Take it all back": "בטל הכול",
@@ -921,6 +934,7 @@ export const he = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         '{agent} מתחיל לשנות את המראה. אפשר לצפות בכך תחת "הסוכן שלך".',
     "{agent} is done": "{agent} סיים",
+    "{agent} was stopped as the studio closed": "{agent} נעצר כשהסטודיו נסגר",
     "Asks you: {question}": "שואל אותך: {question}",
     "{agent} asks you: {question}": "{agent} שואל אותך: {question}",
     "I take {name}": "אני בוחר ב-{name}",

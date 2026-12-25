@@ -55,6 +55,24 @@ test("what is kept stands before all others", async () => {
     );
 });
 
+test("a right click keeps a look, and compares others with it, while another one is on", async () => {
+    const { glint, page } = await stepsOf(REEF, MOSS, PLUM);
+    assert.ok(!page.list("steps").menu(2).includes("No longer keep it"));
+    await page.list("steps").choose("Keep it", 2);
+    assert.deepEqual(
+        page.list("kept").tiles.map(({ title }) => title),
+        ["Reef"],
+    );
+    await page.list("kept").choose("Compare others with it", 0);
+    assert.ok(page.texts.includes("From “Reef” to “Plum”"));
+    assert.ok(!page.list("kept").menu(0).includes("Compare others with it"));
+    await page.list("kept").choose("Only its shapes", 0);
+    assert.equal(glint.look.theme.style?.corners, undefined);
+    assert.equal(glint.look.theme.style?.icons, "line");
+    await page.list("kept").choose("No longer keep it", 0);
+    assert.ok(!page.texts.includes("### Kept"));
+});
+
 test("a look says what it was made from where that isn't the one before it", async () => {
     const { glint, page } = await begun({}, "files");
     await glint.wear(REEF);

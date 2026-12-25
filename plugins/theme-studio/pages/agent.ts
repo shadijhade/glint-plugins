@@ -6,14 +6,11 @@ import { say } from "../words.ts";
 import { connect } from "./agent/connect.ts";
 import { examples } from "./agent/examples.ts";
 import { type Question, sessionOf } from "./agent/session.ts";
-import type { Part, Talk } from "./agent/talk.ts";
+import { type Part, PARTS, type Talk } from "./agent/talk.ts";
 import { PICTURES } from "./of-picture.ts";
 import { windows } from "./of-theme.ts";
 import { steps } from "./steps.ts";
 import type { Side, Studio } from "./studio.ts";
-
-/** How much there is to see at most of what was said and done. */
-const PARTS = 40;
 
 /** Where one gets an agent. */
 const AGENTS = [
@@ -171,7 +168,7 @@ export function agent(studio: Studio): Side {
         latest(talk),
         talk.agent &&
             talk.parts.length === 1 &&
-            ui.text(say("You can look at other tabs meanwhile. It stops when you close the studio.")),
+            ui.text(say("You can look at other tabs meanwhile, or close the studio: it goes on.")),
         !question && talk.sees && ui.picture(talk.sees, say("What {agent} looks at", { agent: talk.name })),
         earlier(talk),
     ];

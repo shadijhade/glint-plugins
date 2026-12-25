@@ -34,6 +34,7 @@ export const de = {
     Kept: "Aufbewahrt",
     "Keep it": "Behalten",
     "Compare others with it": "Andere damit vergleichen",
+    "No longer keep it": "Nicht mehr behalten",
     "All others": "Alle anderen",
     "Earlier ones": "Frühere anzeigen",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -135,6 +136,15 @@ export const de = {
     "Other shapes and letters": "Andere Formen und Schriften",
     "Other folders and files": "Andere Ordner und Dateien",
     "Other header and bars": "Anderer Kopfbereich und andere Leisten",
+    "Right-click a look to take only its colors, or another part of it":
+        "Ein Rechtsklick auf einen Look übernimmt nur seine Farben oder einen anderen Teil",
+    "Only its colors": "Nur seine Farben",
+    "Only its background": "Nur seinen Hintergrund",
+    "Only its shapes": "Nur seine Formen",
+    "Only its folders and files": "Nur seine Ordner und Dateien",
+    "Only its header and bars": "Nur seinen Kopfbereich und seine Leisten",
+    "Only its letters": "Nur seine Schriften",
+    "Only its stickers": "Nur seine Sticker",
     "Surprise me": "Überraschung",
     "A word or a mood": "Ein Wort oder eine Stimmung",
     "Rainy night, candy, old maps…": "Regennacht, Bonbon, alte Karten…",
@@ -315,6 +325,9 @@ export const de = {
     Silhouettes: "Silhouetten",
     "Colored pencils": "Buntstifte",
     "One color": "Eine Farbe",
+    "Known colors": "Bekannte Farben",
+    "Palettes that people know from other programs, for the light and the dark":
+        "Paletten, die man aus anderen Programmen kennt, für Hell und Dunkel",
     "One tube of light": "Eine Leuchtröhre",
     "Faded prints": "Verblasste Drucke",
     "Tinted glass": "Getöntes Glas",
@@ -917,8 +930,8 @@ export const de = {
     "None of these": "Nichts davon",
     "{agent} is at work": "{agent} arbeitet",
     Stop: "Stoppen",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "Sie können sich inzwischen andere Seiten ansehen. Wenn Sie das Studio schließen, endet die Arbeit.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "Sie können sich inzwischen andere Seiten ansehen oder das Studio schließen: Die Arbeit geht weiter.",
     "What {agent} looks at": "Was {agent} sich ansieht",
     "Bring it back": "Wiederherstellen",
     "Take it all back": "Alles zurücknehmen",
@@ -932,6 +945,7 @@ export const de = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "{agent} beginnt, den Look zu ändern. Unter „Ihr Agent“ können Sie zusehen.",
     "{agent} is done": "{agent} ist fertig",
+    "{agent} was stopped as the studio closed": "{agent} wurde beendet, als das Studio geschlossen wurde",
     "Asks you: {question}": "Fragt Sie: {question}",
     "{agent} asks you: {question}": "{agent} fragt Sie: {question}",
     "I take {name}": "Ich nehme {name}",

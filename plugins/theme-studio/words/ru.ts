@@ -34,6 +34,7 @@ export const ru = {
     Kept: "Оставлено",
     "Keep it": "Оставить",
     "Compare others with it": "Сравнить с ним другие",
+    "No longer keep it": "Больше не оставлять",
     "All others": "Все остальные",
     "Earlier ones": "Более ранние",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -135,6 +136,15 @@ export const ru = {
     "Other shapes and letters": "Другие формы и шрифты",
     "Other folders and files": "Другие папки и файлы",
     "Other header and bars": "Другая шапка и другие панели",
+    "Right-click a look to take only its colors, or another part of it":
+        "Щёлкните облик правой кнопкой, чтобы взять только его цвета или другую часть",
+    "Only its colors": "Только его цвета",
+    "Only its background": "Только его фон",
+    "Only its shapes": "Только его формы",
+    "Only its folders and files": "Только его папки и файлы",
+    "Only its header and bars": "Только его шапку и панели",
+    "Only its letters": "Только его шрифты",
+    "Only its stickers": "Только его наклейки",
     "Surprise me": "Сюрприз",
     "A word or a mood": "Слово или настроение",
     "Rainy night, candy, old maps…": "Дождливая ночь, конфеты, старые карты…",
@@ -320,6 +330,9 @@ export const ru = {
     Silhouettes: "Силуэты",
     "Colored pencils": "Цветные карандаши",
     "One color": "Один цвет",
+    "Known colors": "Известные палитры",
+    "Palettes that people know from other programs, for the light and the dark":
+        "Палитры, знакомые по другим программам, для светлого и тёмного режима",
     "One tube of light": "Одна неоновая трубка",
     "Faded prints": "Выцветшие отпечатки",
     "Tinted glass": "Тонированное стекло",
@@ -920,8 +933,8 @@ export const ru = {
     "None of these": "Ничего из этого",
     "{agent} is at work": "{agent} работает",
     Stop: "Остановить",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "Тем временем можно смотреть другие страницы. Если закрыть студию, работа остановится.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "Тем временем можно смотреть другие страницы или закрыть студию: работа продолжится.",
     "What {agent} looks at": "На что смотрит {agent}",
     "Bring it back": "Вернуть",
     "Take it all back": "Отменить всё",
@@ -935,6 +948,7 @@ export const ru = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "{agent} начинает менять облик. Смотрите на странице «Ваш агент».",
     "{agent} is done": "{agent}: готово",
+    "{agent} was stopped as the studio closed": "{agent} прекратил работу, когда студия закрылась",
     "Asks you: {question}": "Спрашивает вас: {question}",
     "{agent} asks you: {question}": "{agent} спрашивает вас: {question}",
     "I take {name}": "Я беру {name}",

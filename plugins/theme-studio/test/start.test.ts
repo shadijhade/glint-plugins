@@ -28,6 +28,19 @@ test("where only a part is to be another one, the rest stays", async () => {
     assert.notEqual(styleOf(glint.look.theme).corners, "round");
 });
 
+test("a right click takes one part of an idea, and the rest stays", async () => {
+    const { glint, page } = await begun({ theme: RED });
+    assert.ok(page.list("ideas").menu(0).includes("Only its colors"));
+    await page.list("ideas").choose("Only its colors", 0);
+    assert.notEqual(styleOf(glint.look.theme).light?.accent, "#c81e1e");
+    assert.equal(styleOf(glint.look.theme).corners, "round");
+    assert.ok(!page.list("ideas").menu(0).includes("Only its colors"), "it has them now");
+    await page.list("ideas").choose("Only its shapes", 0);
+    await page.press("Undo");
+    await page.press("Undo");
+    assert.ok(isSame(glint.look.theme, RED));
+});
+
 test("a press puts an idea on, and there are more that are like it", async () => {
     const { glint, page } = await begun({ theme: RED });
     const before = page.tiles.map(({ title }) => title);

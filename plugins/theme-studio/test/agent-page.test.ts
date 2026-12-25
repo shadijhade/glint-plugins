@@ -299,6 +299,66 @@ test("whenever the person presses something while an agent changes the look, bot
     }
 });
 
+test("who opens the studio again finds what was said, and goes on in the same conversation", async () => {
+    const { glint, page } = await opened(makes);
+    await wishes(page, "A harbor");
+    await page.until(isOver);
+    const { theme } = glint.look;
+    await page.fill("What should be different?", "More fog");
+    await page.close();
+
+    const again = await glint.place("Theme Studio");
+    assert.match(words(again), /### Pier Light[\s\S]*Shall it rain\?[\s\S]*> Dark water[\s\S]*“A harbor”/);
+    await again.press("Take it all back");
+    assert.ok(isSame(glint.look.theme, plain()));
+    await again.press("Bring it back");
+    assert.ok(isSame(glint.look.theme, theme));
+    // What they were writing is there too.
+    await again.press("Go on");
+    await again.until(isOver);
+    assert.equal(glint.agents.asked[1].goesOn, "conversation-1");
+    assert.match(glint.agents.asked[1].wish, /^More fog\n/);
+    await again.press("Something new");
+    await again.close();
+    assert.ok((await glint.place("Theme Studio")).buttons.includes("Make it"));
+    assert.deepEqual(glint.log, []);
+});
+
+test("with another look on, the studio knows nothing more of what was said about the last one", async () => {
+    const { glint, page } = await opened(makes);
+    await wishes(page, "A harbor");
+    await page.until(isOver);
+    await page.close();
+    await glint.wear({ ...plain(), name: "Moss", style: { corners: "square" } });
+    const again = await glint.place("Theme Studio");
+    assert.ok(again.buttons.includes("Make it") && !again.buttons.includes("Go on"));
+});
+
+test("an agent that was cut off goes on from there, and one that had done nothing is asked again", async () => {
+    const { glint, page, labels } = await opened(async (wish, { call }) => {
+        if (wish.startsWith("Night")) await call("change_theme", NIGHT);
+        await new Promise(() => {});
+    });
+    await wishes(page, "Something");
+    await page.close();
+    const second = await glint.place("Theme Studio");
+    assert.equal(second.fields["What should it look like?"], "Something");
+    assert.doesNotMatch(words(second), /was stopped/);
+
+    await wishes(second, "Night");
+    await second.until(() => labels().length > 0 && paletteOf(glint.look.theme, true).window === "#0c1830");
+    await second.close();
+    const third = await glint.place("Theme Studio");
+    assert.match(words(third), /Claude Code was stopped as the studio closed[\s\S]*> Dark water/);
+    await third.fill("What should be different?", "Go on, please");
+    await third.press("Go on");
+    // It knows nothing of the conversation that was cut off.
+    assert.equal(glint.agents.asked[2].goesOn, undefined);
+    assert.match(glint.agents.asked[2].wish, /^Go on, please[\s\S]*“Night”[\s\S]*was stopped/);
+    assert.doesNotMatch(words(third), /as the studio closed/);
+    assert.deepEqual(glint.log, []);
+});
+
 test("an agent that the person has connected is seen at work, and does nothing more once it is stopped", async () => {
     const { glint, page } = await opened(makes);
     const asks = (tool: string, input: object) => glint.agents.call(tool, input, { agent: "Cursor" });
@@ -315,6 +375,18 @@ test("an agent that the person has connected is seen at work, and does nothing m
     assert.ok(isSame(glint.look.theme, plain()));
     await glint.agents.goes("Cursor");
     assert.deepEqual(glint.log, []);
+});
+
+test("who has closed the studio hears in a corner of the window that the agent is done", async () => {
+    const { page } = await opened(makes);
+    for (const isInSight of [true, false]) {
+        page.isInSight = isInSight;
+        await wishes(page, "Dark water");
+        await page.until(isOver);
+        await new Promise((goesOn) => setTimeout(goesOn, 400));
+        assert.deepEqual(page.notices, isInSight ? [] : ["Claude Code is done"]);
+        await page.press("Something new");
+    }
 });
 
 test("without an agent there are the ways to one, and what a program needs is copied with one press", async () => {

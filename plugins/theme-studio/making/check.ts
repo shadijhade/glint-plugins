@@ -1,7 +1,7 @@
 // Whether a theme can be read, what to change where it can't, and what it still lacks before others get it.
 
 import { colorsOf, contrast, distance, eachOf, isColor, isDark, light, middle, mixed, readable } from "./color.ts";
-import { underFiles } from "./modes.ts";
+import { underFiles, wholeOf as sideOfAll } from "./modes.ts";
 import { type Option, OPTIONS } from "./options.ts";
 import { FILLS, isSame, type Palette, paletteOf, PLAIN, plain, type Seen, sideOf, SIGNS } from "./theme.ts";
 import { styleOf, type Theme, withColors } from "./theme.ts";
@@ -162,6 +162,15 @@ export function mended(theme: Theme, isDark: boolean, seen: Seen): Theme {
     const follow = under === "card" ? [...FOLLOWS, ...CARDS_FOLLOW] : FOLLOWS;
     for (const [key, from] of follow) if (changes[from] && !named[key]) changes[key] ??= now[key];
     return Object.keys(changes).length > 0 ? withColors(theme, isDark, changes) : theme;
+}
+
+/** `theme` where all of its light or its dark side can be read. */
+export function readOn(theme: Theme, isDark: boolean): Theme {
+    const named = paletteOf(theme, isDark);
+    const seen = sideOfAll(named, isDark);
+    // The words on a toolbar that is filled with the accent are on that.
+    if (styleOf(theme).barFill === "accent" && !named.toolbar) seen.toolbar = seen.accent;
+    return mended(theme, isDark, seen);
 }
 
 /** What Glint mixes from another color where a theme doesn't name it, and has to stay when that one is changed. */

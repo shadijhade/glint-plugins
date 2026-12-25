@@ -33,6 +33,7 @@ export const ar = {
     Kept: "محتفظ به",
     "Keep it": "الاحتفاظ به",
     "Compare others with it": "مقارنة البقية به",
+    "No longer keep it": "إلغاء الاحتفاظ به",
     "All others": "بقية المظاهر",
     "Earlier ones": "عرض الأقدم",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -141,6 +142,15 @@ export const ar = {
     "Other shapes and letters": "أشكال وحروف أخرى",
     "Other folders and files": "مجلدات وملفات أخرى",
     "Other header and bars": "ترويسة وأشرطة أخرى",
+    "Right-click a look to take only its colors, or another part of it":
+        "انقر بالزر الأيمن على مظهر لتأخذ ألوانه فقط أو جزءًا آخر منه",
+    "Only its colors": "ألوانه فقط",
+    "Only its background": "خلفيته فقط",
+    "Only its shapes": "أشكاله فقط",
+    "Only its folders and files": "مجلداته وملفاته فقط",
+    "Only its header and bars": "ترويسته وأشرطته فقط",
+    "Only its letters": "حروفه فقط",
+    "Only its stickers": "ملصقاته فقط",
     "Surprise me": "فاجئني",
     "A word or a mood": "كلمة أو شعور",
     "Rainy night, candy, old maps…": "ليلة ماطرة، حلوى، خرائط قديمة…",
@@ -327,6 +337,9 @@ export const ar = {
     Silhouettes: "صور ظلية",
     "Colored pencils": "أقلام تلوين",
     "One color": "لون واحد",
+    "Known colors": "ألوان معروفة",
+    "Palettes that people know from other programs, for the light and the dark":
+        "لوحات ألوان يعرفها الناس من برامج أخرى، للوضعين الفاتح والداكن",
     "One tube of light": "أنبوب ضوء واحد",
     "Faded prints": "مطبوعات باهتة",
     "Tinted glass": "زجاج مظلل",
@@ -918,8 +931,8 @@ export const ar = {
     "None of these": "لا شيء من هذه",
     "{agent} is at work": "يعمل {agent} الآن",
     Stop: "إيقاف",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "يمكنك تصفّح الصفحات الأخرى في هذه الأثناء. يتوقف العمل إذا أغلقت الاستوديو.",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "يمكنك تصفّح الصفحات الأخرى في هذه الأثناء، أو إغلاق الاستوديو: يستمر العمل.",
     "What {agent} looks at": "ما ينظر إليه {agent}",
     "Bring it back": "استعادته",
     "Take it all back": "التراجع عن كل ذلك",
@@ -933,6 +946,7 @@ export const ar = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "بدأ {agent} بتغيير المظهر. يمكنك المشاهدة في «وكيلك».",
     "{agent} is done": "انتهى {agent}",
+    "{agent} was stopped as the studio closed": "توقّف {agent} عند إغلاق الاستوديو",
     "Asks you: {question}": "يسألك: {question}",
     "{agent} asks you: {question}": "يسألك {agent}: {question}",
     "I take {name}": "أختار {name}",

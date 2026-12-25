@@ -34,6 +34,19 @@ test("a generation before is there with its children", async () => {
     assert.ok(isSame(glint.look.theme, child));
 });
 
+test("one part of a child can be taken alone, and what comes of it can have children", async () => {
+    const { glint, page } = await begun({ theme: RED }, "garden");
+    const children = page.list("children").tiles;
+    const has = (part: string) => children.findIndex((_, nth) => page.list("children").menu(nth).includes(part));
+    const nth = has("Only its background");
+    await page.list("children").choose("Only its background", nth);
+    assert.deepEqual(differs(RED, glint.look.theme), ["background"]);
+    assert.deepEqual(page.list("children").tiles, children);
+    assert.ok(!page.list("children").menu(nth).includes("Only its background"), "it has that now");
+    await page.press("Breed this one");
+    assert.equal(page.list("parents").tiles.length, 2);
+});
+
 test("Undo brings back the children that there were", async () => {
     const { glint, page } = await begun({ theme: RED }, "garden");
     await page.list("children").tick(2);

@@ -33,6 +33,7 @@ export const zhCN = {
     Kept: "已保留",
     "Keep it": "保留",
     "Compare others with it": "以此为基准对比",
+    "No longer keep it": "不再保留",
     "All others": "其余外观",
     "Earlier ones": "更早的外观",
     "After 100 looks the oldest ones go, but never the first one or those you keep":
@@ -133,6 +134,14 @@ export const zhCN = {
     "Other shapes and letters": "换一组形状和字体",
     "Other folders and files": "换文件夹和文件样式",
     "Other header and bars": "换一组页眉和栏",
+    "Right-click a look to take only its colors, or another part of it": "右键点击一个外观，可以只取它的颜色或其他部分",
+    "Only its colors": "只取颜色",
+    "Only its background": "只取背景",
+    "Only its shapes": "只取形状",
+    "Only its folders and files": "只取文件夹和文件样式",
+    "Only its header and bars": "只取页眉和栏",
+    "Only its letters": "只取字体",
+    "Only its stickers": "只取贴纸",
     "Surprise me": "给我惊喜",
     "A word or a mood": "一个词或一种心情",
     "Rainy night, candy, old maps…": "雨夜、糖果、旧地图…",
@@ -312,6 +321,9 @@ export const zhCN = {
     Silhouettes: "剪影",
     "Colored pencils": "彩色铅笔",
     "One color": "单色",
+    "Known colors": "知名配色",
+    "Palettes that people know from other programs, for the light and the dark":
+        "其他程序中为人熟知的配色，明暗两种模式都适用",
     "One tube of light": "一根灯管",
     "Faded prints": "褪色版画",
     "Tinted glass": "有色玻璃",
@@ -890,8 +902,8 @@ export const zhCN = {
     "None of these": "都不要",
     "{agent} is at work": "{agent} 正在工作",
     Stop: "停止",
-    "You can look at other tabs meanwhile. It stops when you close the studio.":
-        "在此期间你可以查看其他页面。关闭工作室后，它就会停止。",
+    "You can look at other tabs meanwhile, or close the studio: it goes on.":
+        "在此期间你可以查看其他页面，也可以关闭工作室：工作会继续进行。",
     "What {agent} looks at": "{agent} 正在看的画面",
     "Bring it back": "找回",
     "Take it all back": "全部撤销",
@@ -904,6 +916,7 @@ export const zhCN = {
     "{agent} begins to change the look. You can watch it under “Your agent”.":
         "{agent} 开始更改外观。你可以在“你的智能体”中观看。",
     "{agent} is done": "{agent} 已完成",
+    "{agent} was stopped as the studio closed": "工作室关闭时，{agent} 已停止",
     "Asks you: {question}": "问你：{question}",
     "{agent} asks you: {question}": "{agent} 问你：{question}",
     "I take {name}": "我选：{name}",
