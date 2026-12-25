@@ -113,7 +113,7 @@ so its review takes longer.
 - Asking before the person closes a page with changes in it. Say on the page that they aren't saved, or keep them in `store`.
 - WebSockets, listening for connections, and `Worker`. There is `fetch`, and `run` for programs.
 - Native libraries, and programs that come along with the plugin. It can run one that is on the PC, and say how to get it.
-- More than [there is room for](REFERENCE.md#how-much-there-is-room-for): 2 MB of own code, 500 files, 1 GB of memory.
+- More than [there is room for](REFERENCE.md#how-much-there-is-room-for): 4 MB of own files, 500 files, 1 GB of memory.
 
 Try the riskiest part first and alone, such as the reader of a format or the sign-in to a server.
 

@@ -409,7 +409,7 @@ calculate, and show what a file is called.
 
 | | |
 | :--- | :--- |
-| The plugin's own files | 2 MB, and 20 MB with `lib`. 500 files |
+| The plugin's own files | 4 MB, and 20 MB with `lib`. 500 files |
 | Commands, previews, columns | 50, 20 and 20 |
 | Places, searches, marks, thumbnails | 10, 5, 5 and 5 |
 | Memory | About 380 MB for what the code holds, and 1 GB with files and pictures as bytes |
