@@ -204,6 +204,8 @@ export const ptBR = {
     "Choose files of one repository": "Escolha arquivos de um só repositório",
     "Here is only what Git itself keeps, and no files to work on":
         "Aqui há só o que o próprio Git guarda, e nenhum arquivo com que trabalhar",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "“{name}” agora é um repositório próprio, então nada foi guardado",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "“{name}” está guardado, mas o Git não conseguiu alterar alguns dos arquivos. Talvez um programa esteja com eles abertos",
     "“{name}” is put away, and the files are as in the last commit":

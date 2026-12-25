@@ -206,6 +206,8 @@ export const tr = {
     "Choose files of one repository": "Tek bir depodan dosya seçin",
     "Here is only what Git itself keeps, and no files to work on":
         "Burada yalnızca Git'in kendi sakladıkları var, üzerinde çalışılacak dosya yok",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "“{name}” artık kendi başına bir depo, bu yüzden hiçbir şey kenara konmadı",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "“{name}” kenara kondu, ama Git dosyaların bazılarını değiştiremedi. Bir programda açık olabilirler",
     "“{name}” is put away, and the files are as in the last commit":

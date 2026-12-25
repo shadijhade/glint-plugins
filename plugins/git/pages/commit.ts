@@ -62,7 +62,8 @@ export async function commit(page: Call): Promise<void> {
                 label: say("Show its history"),
                 icon: "rotate-ccw-clock",
                 // The last commit has one that was renamed under the name before.
-                when: ({ group, kind, from }) => group !== "new" && (kind !== "new" || from),
+                when: ({ group, kind, from }) =>
+                    draft.state.status.commit && group !== "new" && (kind !== "new" || from),
                 press: ({ path, from, kind }) => {
                     const file = { now: from ?? path, isGone: kind === "deleted" || from !== undefined };
                     return showHistoryOfFile(page, repository, file, show);

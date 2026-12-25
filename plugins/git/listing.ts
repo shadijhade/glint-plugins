@@ -28,9 +28,11 @@ export async function listChanges(
     const hasFolders = changes.some(({ path }) => path.endsWith("/"));
     const news = hasFolders ? (await ask(root, ["ls-files", "-z", "--others", "--exclude-standard"])).split("\0") : [];
     const listing: Listing = { changes: [], elsewhere: 0, inner: [] };
+    // A file that was moved from there can have changed after that, too.
+    const moved = new Set(changes.filter(({ from }) => from && isChosen(from)).map(({ path }) => path));
     for (const change of changes) {
-        const { path, from = path } = change;
-        const isWhole = isChosen(path) || isChosen(from);
+        const { path } = change;
+        const isWhole = isChosen(path) || moved.has(path);
         if (!path.endsWith("/")) {
             if (isWhole) listing.changes.push(change);
             else listing.elsewhere += 1;

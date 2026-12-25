@@ -25,6 +25,7 @@ interface State {
     /** What is staged, by the name of the index that has it. That of the repository's own is empty. */
     indexes: Map<string, Files>;
     stashes: { hash: string; note: string }[];
+    ignored: string[];
     hook?: Hook;
 }
 
@@ -42,15 +43,18 @@ export function makeRepository({
     committed,
     staged = committed ?? {},
     folder,
+    ignored = [],
     hook,
 }: {
     committed?: Files;
     staged?: Files;
     folder: Files;
+    /** The files that Git ignores, and folders with a `/` at their end. */
+    ignored?: string[];
     hook?: Hook;
 }): Repository {
     const indexes = new Map([["", { ...staged }]]);
-    const state: State = { objects: new Map(), head: "", folder: { ...folder }, indexes, stashes: [], hook };
+    const state: State = { objects: new Map(), head: "", folder: { ...folder }, indexes, stashes: [], ignored, hook };
     if (committed) state.head = keep(state, { message: "Begin\n", files: { ...committed }, parents: [] });
     return {
         git(args, about) {
@@ -65,7 +69,24 @@ export function makeRepository({
 }
 
 const COMMANDS: Record<string, (state: State, args: string[], about: Started) => Written> = {
-    add: (state, _, about) => take(pathsIn(about), state.folder, indexOf(state, about)),
+    add(state, args, about) {
+        const [asked, index] = [pathsIn(about), indexOf(state, about)];
+        const unknown = asked.find((path) => !(path in index) && !(path in state.folder));
+        if (unknown) return { errors: `fatal: pathspec '${unknown}' did not match any files\n`, code: 128 };
+        const isIgnored = (path: string) => !args.includes("--force") && isRefused(state, path, path in index);
+        // Of what it ignores in a folder in the place of a file that it keeps, it says nothing.
+        const isInPlace = (path: string) => Object.keys(index).some((kept) => path.startsWith(`${kept}/`));
+        // It takes a file that it keeps, but complains nonetheless when it ignores the folder that has it.
+        const refused = asked.filter((path) => isIgnored(path) && !isInPlace(path));
+        const inside = Object.keys(state.folder).filter((path) => asked.some((one) => path.startsWith(`${one}/`)));
+        take(
+            [...asked, ...inside].filter((path) => path in index || !isIgnored(path)),
+            state.folder,
+            index,
+        );
+        const errors = `The following paths are ignored by one of your .gitignore files:\n${refused.join("\n")}\n`;
+        if (refused.length) return { errors, code: 1 };
+    },
     "cat-file": (_state, _args, { input = "" }) => input.replaceAll("\n", " missing\n"),
     commit(state, args, about) {
         const files = indexOf(state, about);
@@ -94,16 +115,33 @@ const COMMANDS: Record<string, (state: State, args: string[], about: Started) =>
     },
     "for-each-ref": () => "",
     log: (state) => commitAt(state, "HEAD")?.message,
-    "ls-files": (state, args) => ended(...(args.includes("--others") ? unknownIn(state) : Object.keys(indexOf(state)))),
+    "ls-files"(state, args) {
+        // Those of the folder that are in the way of files of the index.
+        if (args.includes("--killed")) return "";
+        if (!args.includes("--others")) return ended(...Object.keys(indexOf(state)));
+        const asked = args.includes("--") ? args.slice(args.indexOf("--") + 1) : [""];
+        const isAsked = (path: string) => asked.some((one) => !one || path === one || path.startsWith(`${one}/`));
+        return ended(...unknownIn(state, args.includes("--exclude-standard")).filter(isAsked));
+    },
     "read-tree"(state, args, { env = {} }) {
         const output = args.find((arg) => arg.startsWith("--index-output="))?.slice("--index-output=".length);
         state.indexes.set(output ?? env.GIT_INDEX_FILE, args.includes("HEAD") ? { ...filesAt(state, "HEAD") } : {});
     },
     remote: () => "",
-    reset: (state, _, about) => take(pathsIn(about), filesAt(state, "HEAD"), indexOf(state)),
+    reset: (state, _, about) => take(pathsIn(about), filesAt(state, "HEAD"), indexOf(state, about)),
     restore(state, _, about) {
-        take(pathsIn(about), filesAt(state, "HEAD"), indexOf(state));
-        take(pathsIn(about), filesAt(state, "HEAD"), state.folder);
+        const [paths, last] = [pathsIn(about), filesAt(state, "HEAD")];
+        if (!paths.length) return { errors: "fatal: you must specify path(s) to restore\n", code: 128 };
+        // A folder goes, with all that is in it, when a file with its name comes back.
+        const isInside = (path: string) => paths.some((file) => file in last && path.startsWith(`${file}/`));
+        const isKnown = (path: string) => path in last || (path in indexOf(state) && !isInside(path));
+        const unknown = paths.filter((path) => !isKnown(path));
+        const errors = unknown.map((path) => `error: pathspec '${path}' did not match any file(s) known to git\n`);
+        if (unknown.length) return { errors: errors.join(""), code: 1 };
+        for (const files of [indexOf(state), state.folder]) {
+            take(Object.keys(files).filter(isInside), last, files);
+            take(paths, last, files);
+        }
     },
     "rev-parse"(state, args, about) {
         if (args.includes("--git-path")) return ".git/glint-index\nsha1\n";
@@ -183,9 +221,15 @@ function changedIn(before: Files, after: Files): string[] {
     return [...paths].filter((path) => before[path] !== after[path]).sort();
 }
 
-function unknownIn(state: State): string[] {
+/** The files that Git doesn't keep. */
+function unknownIn(state: State, isStandard = true): string[] {
     const index = indexOf(state);
-    return Object.keys(state.folder).filter((path) => !(path in index));
+    return Object.keys(state.folder).filter((path) => !(path in index) && !(isStandard && isRefused(state, path)));
+}
+
+/** Whether Git ignores a file, or only the folder that has it. */
+function isRefused({ ignored }: State, path: string, isKept = false): boolean {
+    return ignored.some((one) => (one.endsWith("/") ? path.startsWith(one) : !isKept && path === one));
 }
 
 /** ":100644 100644 3f2a1c… 8d1e2b… M" */

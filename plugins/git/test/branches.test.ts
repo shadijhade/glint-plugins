@@ -82,7 +82,7 @@ test("the person can switch to a branch, also to one that only a server has", as
     await page.press("Switch to it");
     await page.tick(4);
     await page.press("Switch to it");
-    assert.deepEqual(run, ["switch --progress fix/größe", "switch --progress --track origin/idea"]);
+    assert.deepEqual(run, ["switch --progress fix/größe", "switch --progress --track refs/remotes/origin/idea"]);
     // The name of the branch that is current now comes from Git.
     assert.equal(page.texts[0], "The folder has the files of “main” now");
 });
@@ -97,7 +97,7 @@ test("a right click on a branch switches to it or deletes it, whichever is ticke
     await page.tick(0);
     await page.choose("Switch to it", 4);
     await page.choose("Delete", 2);
-    assert.deepEqual(run, ["switch --progress --track origin/idea", "branch -d -- merged"]);
+    assert.deepEqual(run, ["switch --progress --track refs/remotes/origin/idea", "branch -d -- merged"]);
     assert.deepEqual(page.ticked, { table: [0] });
     assert.equal(page.texts[0], "“merged” is deleted. Its last commit was b3def83");
 });
@@ -126,6 +126,28 @@ test("a branch called like a tag goes by its own name, and a new one begins ther
     await page.tick(0);
     await page.press("Delete");
     assert.deepEqual(run, ["switch --progress v1", "switch --no-track -c v2 refs/heads/v1", "branch -d -- v1"]);
+});
+
+test("a server can have a name that looks like one of Git's options", async () => {
+    const run: string[] = [];
+    // Git 2.56 makes a server called “-f”.
+    const line = ["refs/remotes/-f/idea", "-f/idea", " ", "", "", "", "59800ece", "An idea", "Ada", START].join("\0");
+    const git = answering({
+        "rev-parse": inRepository,
+        status: ended("# branch.oid 096eb9ea", "# branch.head main"),
+        "for-each-ref": (args) => (args.includes("--merged=HEAD") ? "" : `${line}\n`),
+        remote: "-f\n",
+        "cat-file": (_, { input = "" }) => input.replaceAll("\n", " missing\n"),
+        aloud: (args) => void run.push(args.slice(1).join(" ")),
+    });
+    const page = await (await start(git)).run(BRANCHES, ROOT);
+    await page.tick(0);
+    await page.press("Switch to it");
+    await page.press("Push");
+    assert.deepEqual(run, [
+        "switch --progress --track refs/remotes/-f/idea",
+        "push --progress --set-upstream -- -f HEAD",
+    ]);
 });
 
 test("when Git refuses something, the page has what it said", async () => {
@@ -176,6 +198,20 @@ test("a new branch begins at the current one or at the one that is picked", asyn
     await page.press("Make it and switch to it");
     assert.deepEqual(run, ["switch --no-track -c my idea refs/remotes/origin/idea"]);
     assert.deepEqual([page.title, page.texts[0]], ["Branches", "“my idea” is there, and what you commit goes into it"]);
+});
+
+test("a new branch can be made before the first commit, too", async () => {
+    // Git 2.56 refuses to begin a branch at “HEAD” then.
+    const { run, glint } = startGit(
+        (command) => (command.endsWith("HEAD") ? { errors: "fatal: invalid reference: HEAD\n", code: 128 } : ""),
+        ended("# branch.oid (initial)", "# branch.head main"),
+    );
+    const page = await (await glint).run(BRANCHES, ROOT);
+    await page.press("New branch…");
+    await page.fill("Name", "idea");
+    await page.press("Make it and switch to it");
+    assert.deepEqual(run, ["switch --no-track -c idea"]);
+    assert.equal(page.texts[0], "“idea” is there, and what you commit goes into it");
 });
 
 test("a fetch says how far it is, and a pull takes over what is new when nothing has to be joined", async () => {

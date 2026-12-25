@@ -206,6 +206,8 @@ export const de = {
     "Choose files of one repository": "Wählen Sie Dateien aus einem einzigen Repository",
     "Here is only what Git itself keeps, and no files to work on":
         "Hier ist nur, was Git selbst aufbewahrt, und keine Dateien zum Bearbeiten",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "„{name}“ ist jetzt ein eigenes Repository, deshalb wurde nichts beiseitegelegt",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "„{name}“ ist beiseitegelegt, aber Git konnte einige der Dateien nicht ändern. Vielleicht hat ein Programm sie geöffnet",
     "“{name}” is put away, and the files are as in the last commit":

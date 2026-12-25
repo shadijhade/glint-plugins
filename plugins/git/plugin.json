@@ -2,7 +2,7 @@
   "$schema": "../../sdk/plugin.schema.json",
   "glint": "1.0",
   "name": "Git",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",
   "author": "Glint",
   "license": "MIT",
@@ -116,7 +116,7 @@
       "Branches…": "Gałęzie…",
       "Last commit": "Ostatni commit",
       "Changed by": "Zmienione przez",
-      "To ask Git about your files, and to have it do what you choose": "Aby pytać Git o Twoje pliki i zlecać mu to, co wybierzesz",
+      "To ask Git about your files, and to have it do what you choose": "Aby pytać Git o twoje pliki i zlecać mu to, co wybierzesz",
       "To show pictures as they were and as they are": "Aby pokazywać obrazy takie, jakie były, i takie, jakie są",
       "To save a file as it was in an earlier commit": "Aby zapisać plik w wersji z wcześniejszego commitu",
       "To have your own agent suggest what to write about a commit. It sees what goes into that": "Aby Twój agent proponował, co napisać o commicie. Widzi to, co do niego trafia"

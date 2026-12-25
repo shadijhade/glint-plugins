@@ -1,7 +1,7 @@
 // Git's index, which holds what goes into the next commit. There can be a second one, for a command that is to see only
 // some of what is staged.
 
-import { ask, FROM_INPUT } from "./git.ts";
+import { ask, askAbout, FROM_INPUT, git } from "./git.ts";
 import { type Change, type Entry, type Status } from "./status.ts";
 
 /** A second index. */
@@ -55,14 +55,29 @@ export function entriesOf(changes: readonly Change[], { none }: Second): [path: 
 
 /** Stages those of the changes that aren't staged yet, with the files as they are in the folder now. */
 export async function add(root: string, changes: readonly Change[], env?: Record<string, string>): Promise<void> {
-    const paths = changes.filter((change) => !isStaged(change)).flatMap(pathsOf);
-    // Without a path, Git would take all files.
-    if (paths.length) await ask(root, ["add", "-A", ...FROM_INPUT], { input: paths.join("\0"), env });
+    const stage = async (some: readonly Change[], codes: readonly number[], ...options: string[]) => {
+        const paths = some.flatMap(pathsOf);
+        // Without a path, Git would take all files.
+        if (!paths.length) return 0;
+        const args = ["--literal-pathspecs", "add", "-A", ...options, ...FROM_INPUT];
+        return (await git(root, args, { input: paths.join("\0"), env, codes })).code;
+    };
+    const unstaged = changes.filter((change) => !isStaged(change));
+    // Git says no to a file in a folder that it ignores, even when it keeps that file.
+    if ((await stage(unstaged, [0, 1])) !== 1) return;
+    // What is gone from the folder is staged by now, and Git wouldn't find it again.
+    const paths = await askAbout(root, ["ls-files", "-z", "--cached", "--others"], unstaged.flatMap(pathsOf), { env });
+    const left = new Set(paths);
+    await stage(
+        unstaged.filter(({ path }) => left.has(path)),
+        [0],
+        "--force",
+    );
 }
 
 /** Has the index hold these files as they are in the last commit. */
-export async function reset(root: string, paths: readonly string[]): Promise<void> {
-    if (paths.length) await ask(root, ["reset", "-q", ...FROM_INPUT], { input: paths.join("\0") });
+export async function reset(root: string, paths: readonly string[], env?: Record<string, string>): Promise<void> {
+    if (paths.length) await ask(root, ["reset", "-q", ...FROM_INPUT], { input: paths.join("\0"), env });
 }
 
 export function isStaged({ group }: Change): boolean {

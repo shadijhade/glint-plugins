@@ -66,6 +66,109 @@ test("only what was chosen is put away, and the rest stays as it is, staged or n
     assert.equal(page.rows[0][0], "a.txt, d.txt");
 });
 
+test("what is only staged is put away with the rest, also of a new file that is gone from the folder", async () => {
+    // Somebody changed “b.txt” back after staging it, and took “new.txt” away.
+    const staged = { ...committed, "b.txt": "b 2", "new.txt": "n" };
+    const folder = { ...committed, "a.txt": "a 2" };
+    const repository = makeRepository({ committed, staged, folder });
+    const compared: string[][] = [];
+    let stashes: string[] = [];
+    const git: Git = (args, about) => {
+        const answer = repository.git(args, about);
+        if (args[0] === "diff") compared.push(args.slice(-4));
+        if (args.join(" ").startsWith("stash list")) stashes = String(answer).split("\0");
+        return answer;
+    };
+    const page = await (await start(git)).run(PUT_AWAY, ROOT);
+    await page.press("Put 3 files away");
+    assert.equal(page.texts[0], "“a.txt, b.txt, new.txt” is put away, and the files are as in the last commit");
+    assert.deepEqual([repository.folder, repository.staged()], [committed, committed]);
+
+    // The stash shows all of it.
+    const [stash, , , parents] = stashes;
+    const [base, index] = parents.split(" ");
+    compared.length = 0;
+    await page.open(0);
+    assert.deepEqual(
+        page.rows.map(([name, change]) => [name, change.chip]),
+        [
+            ["a.txt", "changed"],
+            ["b.txt", "changed"],
+            ["new.txt", "new"],
+        ],
+    );
+    await page.tick(1);
+    await page.tick(2);
+    assert.deepEqual(compared, [
+        [base, stash, "--", "a.txt"],
+        [base, index, "--", "b.txt"],
+        [base, index, "--", "new.txt"],
+    ]);
+    await page.press("Take it back");
+    assert.deepEqual([repository.folder, repository.staged()], [folder, staged]);
+});
+
+test("what is in the place of a file that is gone is put away with it, also when Git ignores that", async () => {
+    // “git rm --cached” leaves a file in the folder, and Git's status doesn't say so once the file is ignored.
+    const [a, b, c] = ["a.txt", "b.txt", "src/größe.ts"];
+    const takenOut = { staged: { [b]: "b", [c]: "c" }, folder: { [a]: "mine", [b]: "b", [c]: "c" }, ignored: [a] };
+    // Here a folder has the name that the file had.
+    const isFolder = { staged: committed, folder: { [`${a}/my.log`]: "mine", [b]: "b", [c]: "c" }, ignored: [`${a}/`] };
+    for (const { staged, folder, ignored } of [takenOut, isFolder]) {
+        const repository = makeRepository({ committed, staged, folder, ignored });
+        const page = await (await start(repository.git)).run(PUT_AWAY, ROOT);
+        await page.press("Put 1 file away");
+        assert.equal(page.texts[0], "“a.txt” is put away, and the files are as in the last commit");
+        assert.deepEqual([repository.folder, repository.staged()], [committed, committed]);
+        await page.choose("Take it back", 0);
+        assert.deepEqual([repository.folder, repository.staged()], [folder, staged]);
+    }
+});
+
+test("nothing is put away when by now nothing is changed any more, or a merge has begun", async () => {
+    const repository = makeRepository({ committed, folder: { ...committed, "a.txt": "a 2" } });
+    let isMerging = false;
+    const git: Git = (args, about) => {
+        if (!isMerging || args[0] !== "cat-file") return repository.git(args, about);
+        return "REBASE_HEAD missing\n8d1e2b commit 210\nCHERRY_PICK_HEAD missing\nREVERT_HEAD missing\nrefs/bisect/bad missing\n";
+    };
+    const glint = await start(git);
+    const page = await glint.run(PUT_AWAY, ROOT);
+    // Somebody goes on in a terminal.
+    repository.folder["a.txt"] = "a";
+    await page.press("Put 1 file away");
+    assert.deepEqual(page.texts, ["Nothing has changed here since the last commit", "Nothing is put away"]);
+
+    repository.folder["a.txt"] = "a 3";
+    const other = await glint.run(PUT_AWAY, ROOT);
+    isMerging = true;
+    await other.press("Put 1 file away");
+    assert.match(other.texts[0], /^A merge is under way\./);
+    assert.deepEqual([other.texts[1], repository.folder["a.txt"]], ["Nothing is put away", "a 3"]);
+});
+
+test("nothing is put away while another repository is in the place of a file, as what is in it would go", async () => {
+    const repository = makeRepository({ committed, folder: { ...committed, "a.txt": "a 2" } });
+    const asked: string[] = [];
+    const git: Git = (args, about) => {
+        asked.push(args.slice(0, 2).join(" "));
+        // “b.txt” is a folder now, with a repository in it.
+        if (args[0] === "status") return ended("# branch.oid 3f2a1c", "1 .T N... 100644 100644 160000 4e9c 4e9c b.txt");
+        if (args[0] === "diff-tree") return ended(":100644 160000 4e9c 8d1e T", "b.txt");
+        return repository.git(args, about);
+    };
+    const page = await (await start(git)).run(PUT_AWAY, ROOT);
+    await page.press("Put 1 file away");
+    assert.deepEqual(page.texts, [
+        "“b.txt” is a repository of its own now, so nothing was put away",
+        "Nothing is put away",
+    ]);
+    assert.deepEqual(
+        asked.filter((command) => /^(restore|stash store)/.test(command)),
+        [],
+    );
+});
+
 test("a stash of very many files comes back, too, though Windows takes only so many names at once", async () => {
     const names = Array.from({ length: 900 }, (_, at) => `a file with a rather long name, number ${at}.txt`);
     const files = Object.fromEntries(names.map((name) => [name, "old"]));
@@ -153,6 +256,20 @@ test("nothing is taken back while one of its files has other changes, and the pa
         else delete repository.folder[path];
         assert.deepEqual(repository.folder, committed);
     }
+});
+
+test("nothing is taken back over other changes either when it was only staged", async () => {
+    const repository = makeRepository({ committed, staged: { ...committed, "a.txt": "a 2" }, folder: committed });
+    const page = await (await start(repository.git)).run(PUT_AWAY, ROOT);
+    await page.press("Put 1 file away");
+    repository.folder["a.txt"] = "a 3";
+    await page.choose("Take it back", 0);
+    assert.equal(page.texts[0], "“a.txt” has changes now that no commit has. Commit them or put them away first");
+    assert.deepEqual([repository.folder["a.txt"], repository.staged()], ["a 3", committed]);
+
+    repository.folder["a.txt"] = "a";
+    await page.choose("Take it back", 0);
+    assert.deepEqual([repository.folder, repository.staged()["a.txt"]], [committed, "a 2"]);
 });
 
 test("where nothing has changed, there is what was put away before, also by other programs", async () => {

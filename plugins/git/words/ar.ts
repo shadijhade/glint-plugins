@@ -262,6 +262,8 @@ export const ar = {
     "Choose files of one repository": "اختر ملفات من مستودع واحد",
     "Here is only what Git itself keeps, and no files to work on":
         "لا يوجد هنا إلا ما يحفظه Git لنفسه، ولا ملفات للعمل عليها",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "«{name}» الآن مستودع مستقل، لذا لم يوضع شيء جانبًا",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "وُضع «{name}» جانبًا، لكن Git لم يستطع تغيير بعض الملفات. ربما يفتحها برنامج ما",
     "“{name}” is put away, and the files are as in the last commit":

@@ -1,3 +1,12 @@
+## 1.4.1
+
+- Putting away a deleted or renamed file no longer loses what is in its place now: that goes into the stash too
+- Taking a stash back no longer replaces what you have staged since
+- Changes can be put away when a staged file is gone from the folder
+- Files that Git keeps can be committed and put away even when it ignores their folder
+- “What isn't staged” shows a file that was taken out of the index and is still in the folder
+- Before the first commit, a new branch can be made
+
 ## 1.4.0
 
 - A right click on a commit, a file, a branch or a stash has what can be done with it

@@ -252,6 +252,8 @@ export const ru = {
     "Choose files of one repository": "Выберите файлы из одного репозитория",
     "Here is only what Git itself keeps, and no files to work on":
         "Здесь только то, что хранит сам Git, и нет файлов для работы",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "«{name}» теперь отдельный репозиторий, поэтому ничего не отложено",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "Отложено: «{name}», но некоторые файлы Git изменить не смог. Возможно, они открыты в какой-то программе",
     "“{name}” is put away, and the files are as in the last commit":

@@ -101,6 +101,17 @@ test("what is staged elsewhere stays staged, and isn't in the commit", async () 
     assert.deepEqual(repository.folder, folder);
 });
 
+test("a file that Git keeps can be committed, also when Git ignores the folder that it is in", async () => {
+    const committed = { "dist/app.js": "a", "dist/old.js": "b", "b.txt": "b" };
+    const folder = { "dist/app.js": "a 2", "b.txt": "b 2" };
+    const repository = makeRepository({ committed, folder, ignored: ["dist/"] });
+    const glint = await start(repository.git);
+    const page = await glint.run(COMMIT, ROOT);
+    await page.fill(TITLE, "All of them");
+    await page.press("Commit 3 files");
+    assert.deepEqual([repository.last()?.files, repository.staged()], [folder, folder]);
+});
+
 test("in a folder, what has changed elsewhere can be ticked only when the person wants all of the repository", async () => {
     const folder = { ...committed, "a.txt": "a 2", "src/größe.ts": "c 2" };
     const glint = await start(makeRepository({ committed, folder }).git, { files: { [`${ROOT}\\src\\`]: null } });
@@ -278,6 +289,19 @@ test("the first commit of a repository can be made", async () => {
     assert.deepEqual([repository.last()?.files, repository.staged()], [{ "a.txt": "a" }, { "a.txt": "a" }]);
 });
 
+test("before the first commit, no file has a history, and none can be put away", async () => {
+    // It has changed since it was staged.
+    const repository = makeRepository({ staged: { "a.txt": "a" }, folder: { "a.txt": "a 2" } });
+    const page = await (await start(repository.git)).run(COMMIT, ROOT);
+    assert.deepEqual(
+        page.rows.map(([, change], row) => [change.chip, page.menu(row)]),
+        [
+            ["new", []],
+            ["changed", []],
+        ],
+    );
+});
+
 test("there is no commit without a message, and none when what was ticked isn't there any more", async () => {
     const repository = makeRepository({ committed, folder: { ...committed, "d.txt": "d", "e.txt": "e" } });
     const glint = await start(repository.git);
@@ -371,7 +395,7 @@ hint: Updates were rejected because the remote contains work that you do not hav
         "“For all” is committed",
         "The server has commits that aren't here. Pull them first, in “Branches…”, and then push again",
     ]);
-    assert.deepEqual(pushes, [["push", "--progress", "--set-upstream", "origin", "HEAD"]]);
+    assert.deepEqual(pushes, [["push", "--progress", "--set-upstream", "--", "origin", "HEAD"]]);
 
     repository.folder["b.txt"] = "b 2";
     const again = await glint.run(COMMIT, ROOT);

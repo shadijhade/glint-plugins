@@ -45,7 +45,10 @@ async function showChanges(page: Showing, repository: Repository, paths: string[
     const put = async () => {
         // The person can have gone on in the meantime.
         const now = await read(repository, paths);
-        const said = await putAway(repository, now.status, now.changes, name.trim() || usual);
+        const hindrance = await hindranceIn(repository, now.status, now.changes);
+        const said: Outcome = hindrance
+            ? { tone: "info", note: hindrance }
+            : await putAway(repository, now.status, now.changes, name.trim() || usual);
         await showStashes(page, repository, { said });
     };
     const back = () => showChanges(page, repository, paths, name === usual ? undefined : name);
@@ -166,17 +169,23 @@ async function showStash(
     uses: ReturnType<typeof usesOf>,
     back: () => void,
 ): Promise<void> {
-    const { hash, name, when, base, added } = stash;
-    const [changed, news, kept] = await Promise.all([
+    const { hash, name, when, base, staged, added } = stash;
+    const [changed, inIndex, news, kept] = await Promise.all([
         filesBetween(repository, base, hash),
+        filesBetween(repository, base, staged),
         added ? filesBetween(repository, undefined, added) : [],
         keptIn(repository),
     ]);
+    // Something can be staged of a file that was as in the last commit in the folder, or that wasn't there at all.
+    const inFolder = new Set(changed.flatMap(({ path, from }) => [path, from]));
+    const onlyStaged = new Set(inIndex.filter(({ path }) => !inFolder.has(path)));
     const isNew = new Set(news);
-    const all = [...changed, ...news];
+    const all = [...changed, ...onlyStaged, ...news];
     const files = listFiles(repository, all, {
-        compare: (file) =>
-            added && isNew.has(file) ? betweenCommits(undefined, added, file) : betweenCommits(base, hash, file),
+        compare(file) {
+            if (added && isNew.has(file)) return betweenCommits(undefined, added, file);
+            return betweenCommits(base, onlyStaged.has(file) ? staged : hash, file);
+        },
         item: ({ path }) => kept.has(path) && onDisk(repository, path),
     });
     await files.pick(all.at(0));

@@ -90,8 +90,10 @@ export async function branchesOf({ root }: Repository, hasCommit: boolean): Prom
 }
 
 /** Puts the files of a branch into the folder. For one that is only on a server, that makes one here that follows it. */
-export async function switchTo(page: Showing, { root }: Repository, { name, isHere }: Branch): Promise<Outcome> {
-    const refusal = await attemptAloud(page, root, ["switch", "--progress", ...(isHere ? [] : ["--track"]), name]);
+export async function switchTo(page: Showing, { root }: Repository, { name, path, isHere }: Branch): Promise<Outcome> {
+    // A tag can be called "origin/main" too, so one of a server goes by its whole name. Of one that is here, Git takes
+    // only the short one.
+    const refusal = await attemptAloud(page, root, ["switch", "--progress", ...(isHere ? [name] : ["--track", path])]);
     if (refusal) return { tone: "bad", note: say("Git didn't switch"), said: refusal };
     const { branch = name } = await statusOf(root);
     return { tone: "good", note: say("The folder has the files of “{name}” now", { name: branch }) };
@@ -99,8 +101,10 @@ export async function switchTo(page: Showing, { root }: Repository, { name, isHe
 
 /** Makes a branch that begins where `from` is, which is "HEAD" or a whole name, and switches to it. */
 export async function make({ root }: Repository, name: string, from: string): Promise<Outcome> {
+    // Git begins at "HEAD" by itself, also before the first commit, when it doesn't know that name yet.
+    const start = from === "HEAD" ? [] : [from];
     // Without --no-track, one that begins at a branch of a server would push to that.
-    const refusal = await attempt(root, ["switch", "--no-track", "-c", name, from]);
+    const refusal = await attempt(root, ["switch", "--no-track", "-c", name, ...start]);
     if (refusal) return { tone: "bad", note: say("There is no new branch"), said: refusal };
     return { tone: "good", note: say("“{name}” is there, and what you commit goes into it", { name }) };
 }
@@ -152,7 +156,7 @@ export async function push(
     remotes: string[],
 ): Promise<Outcome> {
     const remote = remotes.includes("origin") ? "origin" : remotes[0];
-    const target = upstream ? [] : ["--set-upstream", remote, "HEAD"];
+    const target = upstream ? [] : ["--set-upstream", "--", remote, "HEAD"];
     const refusal = await attemptAloud(page, root, ["push", "--progress", ...target]);
     if (!refusal) return { tone: "good", note: say("“{branch}” is pushed", { branch }) };
     if (/\[rejected\].*\((fetch first|non-fast-forward)\)/.test(refusal)) {

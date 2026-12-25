@@ -192,6 +192,8 @@ export const zhCN = {
     "After the commit": "基于提交",
     "Choose files of one repository": "请选择同一个仓库中的文件",
     "Here is only what Git itself keeps, and no files to work on": "这里只有 Git 自己保存的内容，没有可处理的文件",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "“{name}”现在是一个独立的仓库，因此没有储藏任何内容",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "“{name}”已储藏，但 Git 无法更改其中一些文件。它们可能被某个程序打开着",
     "“{name}” is put away, and the files are as in the last commit": "“{name}”已储藏，文件恢复为上次提交时的样子",

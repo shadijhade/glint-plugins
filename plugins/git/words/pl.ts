@@ -38,7 +38,7 @@ export const pl = {
     "Another Git is at work in this repository. Try again when it is done. If there is none, delete “{path}”":
         "W tym repozytorium działa teraz inny Git. Spróbuj ponownie, gdy skończy. Jeśli żadnego nie ma, usuń „{path}”",
     "Git doesn't know your name and address yet. Tell it in a terminal: {name}, and then {address}":
-        "Git nie zna jeszcze twojego imienia i adresu. Podaj mu je w terminalu: {name}, a potem {address}",
+        "Git nie zna jeszcze twojego imienia i nazwiska ani adresu. Podaj mu je w terminalu: {name}, a potem {address}",
     "This Git is too old. Get a new one from git-scm.com": "Ten Git jest za stary. Pobierz nowy z git-scm.com",
     "Git ended with the code {code}": "Git zakończył się kodem {code}",
     conflict: "konflikt",
@@ -48,7 +48,7 @@ export const pl = {
     "Staged in part. The rest has changed since": "Częściowo w poczekalni. Reszta zmieniła się później",
     "Changed since the last commit": "Zmieniony od ostatniego commitu",
     changed: "zmieniony",
-    renamed: "zmieniona nazwa",
+    renamed: "nowa nazwa",
     "Staged. It was called “{name}”": "W poczekalni. Wcześniejsza nazwa: „{name}”",
     staged: "w poczekalni",
     "Goes into the next commit": "Trafi do następnego commitu",
@@ -241,6 +241,8 @@ export const pl = {
     "Choose files of one repository": "Wybierz pliki z jednego repozytorium",
     "Here is only what Git itself keeps, and no files to work on":
         "Jest tu tylko to, co przechowuje sam Git, i żadnych plików do pracy",
+    "“{name}” is a repository of its own now, so nothing was put away":
+        "„{name}” jest teraz osobnym repozytorium, więc nic nie odłożono",
     "“{name}” is put away, but Git couldn't change some of the files. A program may have them open":
         "Odłożono „{name}”, ale Git nie mógł zmienić niektórych plików. Być może są otwarte w jakimś programie",
     "“{name}” is put away, and the files are as in the last commit":

@@ -41,6 +41,29 @@ test("of a file that is staged in part, one sees all, what is staged, or what is
     assert.deepEqual(shown(), ["-two", "+three"]);
 });
 
+test("of a file that was taken out of the index and is still there, all is what isn't staged", async () => {
+    const asked: string[] = [];
+    const diff: Git = (args) => {
+        asked.push(args.slice(4).join(" "));
+        return { text: "@@ @@\n+one\n", code: args.includes("--no-index") ? 1 : 0 };
+    };
+    const listed: Git = (args) => (args.includes("--others") ? "a.txt\0part/b.txt\0" : "");
+    // Of a folder that has nothing in the index any more, the status has only the folder.
+    const status = statusOf({ "a.txt": "D.", "part/b.txt": "D." }) + ended("? a.txt", "? part/");
+    for (const path of ["a.txt", "part/b.txt"]) {
+        const file = `${ROOT}\\${path.replace("/", "\\")}`;
+        const glint = await start(git(status, diff, "", { "ls-files": listed }), { files: { [file]: "one\n" } });
+        const page = await glint.run(CHANGES, file);
+        asked.length = 0;
+        for (const part of ["changed", "staged", "all"]) await page.fill("Show", part);
+        assert.deepEqual(asked, [
+            `--no-index -- /dev/null ${path}`,
+            `--cached -M -- ${path}`,
+            `HEAD:${path} -- ${path}`,
+        ]);
+    }
+});
+
 test("of several files, the page has what happened to each, and shows the one that is picked", async () => {
     const names = ["a.txt", "b.txt", "new.txt", "ignored.txt"];
     const status = statusOf({ "a.txt": "MM", "new.txt": "?" });
@@ -71,6 +94,16 @@ test("of several files, the page has what happened to each, and shows the one th
         "```diff\n@@ @@\n+new.txt\n```",
         "Git ignores it, so no commit has it",
     ]);
+});
+
+test("before the first commit there is no history, neither of one file nor of several", async () => {
+    const other = `${ROOT}\\b.txt`;
+    const status = statusOf({ "a.txt": "A.", "b.txt": "AM" }).replace("096eb9ea", "(initial)");
+    const said = git(status, { text: "@@ -0,0 +1 @@\n+three\n", code: 1 }, "a.txt\0b.txt\0");
+    const glint = await start(said, { files: { ...files, [other]: "four\n" } });
+    const page = await glint.run(CHANGES, FILE, other);
+    assert.deepEqual([page.menu(0), page.menu(1), page.buttons], [[], [], []]);
+    assert.equal(page.texts.at(-1), "```diff\n@@ -0,0 +1 @@\n+three\n```");
 });
 
 test("in a new folder, a file that Git ignores isn't called new", async () => {

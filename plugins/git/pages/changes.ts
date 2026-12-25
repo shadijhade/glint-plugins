@@ -16,6 +16,8 @@ interface File {
     changes: Change[];
     /** Whether Git keeps it, or will with the next commit. */
     isKept: boolean;
+    /** Whether there are commits that can have it. */
+    hasHistory: boolean;
 }
 
 /** What is shown of a file that is staged in part. */
@@ -39,7 +41,7 @@ export async function changes({ items, ...page }: Call): Promise<void> {
         [picked, part] = [file, shown];
     };
     const view = () => {
-        const { item, changes, isKept } = picked;
+        const { item, changes, hasHistory } = picked;
         const before = changes.find(({ from }) => from)?.from;
         const parts: { value: Part; label: string }[] = [
             { value: "all", label: say("All since the last commit") },
@@ -66,7 +68,7 @@ export async function changes({ items, ...page }: Call): Promise<void> {
                             {
                                 label: say("Show its history"),
                                 icon: "rotate-ccw-clock",
-                                when: ({ isKept }) => isKept,
+                                when: ({ hasHistory }) => hasHistory,
                                 press: follow,
                             },
                         ],
@@ -75,7 +77,7 @@ export async function changes({ items, ...page }: Call): Promise<void> {
             before && ui.note(say("It was called “{path}” before", { path: written(before) })),
             changes.length > 1 && ui.choice(say("Show"), part, parts, { change: (value) => look(picked, value) }),
             differences,
-            isKept && ui.button(say("Show its history"), () => follow(picked)),
+            hasHistory && ui.button(say("Show its history"), () => follow(picked)),
         );
     };
     const back = () => page.show(view);
@@ -99,6 +101,7 @@ async function lookAt(repository: Repository, items: Item[], paths: string[]): P
         // Of a new folder, the status has only the folder itself, and there can be files in it that Git ignores.
         changes: status.changes.filter((change) => change.path === path || (news.has(path) && isIn(path, change))),
         isKept: kept.has(path),
+        hasHistory: kept.has(path) && status.commit !== undefined,
     }));
 }
 
@@ -108,9 +111,10 @@ function isIn(path: string, folder: Change): boolean {
 
 /** What is to be compared, unless nothing has changed. */
 function comparisonOf({ path, changes }: File, part: Part): Comparison | undefined {
-    const picked = changes.find(({ group }) => group === part);
-    if (picked) return ofChange(picked);
+    // A file that was taken out of the index and is still there is new, so that all of it isn't staged.
+    const picked = changes.find(({ group }) => (group === "staged") === (part === "staged"));
     // The status has a new folder, and not the files in it.
+    if (part !== "all" && picked) return ofChange({ ...picked, path });
     return changes.length ? sinceLast({ ...changes[0], path }) : undefined;
 }
 
