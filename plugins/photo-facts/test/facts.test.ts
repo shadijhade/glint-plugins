@@ -38,7 +38,7 @@ test("a photo shows when, where and how it was taken, in groups", async () => {
         "#### Picture",
     ]);
     assert.deepEqual(page.facts, {
-        Taken: "May 3, 2026, 7:14:09 AM (UTC+02:00)",
+        Taken: "May 3, 2026 7:14:09 AM (UTC+02:00)",
         Coordinates: "53.54583, 9.96617",
         Camera: "NIKON D850",
         "Serial number": "6012345",
@@ -91,18 +91,18 @@ test("the time at which a PNG was created is shown as a program wrote it when it
         );
         return [Taken, Created];
     };
-    const taken = "May 3, 2026, 7:14:09 AM";
+    const taken = "May 3, 2026 7:14:09 AM";
     assert.deepEqual(await whenOf("5/3/26"), [undefined, "5/3/26"]);
     assert.deepEqual(await whenOf("2026-05-03T07:14:09Z"), [taken, undefined]);
     const exif = chunk("eXIf", exifOf(cameraExif()));
-    assert.deepEqual(await whenOf("2026:05:09 20:15:00", exif), [taken, "May 9, 2026, 8:15:00 PM"]);
+    assert.deepEqual(await whenOf("2026:05:09 20:15:00", exif), [taken, "May 9, 2026 8:15:00 PM"]);
 });
 
 test("other times are shown only when they aren't the one at which it was taken", async () => {
     const { Changed, "Made digital": digital } = await factsWith(
         cameraExif({}, { [TAG.changed]: text("2026:05:09 20:15:00") }),
     );
-    assert.deepEqual([Changed, digital], ["May 9, 2026, 8:15:00 PM", undefined]);
+    assert.deepEqual([Changed, digital], ["May 9, 2026 8:15:00 PM", undefined]);
     const place = { ...HAMBURG, 7: part([5, 1], [14, 1], [9, 1]), 29: text("2026:05:03") };
     const facts = await factsWith(cameraExif({}, { [TAG.place]: place }));
     assert.deepEqual(facts["Time by GPS"], { date: Date.UTC(2026, 4, 3, 5, 14, 9) });
@@ -315,7 +315,7 @@ test("several photos are a table, and a double click opens one", async () => {
     assert.ok(page.texts.includes("1 file isn't a photo that can be read here"));
     await page.open(1);
     assert.equal(page.title, "b.jpg");
-    assert.equal(page.facts.Taken, "May 4, 2026, 6:00:00 PM");
+    assert.equal(page.facts.Taken, "May 4, 2026 6:00:00 PM");
     await page.press("Back to all photos");
     assert.equal(page.title, "Photo facts");
 });

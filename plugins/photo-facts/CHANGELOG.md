@@ -1,3 +1,7 @@
+## 1.1.2
+
+- The times of a photo follow the clock and the calendar that you have set in Windows
+
 ## 1.1.1
 
 - In Russian, the exposure program and the software no longer have the same name

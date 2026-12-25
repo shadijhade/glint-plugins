@@ -270,7 +270,7 @@ test("the page shows what photos say, and what of it goes", async () => {
     ];
     const said = [
         ["Where it was taken", 1, "Coordinates: 53.54583, 9.96617"],
-        ["When it was taken", 1, "Taken: May 3, 2026, 7:14:09 AM"],
+        ["When it was taken", 1, "Taken: May 3, 2026 7:14:09 AM"],
         ["Titles, keywords, people, author", 1, "Comment: by Ana"],
         ["Camera, lens, numbers, programs", 1, "Camera: NIKON D850"],
         ["Exposure and other settings", 1, "Exposure time: 1/250 s"],

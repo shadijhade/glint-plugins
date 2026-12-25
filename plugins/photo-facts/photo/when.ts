@@ -1,6 +1,6 @@
 // The clock of a camera. It seldom says in which zone it is, so a time is taken as it stands there.
 
-import { app } from "glint";
+import { format } from "glint";
 
 /** What a clock shows, as the milliseconds since 1970 of one in Greenwich that shows the same. */
 export type ClockTime = number;
@@ -34,8 +34,7 @@ export function withTime(text: string, time: ClockTime): string {
 export const isoText = (time: ClockTime): string => new Date(time).toISOString().slice(0, 19).replace("T", " ");
 
 /** The time as it is written in the person's region, with seconds. */
-export const longText = (time: ClockTime): string =>
-    new Intl.DateTimeFormat(app.region, { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" }).format(time);
+export const longText = (time: ClockTime): string => format.date(time, { seconds: true, timeZone: "UTC" });
 
 /** What a clock on this PC shows at a moment. */
 export const clockTimeOf = (moment: Date): ClockTime => moment.getTime() - moment.getTimezoneOffset() * 60_000;

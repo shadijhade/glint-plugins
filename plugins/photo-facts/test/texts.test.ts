@@ -133,7 +133,7 @@ test("agencies' own words (IPTC) are shown when nothing newer says them", async 
         [Title, Keywords, Author, City, Country],
         ["Cranes", "harbor, ships", "Zoë", "Hamburg", "Germany"],
     );
-    assert.equal(Taken, "May 3, 2026, 7:14:09 AM");
+    assert.equal(Taken, "May 3, 2026 7:14:09 AM");
     const newer = xmpOf("", `photoshop:City="Altona"`);
     assert.equal((await wordsOf(jpegOf([iptcSegment(iptc), xmpSegment(newer)]))).City, "Altona");
 });
@@ -152,8 +152,8 @@ test("all else that agencies write is shown by its name in XMP, or by its number
     );
     const { "Parts that can't be read here": unread, ...words } = await wordsOf(jpegOf([iptcSegment(iptc)]));
     assert.deepEqual(words, {
-        Taken: "May 3, 2026, 7:14:09 AM",
-        "Made digital": "May 9, 2026, 8:15:00 PM",
+        Taken: "May 3, 2026 7:14:09 AM",
+        "Made digital": "May 9, 2026 8:15:00 PM",
         "Location name": "Harbor",
         Headline: "At dawn",
         Credit: "Ana / Harbor News",
@@ -191,7 +191,7 @@ test("the texts of a PNG are shown, also packed ones", async () => {
     );
     const { Source = "", ...words } = await wordsOf(photo, "C:\\a.png");
     assert.deepEqual(words, {
-        Taken: "May 3, 2026, 7:14:09 AM",
+        Taken: "May 3, 2026 7:14:09 AM",
         Title: "Kräne",
         Description: "At dawn",
         Author: "Zoë",

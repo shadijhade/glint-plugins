@@ -41,12 +41,10 @@ function someOf(people: readonly Person[]): string {
 /** What the sender's clock showed, if it isn't what the person's own one did. */
 function clockOf({ time, offset }: Sent): string | undefined {
     if (offset === undefined || offset === -new Date(time).getTimezoneOffset()) return undefined;
-    const there = new Date(time + offset * 60_000);
-    const day = [there.getUTCFullYear(), there.getUTCMonth(), there.getUTCDate()] as const;
     const minutes = Math.abs(offset);
     const rest = minutes % 60;
     const zone = `${Math.trunc(minutes / 60)}${rest ? `:${String(rest).padStart(2, "0")}` : ""}`;
-    const clock = format.date(new Date(...day, there.getUTCHours(), there.getUTCMinutes()));
+    const clock = format.date(time + offset * 60_000, { timeZone: "UTC" });
     return `${clock} (UTC${offset < 0 ? "\u2212" : "+"}${zone})`;
 }
 

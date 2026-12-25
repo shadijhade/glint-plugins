@@ -28,7 +28,7 @@ const styleOf = ({ isDay }: Moment): "short" | undefined => (isDay ? undefined :
 const lastOf = (begin: number, end = begin, { isDay }: Moment): number => Math.max(begin, isDay ? end - 1 : end);
 
 const rangeOf = (begin: number, end: number, style: Style): string =>
-    new Intl.DateTimeFormat(app.region, { numberingSystem: "latn", ...style }).formatRange(begin, end);
+    new Intl.DateTimeFormat(app.locale, style).formatRange(begin, end);
 
 const DAY = 86_400_000;
 

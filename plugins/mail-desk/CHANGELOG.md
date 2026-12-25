@@ -1,3 +1,7 @@
+## 1.2.1
+
+- Times in its sentences follow the clock and the calendar that you have set in Windows
+
 ## 1.2.0
 
 - A right click on a message in a list opens it in the mail program, saves it as a file or shows it in its folder

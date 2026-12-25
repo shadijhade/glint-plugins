@@ -21,7 +21,7 @@ test("the page of a message has who wrote it to whom and when, what it says, and
         To: "Ben",
         Copies: "carla@example.net",
         Sent: { date: SENT },
-        "Sender's time": "Dec 23, 2026, 8:01 AM (UTC−1:10)",
+        "Sender's time": "Dec 23, 2026 8:01 AM (UTC−1:10)",
     });
     assert.deepEqual(page.texts, ["Hello **Ben**"]);
     assert.deepEqual(page.rows, [["plan.pdf", 5]]);
