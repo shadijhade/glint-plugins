@@ -16,7 +16,7 @@ export const tr = {
     "It is one already": "Zaten bu biçimde",
     "There is only silence in it": "İçinde yalnızca sessizlik var",
     "It doesn't get small enough. Take fewer lines, or allow more":
-        "Yeterince küçülmüyor. Daha az satır seçin ya da daha büyük bir boyuta izin verin",
+        "Yeterince küçülmüyor. Daha düşük bir çözünürlük seçin ya da daha büyük bir boyuta izin verin",
     "It doesn't get smaller with these settings": "Bu ayarlarla küçülmüyor",
     File: "Dosya",
     Length: "Süre",

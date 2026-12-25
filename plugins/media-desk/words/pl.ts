@@ -16,7 +16,7 @@ export const pl = {
     "It is one already": "Już ma ten format",
     "There is only silence in it": "Jest w nim tylko cisza",
     "It doesn't get small enough. Take fewer lines, or allow more":
-        "Nie robi się wystarczająco mały. Wybierz mniej linii albo pozwól na więcej",
+        "Nie robi się wystarczająco mały. Wybierz mniejszą rozdzielczość albo większy rozmiar",
     "It doesn't get smaller with these settings": "Z tymi ustawieniami nie robi się mniejszy",
     File: "Plik",
     Length: "Długość",

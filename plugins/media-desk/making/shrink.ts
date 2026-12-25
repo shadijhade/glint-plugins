@@ -127,13 +127,16 @@ export function ofQuality(quality: Quality, side: number, to: Container): Smalle
 
 /** About how many bytes a video comes to. Three short parts of it are encoded for that, and thrown away. */
 export async function estimate(clip: VideoClip, encoder: string, smaller: Smaller): Promise<number> {
-    const parts = samplesOf(clip.seconds);
-    let bytes = 0;
-    for (const part of parts) {
+    const bytesOf = (part?: Part) => {
         const { args } = shrunk(clip, CONTAINERS.mkv, encoder, smaller, part);
         // Windows throws away what is written to `NUL`.
-        bytes += await make("NUL", { args: [...args, "-f", "matroska"] }, async () => {});
-    }
+        return make("NUL", { args: [...args, "-f", "matroska"] }, async () => {});
+    };
+    // Parts say nothing about a video when nobody knows how long it is.
+    if (clip.seconds === 0) return bytesOf();
+    const parts = samplesOf(clip.seconds);
+    let bytes = 0;
+    for (const part of parts) bytes += await bytesOf(part);
     return Math.round((bytes / lengthOf(parts)) * clip.seconds);
 }
 

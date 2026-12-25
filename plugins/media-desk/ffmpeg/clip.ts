@@ -9,7 +9,7 @@ export interface Clip {
     file: Item;
     /** What ffmpeg calls its type. */
     format: string;
-    /** How long it is, in seconds. */
+    /** How long it is, in seconds. It is 0 when there is nothing in it, or nothing that says when it is to be seen. */
     seconds: number;
     /** What its clock says when it begins. All other moments here are counted from 0 on. */
     start: number;

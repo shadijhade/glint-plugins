@@ -16,7 +16,7 @@ export const he = {
     "It is one already": "הוא כבר בפורמט הזה",
     "There is only silence in it": "יש בו רק שקט",
     "It doesn't get small enough. Take fewer lines, or allow more":
-        "הוא לא נעשה קטן מספיק. תבחר פחות שורות, או תאפשר יותר",
+        "הוא לא נעשה קטן מספיק. בחר רזולוציה נמוכה יותר, או אפשר גודל גדול יותר",
     "It doesn't get smaller with these settings": "בהגדרות האלה הוא לא נעשה קטן יותר",
     File: "קובץ",
     Length: "אורך",
@@ -26,7 +26,7 @@ export const he = {
     Sound: "שמע",
     "Tells about": "מגלה על",
     "What is in {n} files": { one: "מה יש בקובץ אחד", two: "מה יש ב-{n} קבצים", other: "מה יש ב-{n} קבצים" },
-    "Open a file to see all that is in it": "תפתח קובץ כדי לראות את כל מה שיש בו",
+    "Open a file to see all that is in it": "פתח קובץ כדי לראות את כל מה שיש בו",
     Rate: "קצב סיביות",
     Chapter: "פרק",
     Begins: "התחלה",
@@ -82,7 +82,7 @@ export const he = {
     "Left out": "השמטה",
     Copied: "העתקה",
     Converted: "המרה",
-    "Choose only one file to cut": "תבחר רק קובץ אחד לחיתוך",
+    "Choose only one file to cut": "בחר רק קובץ אחד לחיתוך",
     "Listens to it": "מאזין לו",
     "Cut “{name}”": 'חתוך את "{name}"',
     "How loud it is": "עוצמת השמע",
@@ -126,7 +126,7 @@ export const he = {
         "יש יותר מדי פרקים לקובץ חדש. הוא לא יקבל אף אחד מהם",
     "The sound is encoded anew, as ffmpeg can't copy this kind into an AVI":
         "השמע מקודד מחדש, כי ffmpeg לא יכול להעתיק את הסוג הזה לתוך AVI",
-    "Choose only videos or only sounds": "תבחר רק סרטונים או רק קובצי שמע",
+    "Choose only videos or only sounds": "בחר רק סרטונים או רק קובצי שמע",
     "Join {n} files": { one: "חבר קובץ אחד", two: "חבר {n} קבצים", other: "חבר {n} קבצים" },
     "Leave it out": "השמט את הקובץ",
     "Together they are {time} long": "יחד הם נמשכים {time}",
@@ -171,9 +171,9 @@ export const he = {
     "The sound of “{name}”": 'השמע של "{name}"',
     "Do this": "פעולה",
     "There is no sound in them. To put one in, choose them together with a file of sound, and then this command": {
-        one: "אין בו שמע. כדי להוסיף שמע, תבחר אותו יחד עם קובץ שמע, ואז את הפקודה הזו",
-        two: "אין בהם שמע. כדי להוסיף שמע, תבחר אותם יחד עם קובץ שמע, ואז את הפקודה הזו",
-        other: "אין בהם שמע. כדי להוסיף שמע, תבחר אותם יחד עם קובץ שמע, ואז את הפקודה הזו",
+        one: "אין בו שמע. כדי להוסיף שמע, בחר אותו יחד עם קובץ שמע, ואז את הפקודה הזו",
+        two: "אין בהם שמע. כדי להוסיף שמע, בחר אותם יחד עם קובץ שמע, ואז את הפקודה הזו",
+        other: "אין בהם שמע. כדי להוסיף שמע, בחר אותם יחד עם קובץ שמע, ואז את הפקודה הזו",
     },
     "All else is copied as it is": "כל השאר מועתק כפי שהוא",
     "Later by": "עיכוב",
@@ -183,7 +183,7 @@ export const he = {
     MP3: "MP3",
     Speakers: "ערוצים",
     "Choose the video and the other sound together, and then this command":
-        "תבחר את הסרטון ואת השמע האחר יחד, ואז את הפקודה הזו",
+        "בחר את הסרטון ואת השמע האחר יחד, ואז את הפקודה הזו",
     "Its own sound": "השמע המקורי",
     "Is replaced": "מוחלף",
     "Can still be heard": "עדיין נשמע",
@@ -239,7 +239,7 @@ export const he = {
     "Only {short} of {long} could be made. The file breaks off, as after a download that was cut off":
         "היה אפשר ליצור רק {short} מתוך {long}. הקובץ נקטע, כמו אחרי הורדה שנקטעה",
     "That is a GIF of {n} pictures, which is very large. Cut the video first, if only a part of it matters":
-        "זה GIF של {n} פריימים, וזה גדול מאוד. תחתוך קודם את הסרטון, אם רק חלק ממנו חשוב",
+        "זה GIF של {n} פריימים, וזה גדול מאוד. חתוך קודם את הסרטון, אם רק חלק ממנו חשוב",
     "Without loss, a video can only begin with certain pictures. {seconds} s more are left out":
         "בלי אובדן, סרטון יכול להתחיל רק בפריימים מסוימים. עוד {seconds} שנ' נשמטות",
     "Without loss, a video can only begin with certain pictures. {seconds} s more are in it":

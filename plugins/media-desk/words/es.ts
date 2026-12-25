@@ -16,7 +16,7 @@ export const es = {
     "It is one already": "Ya tiene ese formato",
     "There is only silence in it": "Solo contiene silencio",
     "It doesn't get small enough. Take fewer lines, or allow more":
-        "No queda lo bastante pequeño. Elige menos líneas o permite más tamaño",
+        "No queda lo bastante pequeño. Elige una resolución menor o permite más tamaño",
     "It doesn't get smaller with these settings": "Con estos ajustes no queda más pequeño",
     File: "Archivo",
     Length: "Duración",
@@ -108,7 +108,7 @@ export const es = {
     "It is encoded anew": "Se vuelve a codificar",
     How: "Cómo",
     "The subtitles can't come along when several parts become one file":
-        "Los subtítulos no pueden acompañar cuando varias partes forman un solo archivo",
+        "No se pueden conservar los subtítulos cuando varias partes forman un solo archivo",
     "Begin at the next lossless point": "Empezar en el siguiente punto sin pérdida",
     "There is none after that": "No hay ninguno después",
     "{name} part {number}": "{name} parte {number}",
@@ -130,7 +130,7 @@ export const es = {
     Join: "Unir",
     "They fit together, so they are copied without loss": "Encajan entre sí, así que se copian sin pérdida",
     "They differ, so they are encoded anew": "Son distintos, así que se vuelven a codificar",
-    "The subtitles can't come along then": "En ese caso, los subtítulos no pueden acompañar",
+    "The subtitles can't come along then": "En ese caso, no se pueden conservar los subtítulos",
     "{name} joined": "{name} unido",
     "Tries what this PC can encode with": "Probando con qué puede codificar este equipo",
     "Make {n} videos smaller": { one: "Reducir el tamaño de {n} video", other: "Reducir el tamaño de {n} videos" },

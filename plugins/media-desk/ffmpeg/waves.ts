@@ -1,18 +1,24 @@
 // How loud a sound is along its time, as a picture.
 
-import { pictureOf, run, type Picture } from "glint";
+import { Exited, pictureOf, run, type Picture } from "glint";
 import type { Clip } from "./clip.ts";
 
 const WIDTH = 1600;
 const HEIGHT = 200;
 
-/** The waves of a sound. It is read to its end for that. */
-export async function wavesOf({ file, sounds }: Clip): Promise<Picture> {
+/** The waves of a sound. It is read to its end for that. ffmpeg draws none when it is broken, or over in a moment. */
+export async function wavesOf({ file, sounds }: Clip): Promise<Picture | undefined> {
     const [{ index }] = sounds;
     const waves = `[0:${index}]aformat=channel_layouts=mono,showwavespic=s=${WIDTH}x${HEIGHT}:colors=#3b82f6`;
     const out = ["-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"];
-    const { bytes } = await run("ffmpeg", ["-nostdin", "-loglevel", "error", "-i", file.path, "-lavfi", waves, ...out]);
-    return pictureOf(bytes);
+    const args = ["-nostdin", "-loglevel", "error", "-i", file.path, "-lavfi", waves, ...out];
+    try {
+        const { bytes } = await run("ffmpeg", args);
+        return bytes.length > 0 ? pictureOf(bytes) : undefined;
+    } catch (error) {
+        if (error instanceof Exited) return undefined;
+        throw error;
+    }
 }
 
 /** The `waves` with all pale but what is between two moments, each from 0 to 1. */

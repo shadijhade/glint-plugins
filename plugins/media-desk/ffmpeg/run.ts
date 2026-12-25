@@ -58,10 +58,13 @@ export async function make(path: string, { args, input }: Command, tell: Tell): 
     return Number(now.get("total_size"));
 }
 
+/** What is wrong with a file that ffmpeg can't read, or that has no length. */
+export const BROKEN = "It is broken, or only a part of it is there, as after a download that was cut off";
+
 /** What ffmpeg says, and what that means. */
 const FAULTS: readonly (readonly [said: RegExp, meant: string])[] = [
     [/No space left/, "There is no room left on the drive"],
-    [/Invalid data found/, "It is broken, or only a part of it is there, as after a download that was cut off"],
+    [/Invalid data found/, BROKEN],
     [/Permission denied/, "Windows doesn't let anybody open it"],
 ];
 

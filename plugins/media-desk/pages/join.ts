@@ -115,8 +115,10 @@ function joinAnew(pieces: readonly Piece[], tell: Tell): Promise<Item> {
     const type = typeAnew(clips[0]);
     const to = containerOf(type);
     const shape = shapeOf(clips);
-    return withEncoder(codecFor(shape.video, to), true, (encoder) => {
+    const work = (encoder: string) => {
         const place = placeFor(clips[0].file, say("{name} joined"), type);
         return write(place, piecesAnew(pieces, shape, to, encoder), tell);
-    });
+    };
+    // Sounds need no encoder for a picture, and not every ffmpeg has one.
+    return shape.video ? withEncoder(codecFor(shape.video, to), true, work) : work("");
 }

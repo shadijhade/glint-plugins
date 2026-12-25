@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { film, openDesk, PICTURE, SOUND, streamsIn, valueOf, valuesOf } from "./desk.ts";
+import { film, openDesk, PICTURE, SOUND, streamsIn, valueOf, valuesOf, wrongOn } from "./desk.ts";
 
 const JOIN = "Join…";
 const minute = film([PICTURE, SOUND], { tags: { title: "One", artist: "Ann" } });
@@ -120,6 +120,24 @@ test("sounds of different kinds are joined in the shape of the first, and keep t
     assert.deepEqual(streamsIn(asked[0]), ["[a0] aac"]);
     assert.equal(valueOf(args, "-metadata:s:a:0"), "language=eng");
     assert.ok(glint.paths.includes("C:\\1 joined.m4a"));
+});
+
+test("sounds are joined by an ffmpeg that can't write a video, and one that is broken is tried only once", async () => {
+    const files = {
+        "C:\\1.mp3": film([{ ...SOUND, codec_name: "mp3" }]),
+        "C:\\2.wav": film([{ ...SOUND, codec_name: "pcm_s16le" }]),
+    };
+    const { glint, asked } = await openDesk({ files, encoders: [] });
+    await (await glint.run(JOIN, ...Object.keys(files))).press("Join");
+    assert.deepEqual(asked.map(streamsIn), [["[a0] libmp3lame"]]);
+    assert.ok(glint.paths.includes("C:\\1 joined.mp3"));
+
+    const encoders = ["h264_nvenc", "libx264"];
+    const broken = await openDesk({ files, encoders, makes: () => ({ errors: "Invalid data found", code: 1 }) });
+    const page = await broken.glint.run(JOIN, ...Object.keys(files));
+    await page.press("Join");
+    assert.match(wrongOn(page).join(), /^1\.mp3: It is broken/);
+    assert.equal(broken.asked.length, 1);
 });
 
 test("own chapters stay when the files don't become chapters", async () => {

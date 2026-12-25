@@ -1,3 +1,11 @@
+## 1.3.1
+
+- When one of several files can't be made or comes out too short, the page says so, and no longer that all are made
+- "Sound…" also takes out a sound whose language is written with signs that no name of a file can have
+- "Make smaller…" says so when a video is broken and has no length. By quality, it can still make it smaller
+- "Cut…" also opens a sound that can't be played, only without its waves
+- "Join…" joins sounds also with an ffmpeg that can't write videos
+
 ## 1.3.0
 
 - In "Cut…", a right click on a picture along the video has the part begin or end there, and one on a part removes it

@@ -4,7 +4,7 @@ import { store, ui, type Call, type Content, type Item, type Page, type Value, t
 import { CONTAINERS } from "../ffmpeg/containers.ts";
 import { encodersFor, isOfCard, withEncoder, type Codec, type Quality } from "../ffmpeg/encoders.ts";
 import { sideOf } from "../ffmpeg/pictures.ts";
-import { reasonOf, type Tell } from "../ffmpeg/run.ts";
+import { BROKEN, reasonOf, type Tell } from "../ffmpeg/run.ts";
 import { bare, estimate, makeBelow, makeSmaller, ofQuality, shareOf, shrunk, SIDES } from "../making/shrink.ts";
 import type { Share, Smaller, VideoClip } from "../making/shrink.ts";
 import { say } from "../words.ts";
@@ -85,10 +85,11 @@ function view(state: State, call: Call): Page {
     );
 }
 
-/** Changes settings. What was estimated before doesn't stand any more. */
+/** Changes settings. What was estimated before doesn't stand any more, nor why something couldn't be. */
 async function set(state: State, settings: Partial<Settings>): Promise<void> {
     Object.assign(state.settings, settings);
     state.estimates.clear();
+    for (const { file } of state.clips) state.failures.delete(file);
     state.hasCard = (await encodersFor(state.settings.codec)).some(isOfCard);
 }
 
@@ -160,6 +161,8 @@ function rowsOf(state: State): Row[] {
     const limit = megabytes * MEGABYTE;
     return clips.map((clip) => {
         if (clip.file.size <= limit) return { clip, hindrance: say("It is small enough") };
+        // Nobody can tell then how much each second of it can have.
+        if (clip.seconds === 0) return { clip, hindrance: say(BROKEN) };
         const share = shareOf(clip, limit, codec, side);
         return share ? { clip, share } : { clip, hindrance: say("It is too long for this size") };
     });
@@ -203,6 +206,7 @@ async function estimateAll({ clips, failures, settings, estimates }: State, { pr
     const { quality, codec, side, usesCard } = settings;
     for (const [number, clip] of clips.entries()) {
         await progress(number, clips.length, clip.file.name);
+        failures.delete(clip.file);
         try {
             const smaller = ofQuality(quality, side, CONTAINERS.mp4);
             const bytes = await withEncoder(codec, usesCard, (encoder) => estimate(clip, encoder, smaller));

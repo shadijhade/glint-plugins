@@ -31,6 +31,35 @@ test("each sound becomes a file of the type that takes it as it is, and its lang
     assert.deepEqual(asked.flatMap(streamsIn), ["0:1 copy", "0:2 copy", "0:3 copy", "0:4 copy", "0:1 copy"]);
 });
 
+test("one sound of a video that can't be taken out is named, and only that one is tried again", async () => {
+    let isBroken = true;
+    const makes = ({ args }: Asked) =>
+        isBroken && args.includes("0:1") ? { errors: "Invalid data found when processing input", code: 1 } : {};
+    const { glint, asked } = await openDesk({ files: { "C:\\a.mp4": film([PICTURE, SOUND, SOUND]) }, makes });
+    const page = await glint.run(TITLE, "C:\\a.mp4");
+    await page.press("Take out");
+    assert.match(wrongOn(page).join(), /^a\.mp4: It is broken/);
+    assert.ok(page.texts.includes("1 of 2 files are made"));
+    assert.deepEqual([page.notices, page.isOpen], [[], true]);
+    isBroken = false;
+    await page.press("Take out");
+    assert.deepEqual(asked.flatMap(streamsIn), ["0:1 copy", "0:2 copy", "0:1 copy"]);
+    assert.deepEqual([page.notices, page.isOpen], [["2 files are made"], false]);
+});
+
+test("a language that can't be in the name of a file doesn't keep a sound from being taken out", async () => {
+    const languages = ["en/US", "..\\..\\French", 'English: "Director"\n', "???", "long ".repeat(1_000)];
+    const video = film([PICTURE, ...languages.map((language) => ({ ...SOUND, tags: { language } }))]);
+    const { glint } = await openDesk({ files: { "C:\\Films\\a.mp4": video } });
+    const page = await glint.run(TITLE, "C:\\Films\\a.mp4");
+    await page.press("Take out");
+    const made = ["a en US", "a .. .. French", "a English Director", "a 4", `a ${"long ".repeat(8).trim()}`];
+    assert.deepEqual(
+        glint.paths.slice(1),
+        made.map((name) => `C:\\Films\\${name}.m4a`),
+    );
+});
+
 test("as an MP3, only the sounds that are none yet are encoded", async () => {
     const files = { "C:\\a.mp4": minute, "C:\\b.avi": film([PICTURE, { ...SOUND, codec_name: "mp3" }]) };
     const { glint, asked } = await openDesk({ files });

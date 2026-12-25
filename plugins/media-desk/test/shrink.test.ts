@@ -195,6 +195,42 @@ test("what a quality comes to is estimated from three parts of the video, until 
     assert.ok(!JSON.stringify(page.blocks).includes('"About"'));
 });
 
+test("why a video couldn't be estimated is said until it can be, or until a setting changes", async () => {
+    let isFull = true;
+    const { glint } = await openDesk({
+        files: { "C:\\a.mp4": large(3) },
+        encoders: ["libx264"],
+        makes: () => (isFull ? { errors: "No space left on device", code: 1 } : {}),
+    });
+    const page = await glint.run(SHRINK, "C:\\a.mp4");
+    await page.fill("by", "quality");
+    await page.press("Estimate");
+    assert.deepEqual(wrongOn(page), ["a.mp4: There is no room left on the drive"]);
+    isFull = false;
+    await page.press("Estimate");
+    assert.deepEqual(wrongOn(page), []);
+    await page.fill("codec", "av1");
+    await page.press("Estimate");
+    assert.match(wrongOn(page).join(), /^a\.mp4: This ffmpeg can't write that/);
+    await page.fill("codec", "h264");
+    assert.deepEqual(wrongOn(page), []);
+});
+
+test("a video without a length is made smaller by quality, and never below a size", async () => {
+    const files = { "C:\\a.mp4": large(3, { seconds: 0 }) };
+    const { glint, asked } = await openDesk({ files, makes: () => ({ bytes: 1_500_000, seconds: 0 }) });
+    const page = await glint.run(SHRINK, "C:\\a.mp4");
+    await page.fill("megabytes", 1);
+    assert.match(`${columnOn(page, "Left alone")}`, /^It is broken/);
+    await assert.rejects(page.press("Make smaller"), /can't be pressed/);
+    await page.fill("by", "quality");
+    await page.press("Estimate");
+    // All of it is encoded for that.
+    assert.deepEqual([valueOf(asked[0].args, "-to"), columnOn(page, "About")], ["", [{ size: 1_500_000 }]]);
+    await page.press("Make smaller");
+    assert.ok(page.texts.includes("The file is made"));
+});
+
 test("a sound that has few bits already isn't encoded once more, and a second one is left out below a size", async () => {
     const quiet = { ...SOUND, bit_rate: "40000" };
     const { glint, asked } = await openDesk({ files: { "C:\\a.mp4": large(3, {}, [PICTURE, quiet, SOUND]) } });

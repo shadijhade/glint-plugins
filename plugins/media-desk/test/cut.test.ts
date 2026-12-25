@@ -2,9 +2,10 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Page } from "glint/test";
 import { moved, restOf } from "../making/parts.ts";
 import { secondIn, timeText } from "../pages/times.ts";
-import { film, openDesk, PICTURE, SOUND, streamsIn, valueOf, valuesOf } from "./desk.ts";
+import { film, openDesk, PICTURE, SOUND, streamsIn, valueOf, valuesOf, type Asked } from "./desk.ts";
 
 const CUT = "Cut…";
 const minute = film([PICTURE, SOUND]);
@@ -289,6 +290,23 @@ test("a sound shows how loud it is, and what of it is chosen", async () => {
     const [{ put: all }, { put: part }] = steps;
     // All of it is pale, and what is chosen lies over that as it is.
     assert.deepEqual([all[3], part[0].steps, part[1]], [30, [{ crop: [400, 0, 800, 200] }], 400]);
+});
+
+test("a sound that can't be played is still cut, without its waves, and one without a length is broken", async () => {
+    const files = { "C:\\a.mp3": film([SOUND]), "C:\\b.wav": film([SOUND], { seconds: 0 }) };
+    const makes = ({ args }: Asked) => {
+        if (args.includes("image2pipe")) return { errors: "Header missing", code: 69 };
+        return { seconds: args.includes("null") ? 0 : 20 };
+    };
+    const { glint, asked } = await openDesk({ files, makes });
+    const pictures = ({ blocks }: Page) => blocks.flatMap(({ picture }) => picture ?? []);
+    const page = await glint.run(CUT, "C:\\a.mp3");
+    assert.deepEqual(pictures(page), []);
+    await page.fill("to time", "20");
+    await page.press("Cut");
+    assert.deepEqual([asked.flatMap(streamsIn), page.notices], [["0:0 copy"], ["The file is made"]]);
+    const empty = await openDesk({ files, makes: () => ({ seconds: 0 }) });
+    await assert.rejects(empty.glint.run(CUT, "C:\\b.wav"), /^Error: It is broken, or only a part of it is there/);
 });
 
 test("what stands before and behind a part is kept without it, and nothing of the part with it", async () => {

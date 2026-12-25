@@ -199,6 +199,7 @@ test("ffmpeg makes a short file without a word when a video breaks off, but the 
     await page.press("Convert");
     const text = "Only 0:20 of 1:00 could be made. The file breaks off, as after a download that was cut off";
     assert.deepEqual(wrongOn(page), [`a.mkv: ${text}`]);
+    assert.ok(page.texts.includes("The file isn't made"));
     assert.ok(glint.paths.includes("C:\\a.mp4"));
 });
 
@@ -292,6 +293,28 @@ test("after a stop, only what is left is done, unless something else is to be ma
     );
     assert.deepEqual(glint.paths.slice(3), ["C:\\a.mp4", "C:\\a.mov", "C:\\b.mov", "C:\\c.mov"]);
     assert.deepEqual(page.notices, ["3 files are made"]);
+});
+
+test("a file that has just been made when the person stops isn't made again", async () => {
+    let isRead = false;
+    const makes = ({ args }: Asked) => {
+        if (args.at(-1) !== "-") return { seconds: isRead ? 60 : 0 };
+        // The first new file has no length, so it is read to its end.
+        isRead = true;
+        return new Promise<never>(() => {});
+    };
+    const files = { "C:\\a.mkv": minute, "C:\\b.mkv": minute };
+    const { glint, asked } = await openDesk({ files, makes });
+    const page = await glint.run(CONVERT, ...Object.keys(files));
+    void page.press("Convert");
+    await until(() => isRead);
+    page.stop();
+    await until(() => page.texts.includes("1 of 2 files are made"));
+    await page.press("Convert");
+    assert.deepEqual(
+        asked.map(({ args }) => pathsIn(args)[0]),
+        ["C:\\a.mkv", "C:\\b.mkv"],
+    );
 });
 
 test("the settings that were used last are there again", async () => {

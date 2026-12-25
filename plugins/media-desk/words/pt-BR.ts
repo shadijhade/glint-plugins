@@ -16,7 +16,7 @@ export const ptBR = {
     "It is one already": "Já está nesse formato",
     "There is only silence in it": "Só há silêncio nele",
     "It doesn't get small enough. Take fewer lines, or allow more":
-        "Não fica pequeno o bastante. Escolha menos linhas ou permita mais",
+        "Não fica pequeno o bastante. Escolha uma resolução menor ou permita um tamanho maior",
     "It doesn't get smaller with these settings": "Com essas configurações, ele não fica menor",
     File: "Arquivo",
     Length: "Duração",

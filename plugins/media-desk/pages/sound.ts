@@ -260,10 +260,18 @@ function jobsFor({ videos, songs, deed, settings, ticked, song, later }: State):
     }
 }
 
-/** A sound's file is called as the video. If there are several, the language or the number tells them apart. */
+/** What no file can have in its name. */
+const FORBIDDEN = /[\s\\/:*?"<>|\p{Cc}]+/gu;
+
+/**
+ * A sound's file is called as the video. If there are several, the language or the number tells them apart. In place of
+ * a language, any text can stand in a file.
+ */
 function nameOf({ sounds }: Clip, sound: Sound): string {
     if (sounds.length === 1) return "{name}";
-    return `{name} ${languageName(sound.tags.language) ?? sounds.indexOf(sound) + 1}`;
+    const told = languageName(sound.tags.language)?.replace(FORBIDDEN, " ") ?? "";
+    const [language = ""] = /\S.{0,39}/u.exec(told) ?? [];
+    return `{name} ${language.trimEnd() || sounds.indexOf(sound) + 1}`;
 }
 
 function jobOf(

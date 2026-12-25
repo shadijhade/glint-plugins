@@ -47,7 +47,8 @@ export interface Outcome {
     count: number;
     /** The new files, each with the number of its job. */
     made: { number: number; of: Item; file: Item }[];
-    failures: Failures;
+    /** What is wrong with the others, by the numbers of their jobs. Several of them can be of one file. */
+    failures: Map<number, readonly [of: Item, reason: string]>;
 }
 
 export const nothingYet = (): Outcome => ({ order: "", count: 0, made: [], failures: new Map() });
@@ -74,7 +75,7 @@ export async function doEach(
             before += seconds;
             continue;
         }
-        outcome.failures.delete(of);
+        outcome.failures.delete(number);
         const tell: Tell = (done, speed) => {
             const left = (all - before - done) / speed;
             const text = speed > 0 ? say("{name}, {time} left", { name: of, time: format.duration(left) }) : of.name;
@@ -83,10 +84,12 @@ export async function doEach(
         await tell(0, 0);
         try {
             const file = await work(tell);
+            // It is there from now on, also when the person stops this while it is looked at.
             outcome.made.push({ number, of, file });
             await checkLength(file, seconds);
         } catch (error) {
-            outcome.failures.set(of, reasonOf(error));
+            outcome.failures.set(number, [of, reasonOf(error)]);
+            outcome.made = outcome.made.filter((file) => file.number !== number);
         }
         before += seconds;
     }
@@ -121,12 +124,12 @@ export function closeWhenDone({ made, failures }: Outcome, call: Call): void {
 /** What is shown of an `outcome`, once there is one: how many files are there, and what is wrong with the others. */
 export function shownOutcome({ count, made, failures }: Outcome): Content {
     if (count === 0) return undefined;
-    const text =
-        made.length === count
-            ? say("{n} files are made", { n: count })
-            : say("{made} of {n} files are made", { made: made.length, n: count });
-    const isGood = made.length === count && failures.size === 0;
-    return [ui.note(text, isGood ? "good" : "warn"), shownFailures(failures)];
+    const isGood = made.length === count;
+    const text = isGood
+        ? say("{n} files are made", { n: count })
+        : say("{made} of {n} files are made", { made: made.length, n: count });
+    // What keeps several files from being made of one is mostly the same, and stands there once.
+    return [ui.note(text, isGood ? "good" : "warn"), shownFailures(new Map(failures.values()))];
 }
 
 /** A table of the files with something wrong, if there are any. */

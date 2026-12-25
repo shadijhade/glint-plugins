@@ -5,7 +5,7 @@ import { ratioOf, type Clip } from "../ffmpeg/clip.ts";
 import { codecFor, containerOf, typeAnew } from "../ffmpeg/containers.ts";
 import { withEncoder } from "../ffmpeg/encoders.ts";
 import { findsKeys, keyFrom, keyUntil, type Key } from "../ffmpeg/keys.ts";
-import type { Tell } from "../ffmpeg/run.ts";
+import { BROKEN, type Tell } from "../ffmpeg/run.ts";
 import { shownPart, wavesOf } from "../ffmpeg/waves.ts";
 import { hasIndex, pieceAnew, piecesAnew, shapeOf } from "../making/anew.ts";
 import { lengthOf, moved, restOf, type Part } from "../making/parts.ts";
@@ -20,6 +20,7 @@ const PICTURES = 5;
 
 interface State {
     clip: Clip;
+    /** How loud a sound is along its time. */
     waves?: Picture;
     parts: Part[];
     /** The number of the part that the fields are for. */
@@ -40,6 +41,7 @@ const NEVER: Key = { at: Infinity, from: Infinity };
 export async function cut(call: Call): Promise<View> {
     if (call.items.length > 1) throw new Error(say("Choose only one file to cut"));
     const [clip] = (await openClips(call)).clips;
+    if (clip.seconds === 0) throw new Error(say(BROKEN));
     const parts = [{ from: 0, to: clip.seconds }];
     const begins = [{ at: 0, from: 0 }];
     const how = findsKeys(clip) ? "copied" : "anew";
