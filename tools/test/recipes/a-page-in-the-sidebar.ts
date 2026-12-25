@@ -18,7 +18,14 @@ test("the largest files of the picked folder come first", async () => {
     await page.open(0);
     assert.deepEqual(glint.revealed, ["C:\\all\\in\\b.txt"]);
 
-    // Next time, the folder is still there.
-    const again = await startGlint({ plugin, manifest, files, picked: ["C:\\all"] });
-    assert.equal((await again.place("Largest files")).rows.length, 2);
+    assert.deepEqual(page.menu(0), ["Recycle…"]);
+    await page.choose("Recycle…", 0);
+    assert.deepEqual(glint.paths, ["C:\\all\\a.txt"]);
+    assert.deepEqual(page.rows, [["a.txt", "C:\\all", 1]]);
+
+    // Next time, the folder is still there. A file stays unless the person agrees.
+    const again = await startGlint({ plugin, manifest, files, picked: ["C:\\all"], agrees: () => false });
+    const next = await again.place("Largest files");
+    await next.choose("Recycle…", 0);
+    assert.equal(next.rows.length, 2);
 });

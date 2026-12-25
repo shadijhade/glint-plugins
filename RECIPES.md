@@ -443,17 +443,21 @@ export default plugin({
 
 ## A page in the sidebar
 
-It has a tab of its own. The person picks a folder for the plugin once, and it finds that one again next time.
+It has a tab of its own. The person picks a folder for the plugin once, and it finds that one again next time. A right click on a file
+has what can be done with it: first what the plugin says, then what Glint has for every file.
 
 ```json
 {
   "places": [{ "label": "Largest files", "call": "largest", "icon": "chart-bar-decreasing" }],
-  "may": [{ "read": "picked", "why": "To look through the folders you pick" }]
+  "may": [
+    { "read": "picked", "why": "To look through the folders you pick" },
+    { "plan": true, "why": "To recycle a file that you don't need" }
+  ]
 }
 ```
 
 ```ts
-import { find, folders, plugin, ui, type Item } from "glint";
+import { find, folders, plan, plugin, ui, type Item } from "glint";
 
 export default plugin({
     places: {
@@ -475,6 +479,11 @@ export default plugin({
                 if (await folders.pick("Where shall it look?")) await look();
             }
 
+            async function recycle(file: Item) {
+                const done = await plan("Recycle one of the largest files", [{ recycle: file }]);
+                if (done.length) largest = largest.filter((other) => other !== file);
+            }
+
             await look();
             return () => [
                 largest.length === 0 && "Pick a folder, and its largest files are here.",
@@ -485,7 +494,10 @@ export default plugin({
                         { title: "Size", value: "size", kind: "size" },
                     ],
                     largest,
-                    { open: (item) => reveal(item) },
+                    {
+                        open: (item) => reveal(item),
+                        menu: [{ label: "Recycle…", icon: "trash", danger: true, press: recycle }],
+                    },
                 ),
                 ui.button("Pick a folder…", pick, { main: true, icon: "folder-search" }),
             ];

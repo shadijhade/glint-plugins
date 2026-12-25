@@ -26,7 +26,7 @@ function listed(types) {
 }
 
 /** What a command is for, as its keys in plugin.json say it. */
-function forWhat({ types, scope = types ? "items" : "both", kinds = types ? "files" : "any" }) {
+function forWhat({ types, scope, kinds = types ? "files" : "any" }) {
     if (scope === "folders") return "For the folder that is open";
     if (kinds === "folders") return "For folders";
     if (types) return `For ${listed(types)} files${kinds === "any" ? ", and for folders" : ""}`;

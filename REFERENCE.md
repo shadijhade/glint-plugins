@@ -115,7 +115,7 @@ A command is there only where it is of use:
 - `kinds`: `"files"`, `"folders"` or `"any"`. A command with `types` is for files alone, unless you say `"any"`: then it is for
   folders too.
 - `scope`: `"items"` for the menu of files and folders, `"folders"` for that of the empty space in a folder, `"both"` for both. It
-  is `"both"` without this, and `"items"` for a command with `types`.
+  is `"both"` without this, and `"items"` for a command that is for files: one with `types`, or with `"files"` for `kinds`.
 - `within`: for what lies in a project of some kind. `[".git"]` is for all in a repository: one of these names has to lie beside
   the chosen items or in a folder above them. What lies in a chosen folder counts too.
 - `atLeast` and `atMost`: for so many items. A command that joins files has `"atLeast": 2`.
@@ -163,6 +163,10 @@ return ui.page(
   be pressed. It is the function that the page had when the person saw it, though the page has changed since.
 - **A table or tiles with `pick: "many"` have a box to tick for each row.** With `pick: "one"`, a press chooses a row, and the last one
   isn't chosen any more. `change` hears of both.
+- **A right click on a row or a tile opens a menu.** `menu: [{ label: "Compare", icon: "scale", press: (file) => … }]` has what your
+  plugin can do with that one, and `when: (file) => …` leaves an entry out where it doesn't fit. Below yours, Glint has its own for a
+  file or a folder: open it, show where it is, copy its path. Glint knows an item that stands in the row, and `item: (row) => row.file`
+  says what any other row is about. Of what your plugin may not reach, only the path can be copied.
 - **Tiles whose pictures all have one shape** say which: `ratio: 16 / 9`. Then there is no empty room around them.
 - **A field for a pattern, a query or a command** has `code: true`. Each of its letters is as wide as any other then.
 - **A button with `small` shows only its `icon`.** `keys: "Ctrl+Z"` has these keys press it.

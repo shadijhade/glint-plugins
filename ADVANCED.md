@@ -412,7 +412,9 @@ test("it speaks German", async () => {
 - **A tick is lost when its row looks different.** In a table, Glint knows a row by its values. If your plugin changes rows that can be
   ticked, keep what is ticked yourself: take it from `change`, and give it as `picked` each time.
   [The example](#a-whole-example) does that.
-- **Several pages in one:** keep a list of functions, each a page, and show the last. "Back" takes one away and has
+- **The `menu` of a row is a short way, and never the only one.** Nobody sees it before a right click. What matters has a button too,
+  or is on the page that a double click opens.
+- **Several pages in one:** keep a list of functions, each a page, and show the last. "Back" or "Cancel" takes one away and has
   `keys: "Escape"`. [`desk.ts`](plugins/servers/pages/desk.ts) does it in thirty lines.
 - **Several sides of one thing:** `ui.tabs` first on the page, and a file for each tab.
   [`studio.ts`](plugins/theme-studio/pages/studio.ts) has ten of them.
