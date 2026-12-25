@@ -546,6 +546,7 @@ ends in `.test.ts` directly in `test/` is run; what they share is beside them un
    | there are two printers, or none | `nearby: ["192.168.1.7", "192.168.1.8"]` |
    | only what is needed is read | `glint.reads` |
    | it is right in another language | `language: "de"`, `region: "de-DE"`, `decimal: ","` |
+   | times are right on a clock with 24 hours | `hourCycle: "h23"` |
 
 4. **A made-up server or program** that keeps its files in memory pays off once there are ten tests with it.
 

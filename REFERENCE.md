@@ -373,6 +373,10 @@ const { text } = await agents.ask("claude", "An accent as warm as candlelight");
 `words` in `plugin.json` has the texts of that file in other languages. In the code, `words({ de: { … } })` makes a function that says
 a sentence in the person's language, also with numbers in it. What has no words is said as it is written, so English alone is fine.
 
+Tables, facts and columns write numbers, sizes and dates as the rest of Glint does. In a sentence, `format.number`, `format.size` and
+`format.date` do. For what these can't, give `app.locale` to `Intl`: it has the person's region, with the clock and the calendar that
+they have set in Windows.
+
 Glint speaks English, Arabic (`ar`), Chinese (`zh-CN`), German (`de`), Hebrew (`he`), Polish (`pl`), Portuguese (`pt-BR`), Russian
 (`ru`), Spanish (`es`) and Turkish (`tr`).
 
