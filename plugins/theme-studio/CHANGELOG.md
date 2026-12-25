@@ -1,3 +1,11 @@
+## 1.6.1
+
+- Settings are at the foot of the sidebar in all pictures of the window, as in Glint, and **Your agent** can draw a sign
+  for them
+- Nothing is written on what stands at the foot of the sidebar any more: Settings are over it. That goes for the plants
+  of the **Aquarium**, for the stickers that **In the sidebar** puts there, and for what your agent draws
+- Times are shown with the clock that you have set in Windows
+
 ## 1.6.0
 
 - **Your agent** goes on when you close the studio. Glint says when it is done, and what you said to each other is there

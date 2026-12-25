@@ -151,7 +151,17 @@ export const AQUARIUM: Alive = {
             strength: 75,
         },
         { draw: "fish-bubbles", on: "files", at: "bottom-end", x: 124, y: 40, size: 96, moves: "floats", strength: 80 },
-        { draw: "fish-plants", on: "window", at: "bottom-start", x: 4, y: -4, size: 128, moves: "still", strength: 85 },
+        {
+            draw: "fish-plants",
+            on: "sidebar",
+            at: "bottom-start",
+            x: 4,
+            y: -4,
+            size: 128,
+            moves: "still",
+            strength: 85,
+            keepsClear: true,
+        },
         { draw: "fish-striped", on: "window", at: "bottom-start", x: 90, y: 72, size: 32, moves: "passes", flip: true },
         { draw: "fish-shoal", on: "head", at: "top-end", x: 120, y: 16, size: 36, moves: "passes", strength: 85 },
         {

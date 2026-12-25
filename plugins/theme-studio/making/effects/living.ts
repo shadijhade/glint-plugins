@@ -8,7 +8,7 @@ import { styleOf, withStyle } from "../theme.ts";
 export interface Living {
     /** The name of its drawing. */
     readonly draw: string;
-    readonly on: "window" | "files" | "head";
+    readonly on: "window" | "sidebar" | "files" | "head";
     readonly at: string;
     readonly x: number;
     readonly y: number;
@@ -21,6 +21,8 @@ export interface Living {
     readonly flip?: boolean;
     /** How wide its part of the window has to be for it to be there. */
     readonly room?: number;
+    /** Whether nothing of the sidebar is written over it. */
+    readonly keepsClear?: boolean;
 }
 
 /** What such an effect is called, what it draws, and where that is. */
@@ -38,7 +40,7 @@ export interface Alive {
 const [MOST_STICKERS, MOST_DRAWINGS] = [24, 64];
 
 /** How much of its strength something has on each layer. Under the files it is paler: their words are read over it. */
-const SEEN: Readonly<Record<Living["on"], number>> = { window: 0.95, files: 0.65, head: 0.9 };
+const SEEN: Readonly<Record<Living["on"], number>> = { window: 0.95, sidebar: 0.95, files: 0.65, head: 0.9 };
 
 /** What a sticker says that shows the drawing `name`. */
 const own = (name: string): string => `own:${name}`;

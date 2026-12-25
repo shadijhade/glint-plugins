@@ -93,6 +93,13 @@ test("several are put on with one press, and taken away with the next", async ()
     }
 });
 
+test("nothing is written over the one in the sidebar", async () => {
+    const { glint, page } = await begun({ theme: plain() }, "stickers");
+    await page.list("ways").tick(WAYS.findIndex(({ on }) => on === "sidebar"));
+    const [{ on, at, keepsClear }] = styleOf(glint.look.theme).stickers;
+    assert.deepEqual([on, at, keepsClear], ["sidebar", "bottom", true]);
+});
+
 test("a small head becomes a usual one for the stickers in it", async () => {
     const { glint, page } = await begun({ theme: withStyle(plain(), { head: "small" }) }, "stickers");
     const way = WAYS.findIndex(({ on }) => on === "head");

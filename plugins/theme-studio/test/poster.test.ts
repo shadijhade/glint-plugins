@@ -7,7 +7,7 @@ import { colorOf, colorsOf, contrast } from "../making/color.ts";
 import { lookOf, nameFill } from "../making/poster/look.ts";
 import { shapesOf } from "../making/poster/tunes.ts";
 import { wideOf } from "../making/poster/words.ts";
-import { poster, type Shape } from "../making/poster.ts";
+import { drawnWindow, poster, type Shape } from "../making/poster.ts";
 import { plain, type Theme, withColors, withStyle } from "../making/theme.ts";
 import { seenOf } from "./seen.ts";
 
@@ -59,6 +59,13 @@ test("nothing on a poster lies over what the sidebar keeps clear, and that is ne
     assert.ok(shapes(stuck(110, true)) < shapes(stuck(110, false)));
     assert.match(stuck(110, true), /#123456/);
     assert.doesNotMatch(stuck(900, true), /#123456/);
+});
+
+test("Settings are at the foot of the sidebar, but for a poster that has its folder there", () => {
+    const gear = "<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='#654321'/></svg>";
+    const theme = withStyle(plain("Tide"), { drawings: { "place-settings": gear }, tabs: "top" });
+    for (const svg of [drawnWindow(theme, seenOf(theme, false)), drawn(theme, "wide")]) assert.match(svg, /#654321/);
+    assert.doesNotMatch(drawn(theme, "tall"), /#654321/);
 });
 
 test("with tabs in the title bar the sidebar's own color begins under the rows that are there", () => {

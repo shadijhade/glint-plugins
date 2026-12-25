@@ -139,7 +139,7 @@ function now(): Moment {
 
 /** A day whose hours the window can have. It begins with this hour of this day. */
 export function hour({ work, given }: Studio): Side {
-    const time = new Intl.DateTimeFormat(app.region, {
+    const time = new Intl.DateTimeFormat(app.locale, {
         hour: "numeric",
         minute: "2-digit",
         numberingSystem: "latn",

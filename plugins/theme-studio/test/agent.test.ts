@@ -262,6 +262,23 @@ test("the sidebar's rows end over a sticker that nothing is to lie over, or begi
     assert.match(await says("change_theme", { changes: wrong, step: "No" }), /keepsClear: it is true or false/);
 });
 
+test("Settings are at the foot of the sidebar, over what keeps its place clear, and only where there is room", async () => {
+    const { says, work } = begins();
+    await says("draw", { name: "moon", svg: MOON, step: "A moon", for: "later" });
+    /** Where Settings are, with a moon at the foot that is so high. */
+    const settings = async (size: number, tabs = "top") => {
+        const stickers = [{ draw: "own:moon", on: "sidebar", at: "bottom", x: 0, y: 0, size, keepsClear: true }];
+        await says("change_theme", { changes: { stickers, tabs }, step: "There" });
+        const { words } = unsaidIn(work.theme, false, work.sides.light);
+        return words.find(({ text }) => text === "Settings")?.room;
+    };
+    const [low, high] = [await settings(20), await settings(60)];
+    assert.ok(low && high);
+    assert.equal(low.y - high.y, 40);
+    // Tabs take up the room that it would need over so large a moon.
+    assert.equal(await settings(200, "sidebar"), undefined);
+});
+
 test("the check tells of words that are lost in what is drawn behind them, and where that is", async () => {
     let white: Room | undefined;
     const { says, work } = begins([], undefined, () => Promise.resolve(black(white)));

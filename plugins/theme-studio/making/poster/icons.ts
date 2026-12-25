@@ -57,7 +57,7 @@ export function place(
     [name, key, mark]: Place,
     ground: string,
 ): string {
-    const color = toned(look, key);
+    const [color] = colorsOf(toned(look, key));
     const own = drawingFor(look, `place-${name}`) ?? drawingFor(look, "place");
     const use = { name: `place-${name}`, color, sign: STROKES[mark] };
     if (own) return placed(look, own, { x, y, wide: size, high: size }, use);

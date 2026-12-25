@@ -1,4 +1,4 @@
-// The sidebar of a window: the open tabs, the places, two disks and a few tags.
+// The sidebar of a window: the open tabs, the places, two disks, a few tags, and Settings at its foot.
 
 import { box, disc, filled, lookOfTabs, painted, type Room, roundOf } from "../../poster/look.ts";
 import { type Frame } from "./frame.ts";
@@ -149,20 +149,29 @@ function insideOf(frame: Frame, room: Room, tone: Tone, isCard: boolean): string
         );
         y += row + 10;
     }
-    if (y + 46 >= foot) return drawn.join("");
-    label("Tags", y + 8);
-    y += 20;
-    let at = x + 14;
-    for (const [tag, count, color] of TAGS) {
-        const across = 24 + wideIn(look, tag, 12) + 18;
-        if (at + across > right - 6) break;
-        drawn.push(
-            lineRound({ x: at, y, wide: across, high: 24 }, 12, tone.line),
-            disc(at + 12, y + 12, 4, filled(color)),
-            writeAt(look, tag, at + 20, y + 12, { size: 12, color: tone.text }),
-            writeAt(look, String(count), at + across - 9, y + 12, { size: 12, color: tone.quiet, at: "right" }),
-        );
-        at += across + 6;
+    if (y + 46 < foot) {
+        label("Tags", y + 8);
+        y += 20;
+        let at = x + 14;
+        for (const [tag, count, color] of TAGS) {
+            const across = 24 + wideIn(look, tag, 12) + 18;
+            if (at + across > right - 6) break;
+            drawn.push(
+                lineRound({ x: at, y, wide: across, high: 24 }, 12, tone.line),
+                disc(at + 12, y + 12, 4, filled(color)),
+                writeAt(look, tag, at + 20, y + 12, { size: 12, color: tone.text }),
+                writeAt(look, String(count), at + across - 9, y + 12, { size: 12, color: tone.quiet, at: "right" }),
+            );
+            at += across + 6;
+        }
+        y += 24;
     }
+    // Settings are at its foot, where the rest leaves room for them.
+    const last = (clear.foot ? foot : room.y + room.high) - GAP - row;
+    if (y > last) return drawn.join("");
+    drawn.push(
+        placeAt(frame, tone, x + 18, last + row / 2 - 8, 16, "settings", tone.accent),
+        writeAt(look, "Settings", x + 42, last + row / 2, { color: tone.quiet }),
+    );
     return drawn.join("");
 }

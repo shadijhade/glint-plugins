@@ -16,7 +16,7 @@ const MANY = 12;
 const MOST = 6 << 20;
 
 export function steps({ work }: Studio): Side {
-    const time = new Intl.DateTimeFormat(app.region, { hour: "numeric", minute: "2-digit", numberingSystem: "latn" });
+    const time = new Intl.DateTimeFormat(app.locale, { hour: "numeric", minute: "2-digit", numberingSystem: "latn" });
     const encoder = new TextEncoder();
     /** The one that the others are compared with: the first, as long as the person takes no other. */
     let base = work.first.id;

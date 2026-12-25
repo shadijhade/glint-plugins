@@ -108,6 +108,7 @@ const PLACES: Readonly<Record<string, string>> = {
     videos: "film",
     drive: "hard-drive",
     bin: "trash",
+    settings: "settings",
 };
 
 /** A place in the sidebar or on a tab, in a color that isn't its own where something is to be said with it. */

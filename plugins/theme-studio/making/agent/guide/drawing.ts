@@ -59,7 +59,8 @@ viewBox 0 0 1600 1000. It fills the window: its foot is always seen, and at the 
   left corner is its stage, x 0 to 200 and y 700 to 1000 in every window, up to x 370 in a small one. With \`sidebar\`
   "end" that is the right corner. The last words of the sidebar, its tags, come down to there in a small window: to
   y 830 with \`tabs\` "sidebar", else to y 690. What is strong stands lower than they do, and only pale things behind
-  them.
+  them. The very last row, Settings, is at the foot itself, y 950 to 990: keep that strip quiet, x 0 to 200, or have a
+  sticker with "keepsClear" stand there instead, which lifts Settings over it.
 - With \`sheet\` "open", or \`seeThrough\` over 60, it is behind the files too. Then keep x 380 to 1600 calm: large
   quiet shapes, no small bright ones, everything that counts under y 750.
 - Where there are words over it, it is made paler in the light and darker in the dark. So it may be a little stronger

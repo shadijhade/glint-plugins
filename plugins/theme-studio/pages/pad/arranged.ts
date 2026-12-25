@@ -16,6 +16,8 @@ interface Sticker {
     readonly flip?: boolean;
     readonly color?: string;
     readonly strength?: number;
+    /** Whether nothing of the sidebar is written over it. */
+    readonly keepsClear?: boolean;
 }
 
 /** What is stuck on. */
@@ -190,9 +192,9 @@ function outOfTheHead(chance: Dice, signs: Signs): Sticker[] {
     return row({ at: "bottom-end", x: 164 }, sizes, inTurn(chance, signs.large), signs, chance);
 }
 
-/** One that stands at the foot of the sidebar, in its middle. */
+/** One that stands at the foot of the sidebar, in its middle, with Settings over it. */
 function inTheSidebar(chance: Dice, signs: Signs): Sticker[] {
     const [[draw, wide]] = chance.mixed(signs.large);
     const size = whole(Math.min(chance.between(120, 150), 200 / wide), signs);
-    return [{ draw, at: "bottom", x: 0, y: 0, size, flip: chance.does(0.5), strength: 90 }];
+    return [{ draw, at: "bottom", x: 0, y: 0, size, flip: chance.does(0.5), strength: 90, keepsClear: true }];
 }

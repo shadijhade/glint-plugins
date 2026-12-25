@@ -51,6 +51,7 @@ export const KINDS = {
         linux: "Linux",
         search: "a search",
         workspaces: "saved sets of tabs",
+        settings: "Settings",
     },
 } as const satisfies Record<string, Record<string, string>>;
 

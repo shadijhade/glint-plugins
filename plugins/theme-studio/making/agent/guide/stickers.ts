@@ -17,9 +17,10 @@ enough: a lamp that hangs into the header, a cat asleep on the lower edge, a sta
 something. A sticker in the middle of nowhere looks like an advertisement.
 
 ## Where there is room
-- The foot of the sidebar: "on": "sidebar", "at": "bottom", up to 200 wide and 150 high. With "keepsClear": true the
-  rows end over it, so nothing is written on what stands there: do that for a figure or an animal. It is there only
-  while it needs no more than a third of the sidebar's height. A faint mark can go without it.
+- The foot of the sidebar: "on": "sidebar", "at": "bottom", up to 200 wide and 150 high, and always with "keepsClear":
+  true. The rows end over it then, and nothing is written on what stands there. Without it the last row, Settings, is
+  written right across it, and so it is across a sticker on the "window" in that corner. It is there only while it
+  needs no more than a third of the sidebar's height. A faint mark can go without it.
 - The right end of the header: "on": "head", "at": "top-end" to hang from its top (y 0) or "bottom-end" to stand on its
   foot (y 0). It is behind the words, and right under them it is made paler, as far as it takes to read them. So a face
   or a hand stands where no name comes, and \`room\` has it go before one does. A "small" header has no room for a

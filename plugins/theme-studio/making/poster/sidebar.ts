@@ -1,4 +1,5 @@
-// The sidebar of the window on a poster: places, disks and tags, and the tabs where the theme has them there.
+// The sidebar of the window on a poster: places, disks and tags, the tabs where the theme has them there, and Settings at
+// its foot.
 
 import { type Place, place } from "./icons.ts";
 import {
@@ -65,7 +66,11 @@ export function sidebarOf(look: Look, room: Room, foot: number): string {
         y += high;
         return left.high < least ? "" : part(look, left, ground);
     });
-    return under + stickersOn(look, "sidebar", inner, ground) + drawn.join("");
+    // Where something is over the foot of the window, Settings are under it.
+    const isSeen = foot >= room.y + room.high - GAP;
+    const last = { ...inner, y: end - 30, high: 30 };
+    const settings = isSeen && last.y >= y ? settingsIn(look, last, ground) : "";
+    return under + stickersOn(look, "sidebar", inner, ground) + drawn.join("") + settings;
 }
 
 /** The tabs, one under the other, and a line under them. */
@@ -103,6 +108,12 @@ const disksIn: Part = (look, { x, y, wide }, ground) => {
         );
     });
     return bar(x + 16, y + 10, 42, ink, 0.4) + all.join("");
+};
+
+/** Settings, in the color of the window's buttons. */
+const settingsIn: Part = (look, { x, y }, ground) => {
+    const one = place(look, x + 16, y + 6.5, 17, ["settings", "accent", "gear"], ground);
+    return one + bar(x + 40, y + 15, 38, inkOf(look, ground), 0.45);
 };
 
 /** Two tags. */

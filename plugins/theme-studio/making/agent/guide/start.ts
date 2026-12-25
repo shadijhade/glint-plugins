@@ -5,7 +5,8 @@ export const start = (): string => `# How to make a theme that people love
 ## What you are changing
 Glint is a file explorer for Windows. This is its window, from the back to the front:
 1. The window itself: the title bar at the top (48 high) and the sidebar at the left (240 wide: open tabs, places,
-   disks). It has one color or two, and on it lie a soft light (the glow), a scene, a pattern and weather.
+   disks, and Settings at its foot). It has one color or two, and on it lie a soft light (the glow), a scene, a pattern
+   and weather.
 2. The sheet: what the files lie on, all the rest of the window. A little of the window is seen through it.
 3. The header, at the top of the sheet: the folder's picture and name in large letters. Behind it is room for a drawing
    as wide as the sheet. This is where a theme shows its face.

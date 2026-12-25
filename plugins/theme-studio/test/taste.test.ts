@@ -62,7 +62,8 @@ test("the window has the look that is taken, and in the end one that is made for
     assert.deepEqual(page.list("best").ticked, [0]);
     assert.equal(glint.look.theme.name, page.list("best").tiles[0].title);
     await page.press("Back");
-    for (let step = 0; step < 8; step += 1) await page.press("Undo");
+    // Seven were taken. The best can be the last of them, which is on already and no step of its own.
+    for (let step = 0; step < 8 && !isSame(glint.look.theme, RED); step += 1) await page.press("Undo");
     assert.ok(isSame(glint.look.theme, RED));
 });
 
