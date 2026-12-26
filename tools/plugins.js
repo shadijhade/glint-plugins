@@ -16,7 +16,6 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { check } from "../sdk/check/check.js";
-import { cardFaults } from "./lib/card.js";
 import { glintsFolder, take, tryOut } from "./lib/glint.js";
 import { GitHub } from "./lib/github.js";
 import { textsFor } from "./lib/llms.js";
@@ -57,16 +56,9 @@ const named = (id) => {
     return id;
 };
 
-/** Looks at the plugin in `folder` as Glint does, and at what its card needs. */
-async function checked(folder) {
-    const { steps, ...found } = await check(folder, { packages: packageFaults });
-    const all = [...steps, { name: "card", faults: cardFaults(found) }];
-    return { ...found, steps: all, isFine: all.every(({ faults }) => faults.length === 0) };
-}
-
 /** Looks at the plugin in `folder`, and says what it finds. */
 async function lookAt(folder) {
-    const found = await checked(folder);
+    const found = await check(folder, { packages: packageFaults });
     console.log(inTerminal(found));
     return found;
 }
@@ -149,7 +141,7 @@ const COMMANDS = {
         for (const id of pull.removed) summary(`${id} is taken out. Whoever has it keeps it.`);
         for (const id of pull.ids) {
             const { faults, fresh } = pull.sent.get(id);
-            const { steps, ...found } = await checked(join(root, "plugins", id));
+            const { steps, ...found } = await check(join(root, "plugins", id), { packages: packageFaults });
             const all = { ...found, steps: [{ name: "sending", faults }, ...steps] };
             all.isFine &&= faults.length === 0;
             console.log(inTerminal(all));

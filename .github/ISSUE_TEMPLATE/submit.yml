@@ -8,7 +8,7 @@ body:
       value: |
         **Everybody can see what you send**, and the name of your account. Within a few minutes a check looks at the plugin and answers here. Then somebody reads its code, which can take some days.
 
-        It needs **a picture** in its folder `pictures`, and a **`description` with 60 to 140 characters** in `plugin.json`. Glint doesn't look at these two before you send it.
+        It needs **a picture** in its folder `pictures`, and a **`description` with 60 to 140 characters** in `plugin.json`. Glint 1.0.0 doesn't look at these two before you send it.
   - type: upload
     id: file
     attributes:

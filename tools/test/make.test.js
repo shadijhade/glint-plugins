@@ -9,13 +9,13 @@ import { check } from "../../sdk/check/check.js";
 import { said } from "../../sdk/check/text.js";
 import { textsFor } from "../lib/llms.js";
 import { BEGINS, make } from "../lib/make.js";
-import { ICON, scratch, withFiles } from "./scratch.js";
+import { ICON, PICTURE, scratch, withFiles } from "./scratch.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-/** Looks at the plugin in `folder`, in which nothing is wrong. Gives the steps. */
+/** Looks at the plugin in `folder`, in which nothing is wrong once it has a picture. Gives the steps. */
 async function looksFine(folder) {
-    const { steps } = await check(folder);
+    const { steps } = await check(withFiles(folder, { "pictures/1.png": PICTURE }));
     assert.deepEqual(
         steps.flatMap(({ faults }) => faults.map(said)),
         [],

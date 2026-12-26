@@ -21,7 +21,7 @@ const [ADA, BOB] = [
 ];
 
 /** What the other machine finds where nothing is wrong. */
-const STEPS = ["files", "manifest", "news", "code", "packages", "types", "start", "card"];
+const STEPS = ["files", "manifest", "card", "news", "code", "packages", "types", "start"];
 const FINE = STEPS.map((name) => ({ name, faults: [] }));
 
 const ADDRESS = "https://github.com/user-attachments/files/36641092/word-count-1.0.0.zip";
@@ -212,7 +212,7 @@ test("a plugin without a picture, or with too little to say, has no card and can
     const [{ body }] = played.said(issue.number);
     assert.match(
         body,
-        /can't come in yet:\n\n- It has no picture\. .*\n- plugin\.json: \\`description\\` has 12 characters, /,
+        /can't come in yet:\n\n- plugin\.json, line 1: \\`description\\` has 12 characters, .*\n- It has no picture\. /,
     );
 });
 

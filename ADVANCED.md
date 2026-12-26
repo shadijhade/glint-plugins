@@ -559,9 +559,10 @@ Three things that surprise:
 
 All tests together have five minutes. They never reach a real server or a real program.
 
-`deno task check my-plugin` looks at the files, `plugin.json`, the changelog, the code, packages, types and the start, runs the tests,
-and sees whether there is a picture and a `description` that fits. Glint's own check leaves the last two out. Do that after each
-change. It ends with 0 when nothing was found.
+`deno task check my-plugin` looks at the files, `plugin.json`, whether there is a picture and a `description` that fits, the
+changelog, the code, packages, types and the start, and runs the tests. Do that after each change. It ends with 0 when nothing was
+found. Until there is a picture it says so, which is all right: the person takes one of the plugin at work in Glint, and nobody makes
+one up.
 
 ### What the check doesn't see
 

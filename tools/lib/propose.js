@@ -4,9 +4,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { cardFaults } from "../../sdk/check/card.js";
 import { folderFaults } from "../../sdk/check/folder.js";
 import { readManifest, versionOf } from "../../sdk/check/manifest.js";
-import { cardFaults } from "./card.js";
 import { ROBOT, addressOf } from "./github.js";
 import { faultsInMarkdown, inMarkdown, nameOf, plain, shortened, stepsInMarkdown } from "./report.js";
 import { freshGrants, sendingFaults } from "./sending.js";

@@ -118,8 +118,8 @@ marketplace needs:
   first one by name is on the card.
 - **A `description`** in `plugin.json` with 60 to 140 characters, which are two or three lines there.
 
-1. Press **Send it in…** on the plugin's page. Glint looks at all of it but that card, as the marketplace will, and says what
-   has to be changed.
+1. Press **Send it in…** on the plugin's page. Glint looks at all of it, as the marketplace will, and says what has to be changed.
+   Glint 1.0.0 leaves the card out.
 2. Once nothing is wrong, press **Open the form**. Your browser opens it at GitHub. Sign in there if you are asked to.
 3. Press the box under **The file**, then `Ctrl+V` and `Enter` in the window that opens. Glint has put the path of your plugin's file
    on the clipboard. You can also drag the file there: **Show the file** in Glint leads to it.
@@ -213,11 +213,11 @@ word-count`.
 
 ## What is checked
 
-The check looks at every plugin that is sent in, and Glint looks at the same before you send it, but for the card:
+The check looks at every plugin that is sent in, and Glint looks at the same before you send it:
 
 - **The files:** nothing but code, texts and pictures, in a size that somebody can read. An icon and a page are there.
 - **`plugin.json`:** every key is one that Glint knows, and says what it can say.
-- **Its card:** there is a picture in `pictures`, and the `description` has 60 to 140 characters.
+- **Its card:** there is a picture in `pictures`, and the `description` has 60 to 140 characters. Glint 1.0.0 leaves this out.
 - **The code** imports only its own files and `glint`, names nothing that isn't there, and makes no code out of texts. Its types fit.
 - **It starts**, with every function that `plugin.json` names.
 - **Its tests pass**, if it has some.

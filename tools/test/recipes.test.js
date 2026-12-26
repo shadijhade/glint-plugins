@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { check } from "../../sdk/check/check.js";
 import { said } from "../../sdk/check/text.js";
-import { ICON, manifestOf, scratch, withFiles } from "./scratch.js";
+import { ICON, PICTURE, manifestOf, scratch, withFiles } from "./scratch.js";
 
 const TESTS = fileURLToPath(new URL("recipes/", import.meta.url));
 const README =
@@ -41,6 +41,7 @@ async function passes(t, id, part, about = {}) {
         "main.ts": boxIn(part, "ts"),
         "icon.svg": ICON,
         "README.md": README,
+        "pictures/1.png": PICTURE,
         "test/main.test.ts": readFileSync(join(TESTS, `${id}.ts`), "utf8"),
     });
     const { steps } = await check(folder);
