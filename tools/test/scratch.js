@@ -13,6 +13,12 @@ const BEGIN = fileURLToPath(new URL("../../sdk/begin/command", import.meta.url))
 export const ICON =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#268"/></svg>';
 
+/** The smallest picture there is, for a plugin's page. */
+export const PICTURE = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+);
+
 /** A new folder that is gone once the test `t` is over. */
 export function scratch(t) {
     const folder = mkdtempSync(join(tmpdir(), "glint-plugins-"));
@@ -42,7 +48,7 @@ export function manifestOf(id, set = {}) {
     return {
         name: id,
         version: "1.0.0",
-        description: "Counts the lines and words of text files",
+        description: "Counts the lines and words of text files, and saves the numbers next to them",
         author: "Ada",
         license: "MIT",
         categories: ["documents"],

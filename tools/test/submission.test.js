@@ -11,7 +11,7 @@ import { propose, stepsIn } from "../lib/propose.js";
 import { fileIn, isSubmission, pluginIn as pluginInZip, sentWith } from "../lib/submission.js";
 import { zipOf } from "../lib/zip.js";
 import { Played } from "./github.js";
-import { commit, git, manifestOf, pluginIn, scratch, withFiles } from "./scratch.js";
+import { PICTURE, commit, git, manifestOf, pluginIn, scratch, withFiles } from "./scratch.js";
 
 const DATE = "2026-12-23T10:00:00.000Z";
 const KEEPER = 1;
@@ -21,7 +21,8 @@ const [ADA, BOB] = [
 ];
 
 /** What the other machine finds where nothing is wrong. */
-const FINE = ["files", "manifest", "news", "code", "packages", "types", "start"].map((name) => ({ name, faults: [] }));
+const STEPS = ["files", "manifest", "news", "code", "packages", "types", "start", "card"];
+const FINE = STEPS.map((name) => ({ name, faults: [] }));
 
 const ADDRESS = "https://github.com/user-attachments/files/36641092/word-count-1.0.0.zip";
 
@@ -108,6 +109,9 @@ test("the steps of the other machine are taken as they have to be, and no furthe
     assert.throws(() => stepsIn('{"name": "code"}'));
 });
 
+const later = { version: "1.1.0" };
+const PICTURES = { "pictures/1.png": PICTURE };
+
 /** A repository with the plugin "known" of Bob's, which is out, as a workflow has it, and a GitHub to go with it. */
 function repository(t) {
     const [origin, root, data] = [scratch(t), scratch(t), scratch(t)];
@@ -124,7 +128,7 @@ function repository(t) {
     const made = scratch(t);
 
     /** What a plugin called `id` with these keys and files is when it is sent in. */
-    const zip = (id, set, files) => zipFor(id, pluginIn(made, id, set, files));
+    const zip = (id, set, files) => zipFor(id, pluginIn(made, id, set, { ...PICTURES, ...files }));
 
     /** A run of the workflow for `issue`, on a machine of its own. */
     const runs = async (issue, steps = FINE) => {
@@ -149,7 +153,6 @@ function repository(t) {
     return { played, zip, runs, branch, head };
 }
 
-const later = { version: "1.1.0" };
 const NEWS = { "CHANGELOG.md": "## 1.1.0\n\n- Counts faster\n" };
 
 test("a plugin without a fault becomes a pull request in the name of whoever sent it", async (t) => {
@@ -160,7 +163,7 @@ test("a plugin without a fault becomes a pull request in the name of whoever sen
         author: "ada <2+ada@users.noreply.github.com>",
         committer: "github-actions[bot]",
         title: "Word Count 1.0.0",
-        names: ["README.md", "icon.svg", "main.ts", "out/a.txt", "plugin.json"],
+        names: ["README.md", "icon.svg", "main.ts", "out/a.txt", "pictures/1.png", "plugin.json"],
     });
     const [pull] = played.pulls.values();
     assert.deepEqual(
@@ -197,6 +200,20 @@ test("what is wrong with a plugin is said to whoever sent it, and nothing else i
     assert.equal(await runs(broken, []), true);
     assert.match(played.said(broken.number)[0].body, /What you sent can't come in yet:\n\n- The file can't be taken/);
     assert.equal(broken.title, "A plugin");
+});
+
+test("a plugin without a picture, or with too little to say, has no card and can't come in", async (t) => {
+    const { played, runs } = repository(t);
+    const folder = pluginIn(scratch(t), "word-count", { description: "Counts words" });
+    // The other machine is asked for nothing here: it could have left this out.
+    const issue = played.sends(ADA, zipFor("word-count", folder));
+    assert.equal(await runs(issue), true);
+    assert.equal(played.pulls.size, 0);
+    const [{ body }] = played.said(issue.number);
+    assert.match(
+        body,
+        /can't come in yet:\n\n- It has no picture\. .*\n- plugin\.json: \\`description\\` has 12 characters, /,
+    );
 });
 
 test("a machine that ends too early isn't the fault of whoever sent the plugin", async (t) => {
@@ -286,7 +303,7 @@ test("the folder that a plugin is put into has nothing of before", async (t) => 
     await runs(played.sends(BOB, zip("known", later, { ...NEWS, "old.ts": "" })));
     assert.ok(branch("known").names.includes("old.ts"));
     const made = scratch(t);
-    pluginIn(made, "known", { version: "1.2.0" }, { "CHANGELOG.md": "## 1.2.0\n\n- Less\n" });
+    pluginIn(made, "known", { version: "1.2.0" }, { ...PICTURES, "CHANGELOG.md": "## 1.2.0\n\n- Less\n" });
     assert.ok(!readdirSync(join(made, "plugins", "known")).includes("old.ts"));
     await runs(played.sends(BOB, zipFor("known", join(made, "plugins", "known"))));
     assert.ok(!branch("known").names.includes("old.ts"));

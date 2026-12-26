@@ -151,7 +151,7 @@ saves over the file without losing a letter. The tests of this repository run it
   "$schema": "../../sdk/plugin.schema.json",
   "name": "Subtitle Times",
   "version": "1.0.0",
-  "description": "Moves the times of subtitles, all of them or some",
+  "description": "Moves the times of subtitles, all of them or some, and saves them in the same file",
   "author": "Ada",
   "license": "MIT",
   "glint": "1.0",
@@ -559,8 +559,9 @@ Three things that surprise:
 
 All tests together have five minutes. They never reach a real server or a real program.
 
-`deno task check my-plugin` looks at the files, `plugin.json`, the changelog, the code, packages, types and the start, and runs the
-tests. Do that after each change. It ends with 0 when nothing was found.
+`deno task check my-plugin` looks at the files, `plugin.json`, the changelog, the code, packages, types and the start, runs the tests,
+and sees whether there is a picture and a `description` that fits. Glint's own check leaves the last two out. Do that after each
+change. It ends with 0 when nothing was found.
 
 ### What the check doesn't see
 
@@ -598,7 +599,8 @@ An agent asks the person to do this, and gives them a list of what to press and 
 - [ ] Each right in `may` is needed, and its `why` says for what in words that everybody understands
 - [ ] There are no leftovers: no `console.log`, no code that nothing calls, no `TODO`
 - [ ] Code of others is in `lib/` as npm has it, or is named with its license
-- [ ] It has an icon of its own, and up to six pictures in `pictures/` without anybody's private names or files in them
+- [ ] The `description` says what it does in 60 to 140 characters
+- [ ] It has an icon of its own, and one to six pictures in `pictures/` without anybody's private names or files in them
 - [ ] `DESIGN.md` is still true: what is where, and what was decided and why
 - [ ] Somebody has tried it in Glint
 

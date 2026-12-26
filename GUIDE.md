@@ -25,7 +25,7 @@ This is a whole plugin. It adds **Count words** to the menu of text files, and s
 {
   "name": "Word Count",
   "version": "1.0.0",
-  "description": "Counts the words of text files",
+  "description": "Counts the words of text files, and shows them in a table with a row for each file",
   "author": "Ada",
   "license": "MIT",
   "categories": ["documents"],
@@ -111,10 +111,15 @@ for a plugin that you made here. Glint looks at it after each change then, and d
 
 ## 3. Send it in
 
-Before you do, write a few sentences in `README.md`: what the plugin does, and how. Pictures for that page go into a folder called
-`pictures`.
+Before you do, write a few sentences in `README.md`: what the plugin does, and how. And give the plugin what its card in the
+marketplace needs:
 
-1. Press **Send it in…** on the plugin's page. Glint looks at all of it, as the marketplace will, and says what has to be changed.
+- **A picture** of it at work, in a folder called `pictures`: PNG, JPEG or WebP, with 1 MB at most. There can be six for its page. The
+  first one by name is on the card.
+- **A `description`** in `plugin.json` with 60 to 140 characters, which are two or three lines there.
+
+1. Press **Send it in…** on the plugin's page. Glint looks at all of it but that card, as the marketplace will, and says what
+   has to be changed.
 2. Once nothing is wrong, press **Open the form**. Your browser opens it at GitHub. Sign in there if you are asked to.
 3. Press the box under **The file**, then `Ctrl+V` and `Enter` in the window that opens. Glint has put the path of your plugin's file
    on the clipboard. You can also drag the file there: **Show the file** in Glint leads to it.
@@ -208,10 +213,11 @@ word-count`.
 
 ## What is checked
 
-The check looks at every plugin that is sent in, and Glint looks at the same before you send it:
+The check looks at every plugin that is sent in, and Glint looks at the same before you send it, but for the card:
 
 - **The files:** nothing but code, texts and pictures, in a size that somebody can read. An icon and a page are there.
 - **`plugin.json`:** every key is one that Glint knows, and says what it can say.
+- **Its card:** there is a picture in `pictures`, and the `description` has 60 to 140 characters.
 - **The code** imports only its own files and `glint`, names nothing that isn't there, and makes no code out of texts. Its types fit.
 - **It starts**, with every function that `plugin.json` names.
 - **Its tests pass**, if it has some.

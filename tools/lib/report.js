@@ -25,7 +25,7 @@ const MEANINGS = [
     [/^agents$/, () => "Offer tools to the person's own agent, such as Claude Code, and ask it for something"],
 ];
 
-/** What each step of the check is called, as in Glint. `sending` is what is only looked at here. */
+/** What each step of the check is called, as in Glint. `sending` and `card` are what is only looked at here. */
 const TITLES = {
     sending: "Who sends it",
     files: "Files",
@@ -36,6 +36,7 @@ const TITLES = {
     types: "Types",
     start: "Start",
     tests: "Tests",
+    card: "Description and picture",
 };
 
 /** How much of a page GitHub takes, in characters. */

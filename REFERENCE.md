@@ -26,7 +26,7 @@ file into your plugin's folder.
 | `main.ts` | The code. It can have more files beside it: `import { read } from "./read.ts"` |
 | `icon.svg` | Its icon: square, made of shapes alone, fine on light and on dark. Or `icon.png` with 256 × 256 pixels |
 | `README.md` | Its page in the marketplace, in Markdown |
-| `pictures/` | Up to six pictures for that page (PNG, JPEG or WebP, 1 MB each), in the order of their names |
+| `pictures/` | One to six pictures for that page (PNG, JPEG or WebP, 1 MB each), in the order of their names. The first is on its card |
 | `CHANGELOG.md` | What is new, from the second version on |
 | `test/` | Its [tests](#tests), if it has some: files that end in `.test.ts` |
 | `DESIGN.md` | For a large one: how it is made, for whoever reads the code |
@@ -43,7 +43,7 @@ Glint adds some files that are for you alone, and leaves them out when the plugi
   "glint": "1.0",
   "name": "Table Tools",
   "version": "1.0.0",
-  "description": "Joins tables, and shows what is in their columns",
+  "description": "Joins CSV and TSV tables into one, and shows what is in each of their columns",
   "author": "Ada",
   "license": "MIT",
   "categories": ["documents", "developer"],
@@ -70,7 +70,7 @@ Glint adds some files that are for you alone, and leaves them out when the plugi
 
 | Key | What it says |
 | :--- | :--- |
-| `name`, `description`, `author` | What people read in the marketplace. The description is one line |
+| `name`, `description`, `author` | What people read in the marketplace. The description is one line with 60 to 140 characters |
 | `version` | Three numbers. A higher one is a new version |
 | `glint` | The least version of Glint it needs |
 | `license` | The license of the code, such as `MIT`. It has to be one that lets anybody read, change and pass on the code |

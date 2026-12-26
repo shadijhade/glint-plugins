@@ -8,7 +8,7 @@ How it works, and what there is to do. Who wants to make a plugin needs none of 
 | :--- | :--- |
 | The plugins | [`plugins`](../plugins), one folder each |
 | What a plugin can say and do | [`sdk`](../sdk), which is a copy of `crates/glint-core/plugin-sdk` in Glint. `deno task sdk <Glint's folder>` takes it over |
-| What is checked | `sdk/check`, which Glint uses too, and `tools/lib/sending.js` for who may send what |
+| What is checked | `sdk/check`, which Glint uses too, `tools/lib/sending.js` for who may send what, and `tools/lib/card.js` for the picture and the length of the description |
 | The files people install | A release for each version, such as `word-count-1.0.0`, with the same file twice: `word-count-1.0.0.zip` is for installing and is counted, `update.zip` is for updates |
 | What is out, whose it is, and the counts | The branch `data`: `published/<id>.json` and `counts.json`. The workflows write it |
 | The list Glint reads, and the page on the web | GitHub Pages. `tools/lib/market.js` and [`site`](../site) make them |

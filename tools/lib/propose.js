@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { folderFaults } from "../../sdk/check/folder.js";
 import { readManifest, versionOf } from "../../sdk/check/manifest.js";
+import { cardFaults } from "./card.js";
 import { ROBOT, addressOf } from "./github.js";
 import { faultsInMarkdown, inMarkdown, nameOf, plain, shortened, stepsInMarkdown } from "./report.js";
 import { freshGrants, sendingFaults } from "./sending.js";
@@ -48,13 +49,12 @@ export async function propose({ root, issue, steps, published, keeper, github, g
         waitsFor: open && (await github.senderOf(open)),
     });
     // The other machine has run the plugin's code since it looked at its files, so that is done here once more.
-    const own = folderFaults({ files, others: [] });
-    const others = own.length > 0 ? steps.filter(({ name }) => name !== "files") : steps;
-    const all = [
-        { name: "sending", faults: sending },
-        ...(own.length > 0 ? [{ name: "files", faults: own }] : []),
-        ...others,
-    ];
+    const own = [
+        { name: "files", faults: folderFaults({ files, others: [] }) },
+        { name: "card", faults: cardFaults({ manifest, files }) },
+    ].filter(({ faults }) => faults.length > 0);
+    const others = steps.filter(({ name }) => !own.some((step) => step.name === name));
+    const all = [{ name: "sending", faults: sending }, ...own, ...others];
     const isFine = all.every(({ faults }) => faults.length === 0);
     if (!isFine) {
         await answer(github, issue, refusal(bold(plugin), all));

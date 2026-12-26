@@ -39,7 +39,7 @@ test("what is found is there to read in a terminal", () => {
 
 test("who reads the code sees what it may do, and what is new of that", () => {
     const page = inMarkdown(FOUND, new Set(["write:beside"]));
-    assert.match(page, /^## Word Count 1\.0\.0\n\nCounts the lines and words of text files · Ada · MIT\n/);
+    assert.match(page, /^## Word Count 1\.0\.0\n\nCounts the lines and words of text files, and .* · Ada · MIT\n/);
     assert.match(page, /\n- Read the files and folders that it is used on\n  <br>_To count the words in the files_\n/);
     assert.match(page, /\n- \*\*New:\*\* Write new files beside those that it is used on\n/);
     assert.match(page, /\n1 files with 3 KB come along\.\n/);

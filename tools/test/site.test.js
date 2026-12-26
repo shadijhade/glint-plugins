@@ -41,8 +41,8 @@ test("the page has all plugins, the most installed first and larger", (t) => {
     const page = pageOf("index.html");
     const items = page.match(/<li class="plugin[^]*?<\/li>/g);
     assert.deepEqual(items.map(textOf), [
-        "Most installed Two by Ada Counts the lines and words of text files 12,345 installs",
-        "One by Glint Counts the lines and words of text files 1 install",
+        "Most installed Two by Ada Counts the lines and words of text files, and saves the numbers next to them 12,345 installs",
+        "One by Glint Counts the lines and words of text files, and saves the numbers next to them 1 install",
     ]);
     assert.match(
         items[0],
