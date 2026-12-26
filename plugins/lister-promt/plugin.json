@@ -1,7 +1,7 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
   "name": "ComfyUI Prompt Viewer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Shows prompts, generation parameters, models and workflow metadata stored in ComfyUI PNG files",
   "author": "Macxrus",
   "license": "MIT",

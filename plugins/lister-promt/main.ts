@@ -271,48 +271,74 @@ export default plugin({
             }
 
             const data = extractMetadata(metadata);
-            const blocks: Array<ReturnType<typeof ui.text> | ReturnType<typeof ui.note> | ReturnType<typeof ui.facts> | ReturnType<typeof ui.picture> | ReturnType<typeof ui.code> | ReturnType<typeof ui.button>> = [
-                ui.picture(item.picture().fit(1400), item.name),
-            ];
+            const picture = ui.picture(item.picture().fit(900, 900), item.name);
+            const details: Array<ReturnType<typeof ui.text> | ReturnType<typeof ui.note> | ReturnType<typeof ui.facts> | ReturnType<typeof ui.code> | ReturnType<typeof ui.button> | ReturnType<typeof ui.plain>> = [];
+            const workflowBlocks: Array<ReturnType<typeof ui.text> | ReturnType<typeof ui.note> | ReturnType<typeof ui.code> | ReturnType<typeof ui.button>> = [];
+
+            details.push(ui.text(`## ${item.name}`));
 
             if (!metadata.prompt && !metadata.workflow) {
-                blocks.push(ui.note("В PNG не найдены метаданные ComfyUI (prompt / workflow).", "warn"));
-                return ui.page("ComfyUI Prompt", ...blocks);
+                details.push(ui.note("В PNG не найдены метаданные ComfyUI (prompt / workflow).", "warn"));
+                details.push(ui.text("*Изображение показано слева. Метаданные в этом файле отсутствуют.*"));
+                return ui.page("ComfyUI Prompt", ui.columns([picture], details));
             }
 
             if (metadata.prompt) {
-                blocks.push(ui.text("## Positive Prompt"));
-                blocks.push(data.prompt
+                details.push(ui.text("### Positive Prompt"));
+                details.push(data.prompt
                     ? ui.plain(data.prompt)
                     : ui.note("Текстовый промпт не удалось определить по структуре графа.", "warn"));
-                if (data.prompt) blocks.push(ui.button("Копировать Positive Prompt", () => copy(data.prompt), { icon: "copy" }));
+                if (data.prompt) details.push(ui.button("Копировать Positive Prompt", () => copy(data.prompt), { icon: "copy" }));
 
-                blocks.push(ui.text("## Negative Prompt"));
-                blocks.push(ui.note(data.hasNegative ? "Обнаружена текстовая нода, похожая на Negative Prompt; требуется проверка её назначения." : "Отдельный Negative Prompt в графе не обнаружен.", "info"));
+                details.push(ui.text("### Negative Prompt"));
+                details.push(ui.note(
+                    data.hasNegative
+                        ? "Обнаружена текстовая нода, похожая на Negative Prompt; её назначение требует проверки."
+                        : "Отдельный Negative Prompt в графе не обнаружен.",
+                    "info",
+                ));
 
-                blocks.push(ui.text("## Generation Parameters"));
-                blocks.push(ui.facts(data.params));
-                blocks.push(ui.button("Копировать параметры", () => copy(Object.entries(data.params).map(([key, value]) => `${key}: ${value ?? "Не задано"}`).join("\n")), { icon: "copy" }));
+                details.push(ui.text("### Параметры генерации"));
+                details.push(ui.facts(data.params));
+                details.push(ui.button(
+                    "Копировать параметры",
+                    () => copy(Object.entries(data.params).map(([key, value]) => `${key}: ${value ?? "Не задано"}`).join("\n")),
+                    { icon: "copy" },
+                ));
 
-                blocks.push(ui.text("## Models"));
-                blocks.push(data.models.length ? ui.code(data.models.join("\n")) : ui.note("Загрузчики моделей не обнаружены.", "info"));
-                if (data.loras.length) blocks.push(ui.code(`LoRA:\n${data.loras.join("\n")}`));
+                details.push(ui.text("### Модели"));
+                details.push(data.models.length
+                    ? ui.code(data.models.join("\n"))
+                    : ui.note("Загрузчики моделей не обнаружены.", "info"));
+
+                if (data.loras.length) {
+                    details.push(ui.text("### LoRA"));
+                    details.push(ui.code(data.loras.join("\n")));
+                }
 
                 if (data.autoPrompt) {
-                    blocks.push(ui.note("В workflow присутствует Ideogram46MagicPrompt. Его сгенерированный результат не записан как готовый текст в блоке prompt; здесь показан исходный текст из графа.", "info"));
+                    details.push(ui.note(
+                        "В workflow присутствует Ideogram46MagicPrompt. Его сгенерированный результат не записан как готовый текст в блоке prompt; здесь показан исходный текст из графа.",
+                        "info",
+                    ));
                 }
             }
 
             if (metadata.workflow) {
                 const workflowText = JSON.stringify(metadata.workflow, null, 2);
-                blocks.push(ui.text("## Workflow"));
-                blocks.push(ui.note(`Workflow JSON найден. Размер: ${workflowText.length.toLocaleString("ru-RU")} символов.`, "good"));
-                blocks.push(ui.button("Копировать Workflow JSON", () => copy(workflowText), { icon: "copy" }));
-                blocks.push(ui.code(workflowText, "json"));
+                workflowBlocks.push(ui.text("## Workflow"));
+                workflowBlocks.push(ui.note(`Workflow JSON найден. Размер: ${workflowText.length.toLocaleString("ru-RU")} символов.`, "good"));
+                workflowBlocks.push(ui.button("Копировать Workflow JSON", () => copy(workflowText), { icon: "copy" }));
+                workflowBlocks.push(ui.code(workflowText, "json"));
             }
 
-            blocks.push(ui.text(`*Файл: ${item.name} · ${data.nodeCount} нод prompt-графа · обработка выполняется локально.*`));
-            return ui.page("ComfyUI Prompt", ...blocks);
+            details.push(ui.text(`*${data.nodeCount} нод prompt-графа · обработка выполняется локально.*`));
+
+            return ui.page(
+                "ComfyUI Prompt",
+                ui.columns([picture], details),
+                ...workflowBlocks,
+            );
         },
     },
 });

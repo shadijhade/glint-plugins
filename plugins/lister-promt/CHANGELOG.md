@@ -1,6 +1,7 @@
 
 # Changelog
-
+## 1.2.0
+- Updating the view window layout.
 ## 1.1.0
 
 - Replaced the log viewer with a ComfyUI PNG metadata viewer.
