@@ -5,6 +5,39 @@
     {
       "manifest": {
         "name": "ComfyUI Prompt Viewer",
+        "version": "1.2.0",
+        "description": "Shows prompts, generation parameters, models and workflow metadata stored in ComfyUI PNG files",
+        "author": "Macxrus",
+        "license": "MIT",
+        "glint": "1.0",
+        "categories": [
+          "developer"
+        ],
+        "main": "main.ts",
+        "previews": [
+          {
+            "label": "ComfyUI Prompt",
+            "call": "comfyui",
+            "types": [
+              "png"
+            ]
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read PNG metadata and display the image, prompt, generation parameters and workflow locally"
+          }
+        ]
+      },
+      "date": "2026-12-26T12:16:27.178Z",
+      "news": "Updating the view window layout",
+      "size": 6008,
+      "sha256": "fb597bc6962a707866355d01cc5f1d47511bb69992103cf3247cfa27bc8eb107"
+    },
+    {
+      "manifest": {
+        "name": "ComfyUI Prompt Viewer",
         "version": "1.1.0",
         "description": "Shows prompts, generation parameters, models and workflow metadata stored in ComfyUI PNG files",
         "author": "Macxrus",
