@@ -5,6 +5,39 @@
     {
       "manifest": {
         "name": "ComfyUI Prompt Viewer",
+        "version": "1.2.1",
+        "description": "Shows prompts, generation parameters, models and workflow metadata stored in ComfyUI PNG files",
+        "author": "Macxrus",
+        "license": "MIT",
+        "glint": "1.0",
+        "categories": [
+          "developer"
+        ],
+        "main": "main.ts",
+        "previews": [
+          {
+            "label": "ComfyUI Prompt",
+            "call": "comfyui",
+            "types": [
+              "png"
+            ]
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read PNG metadata and display the image, prompt, generation parameters and workflow locally"
+          }
+        ]
+      },
+      "date": "2026-12-26T14:50:06.448Z",
+      "news": "The buttons and messages are in English, or in Russian when Glint is set to Russian. The plugin's page has pictures, and says what the plugin does",
+      "size": 7707,
+      "sha256": "102f58df6420eb62be12712e009435141205933e12ff5436d51251e5d47be698"
+    },
+    {
+      "manifest": {
+        "name": "ComfyUI Prompt Viewer",
         "version": "1.2.0",
         "description": "Shows prompts, generation parameters, models and workflow metadata stored in ComfyUI PNG files",
         "author": "Macxrus",
