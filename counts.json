@@ -1,16 +1,16 @@
 {
-  "data-peek": 21,
+  "data-peek": 22,
   "git": 22,
   "lister-promt": 4,
-  "mail-desk": 12,
-  "media-desk": 28,
+  "mail-desk": 13,
+  "media-desk": 30,
   "models": 24,
-  "pdf-desk": 28,
-  "photo-facts": 38,
-  "picture-workshop": 32,
-  "programs": 27,
+  "pdf-desk": 30,
+  "photo-facts": 40,
+  "picture-workshop": 34,
+  "programs": 29,
   "projects": 14,
   "servers": 12,
-  "theme-studio": 67,
-  "twins": 35
+  "theme-studio": 72,
+  "twins": 38
 }
