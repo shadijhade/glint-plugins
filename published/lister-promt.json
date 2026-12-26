@@ -1,0 +1,39 @@
+{
+  "since": "2026-12-26T09:16:49.519Z",
+  "owner": 123406858,
+  "releases": [
+    {
+      "manifest": {
+        "name": "ComfyUI Prompt Viewer",
+        "version": "1.1.0",
+        "description": "Shows prompts, generation parameters, models and workflow metadata stored in ComfyUI PNG files",
+        "author": "Macxrus",
+        "license": "MIT",
+        "glint": "1.0",
+        "categories": [
+          "developer"
+        ],
+        "main": "main.ts",
+        "previews": [
+          {
+            "label": "ComfyUI Prompt",
+            "call": "comfyui",
+            "types": [
+              "png"
+            ]
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To read PNG metadata and display the image, prompt, generation parameters and workflow locally"
+          }
+        ]
+      },
+      "date": "2026-12-26T09:16:49.519Z",
+      "news": "Replaced the log viewer with a ComfyUI PNG metadata viewer. Added extraction of positive and negative prompts. Added generation parameters: seed, steps, CFG, sampler and scheduler. Added model, CLIP, VAE and LoRA information. Added support for PNG tEXt, zTXt and iTXt chunks. Added workflow JSON preview and copy functionality. Added image preview and metadata error handling. All processing is performed locally",
+      "size": 5855,
+      "sha256": "462677a25eee097a46ecf37c109e970a3482b0525477941fff479901aa5b5144"
+    }
+  ]
+}
