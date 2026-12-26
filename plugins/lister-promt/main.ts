@@ -1,4 +1,5 @@
 import { inflate, plugin, ui, type Value } from "glint";
+import { say } from "./words.ts";
 
 type JsonObject = Record<string, any>;
 type ComfyNode = { class_type?: string; inputs?: JsonObject };
@@ -23,7 +24,7 @@ function readZeroTerminated(bytes: Uint8Array, from: number): { text: string; ne
 function parsePngMetadata(bytes: Uint8Array): Metadata {
     const signature = [137, 80, 78, 71, 13, 10, 26, 10];
     if (bytes.length < 8 || signature.some((value, index) => bytes[index] !== value)) {
-        throw new Error("Файл не является корректным PNG.");
+        throw new Error(say("This file isn't a valid PNG."));
     }
 
     const result: Metadata = {};
@@ -74,7 +75,7 @@ function parsePngMetadata(bytes: Uint8Array): Metadata {
 
             if (keyword && value && (keyword === "prompt" || keyword === "workflow")) {
                 totalMetadata += value.length;
-                if (totalMetadata > MAX_METADATA_BYTES) throw new Error("Метаданные PNG превышают допустимый размер 16 МБ.");
+                if (totalMetadata > MAX_METADATA_BYTES) throw new Error(say("This PNG has more than 16 MB of metadata."));
                 const text = decoder.decode(value);
                 try {
                     const parsed = parseComfyJson(text);
@@ -192,7 +193,7 @@ function extractLoras(nodes: Record<string, ComfyNode>): string[] {
             const enabled = lora.enabled !== false;
             const strength = Number(lora.strength ?? 1);
             const clipStrength = Number(lora.strength_clip ?? strength);
-            const state = !enabled ? "выключена" : strength === 0 && clipStrength === 0 ? "нулевая сила" : `model ${strength}, CLIP ${clipStrength}`;
+            const state = !enabled ? say("off") : strength === 0 && clipStrength === 0 ? say("strength 0") : `model ${strength}, CLIP ${clipStrength}`;
             found.push(`${lora.name} — ${state}`);
         }
     }
@@ -230,7 +231,7 @@ function extractMetadata(metadata: Metadata) {
         "Scheduler": schedulerNode?.class_type ?? null,
         "CFG": typeof nodeInputs(kSamplerNode ?? {}).cfg === "number"
             ? nodeInputs(kSamplerNode ?? {}).cfg
-            : guiderNode ? "Не используется (BasicGuider)" : null,
+            : guiderNode ? say("Not used (BasicGuider)") : null,
     };
 
     const models: string[] = [];
@@ -266,7 +267,7 @@ export default plugin({
                 return ui.page(
                     "ComfyUI Prompt",
                     ui.picture(item.picture().fit(1400), item.name),
-                    ui.note(error instanceof Error ? error.message : "Не удалось прочитать PNG.", "bad"),
+                    ui.note(error instanceof Error ? error.message : say("This PNG couldn't be read."), "bad"),
                 );
             }
 
@@ -278,8 +279,8 @@ export default plugin({
             details.push(ui.text(`## ${item.name}`));
 
             if (!metadata.prompt && !metadata.workflow) {
-                details.push(ui.note("В PNG не найдены метаданные ComfyUI (prompt / workflow).", "warn"));
-                details.push(ui.text("*Изображение показано слева. Метаданные в этом файле отсутствуют.*"));
+                details.push(ui.note(say("This PNG has no ComfyUI metadata (prompt or workflow)."), "warn"));
+                details.push(ui.text(`*${say("The picture is on the left. There is no metadata in this file.")}*`));
                 return ui.page("ComfyUI Prompt", ui.columns([picture], details));
             }
 
@@ -287,29 +288,29 @@ export default plugin({
                 details.push(ui.text("### Positive Prompt"));
                 details.push(data.prompt
                     ? ui.plain(data.prompt)
-                    : ui.note("Текстовый промпт не удалось определить по структуре графа.", "warn"));
-                if (data.prompt) details.push(ui.button("Копировать Positive Prompt", () => copy(data.prompt), { icon: "copy" }));
+                    : ui.note(say("The prompt's text couldn't be found in the graph."), "warn"));
+                if (data.prompt) details.push(ui.button(say("Copy positive prompt"), () => copy(data.prompt), { icon: "copy" }));
 
                 details.push(ui.text("### Negative Prompt"));
                 details.push(ui.note(
                     data.hasNegative
-                        ? "Обнаружена текстовая нода, похожая на Negative Prompt; её назначение требует проверки."
-                        : "Отдельный Negative Prompt в графе не обнаружен.",
+                        ? say("A text node looks like a negative prompt. Check what it is for.")
+                        : say("There is no separate negative prompt in the graph."),
                     "info",
                 ));
 
-                details.push(ui.text("### Параметры генерации"));
+                details.push(ui.text(`### ${say("Generation parameters")}`));
                 details.push(ui.facts(data.params));
                 details.push(ui.button(
-                    "Копировать параметры",
-                    () => copy(Object.entries(data.params).map(([key, value]) => `${key}: ${value ?? "Не задано"}`).join("\n")),
+                    say("Copy parameters"),
+                    () => copy(Object.entries(data.params).map(([key, value]) => `${key}: ${value ?? say("Not set")}`).join("\n")),
                     { icon: "copy" },
                 ));
 
-                details.push(ui.text("### Модели"));
+                details.push(ui.text(`### ${say("Models")}`));
                 details.push(data.models.length
                     ? ui.code(data.models.join("\n"))
-                    : ui.note("Загрузчики моделей не обнаружены.", "info"));
+                    : ui.note(say("No model loaders were found."), "info"));
 
                 if (data.loras.length) {
                     details.push(ui.text("### LoRA"));
@@ -318,7 +319,7 @@ export default plugin({
 
                 if (data.autoPrompt) {
                     details.push(ui.note(
-                        "В workflow присутствует Ideogram46MagicPrompt. Его сгенерированный результат не записан как готовый текст в блоке prompt; здесь показан исходный текст из графа.",
+                        say("This workflow uses Ideogram46MagicPrompt. The text that it generated isn't saved in the prompt block, so this is the original text from the graph."),
                         "info",
                     ));
                 }
@@ -327,12 +328,12 @@ export default plugin({
             if (metadata.workflow) {
                 const workflowText = JSON.stringify(metadata.workflow, null, 2);
                 workflowBlocks.push(ui.text("## Workflow"));
-                workflowBlocks.push(ui.note(`Workflow JSON найден. Размер: ${workflowText.length.toLocaleString("ru-RU")} символов.`, "good"));
-                workflowBlocks.push(ui.button("Копировать Workflow JSON", () => copy(workflowText), { icon: "copy" }));
+                workflowBlocks.push(ui.note(say("Workflow JSON found: {n} characters.", { n: workflowText.length }), "good"));
+                workflowBlocks.push(ui.button(say("Copy workflow JSON"), () => copy(workflowText), { icon: "copy" }));
                 workflowBlocks.push(ui.code(workflowText, "json"));
             }
 
-            details.push(ui.text(`*${data.nodeCount} нод prompt-графа · обработка выполняется локально.*`));
+            details.push(ui.text(`*${say("{n} nodes in the prompt graph · processed on this PC", { n: data.nodeCount })}*`));
 
             return ui.page(
                 "ComfyUI Prompt",

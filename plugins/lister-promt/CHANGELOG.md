@@ -1,5 +1,8 @@
 
 # Changelog
+## 1.2.1
+- The buttons and messages are in English, or in Russian when Glint is set to Russian.
+- The plugin's page has pictures, and says what the plugin does.
 ## 1.2.0
 - Updating the view window layout.
 ## 1.1.0
