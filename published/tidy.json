@@ -1,0 +1,203 @@
+{
+  "since": "2026-12-28T18:17:58.133Z",
+  "owner": 85060487,
+  "releases": [
+    {
+      "manifest": {
+        "glint": "1.0",
+        "name": "Tidy",
+        "version": "1.0.0",
+        "description": "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo",
+        "author": "Glint",
+        "license": "MIT",
+        "categories": [
+          "order"
+        ],
+        "main": "main.ts",
+        "commands": [
+          {
+            "label": "Tidy up…",
+            "call": "tidy",
+            "scope": "both",
+            "kinds": "any",
+            "icon": "broom-sparkles"
+          },
+          {
+            "label": "Spring clean…",
+            "call": "springClean",
+            "scope": "both",
+            "kinds": "folders",
+            "icon": "brush-cleaning"
+          }
+        ],
+        "places": [
+          {
+            "label": "Tidy",
+            "call": "desk",
+            "icon": "broom-sparkles"
+          }
+        ],
+        "marks": [
+          {
+            "call": "deskMarks"
+          }
+        ],
+        "search": [
+          {
+            "label": "Tidy desks",
+            "call": "desks",
+            "keyword": "tidy"
+          }
+        ],
+        "may": [
+          {
+            "read": "chosen",
+            "why": "To inspect the files and folders you tidy, and let your agent peek when asked"
+          },
+          {
+            "read": "beside",
+            "why": "To check sibling folders and compare numbered copies with originals beside them"
+          },
+          {
+            "read": "picked",
+            "why": "To check and sweep the folders you add to your Tidy Desk"
+          },
+          {
+            "read": "shown",
+            "why": "To show live tidy badges on folders pinned to your Tidy Desk"
+          },
+          {
+            "plan": true,
+            "why": "To move, rename and recycle files once you review and agree"
+          },
+          {
+            "agents": true,
+            "why": "To let your own agent suggest names and folders when you ask it to"
+          }
+        ],
+        "words": {
+          "ar": {
+            "Tidy": "ترتيب",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "ينظّم المجلدات المبعثرة بوصفات ذكية وتجميع حسب الموضوع وقواعد مخصّصة ووكيلك المحلي، مع تراجع بنقرة واحدة",
+            "Tidy up…": "ترتيب…",
+            "Spring clean…": "تنظيف شامل…",
+            "Tidy desks": "مكاتب الترتيب",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "لفحص الملفات والمجلدات التي ترتبها، والسماح لوكيلك بمعاينتها عند الطلب",
+            "To check sibling folders and compare numbered copies with originals beside them": "للتحقق من المجلدات المجاورة ومقارنة النسخ المرقّمة بالأصول بجانبها",
+            "To check and sweep the folders you add to your Tidy Desk": "لفحص وترتيب المجلدات التي تضيفها إلى مكتب الترتيب",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "لعرض شارات الترتيب المباشرة على المجلدات المثبّتة في مكتب الترتيب",
+            "To move, rename and recycle files once you review and agree": "لنقل الملفات وإعادة تسميتها وإرسالها إلى سلة المحذوفات بعد مراجعتك وموافقتك",
+            "To let your own agent suggest names and folders when you ask it to": "للسماح لوكيلك المحلي باقتراح أسماء ومجلدات عندما تطلب منه ذلك"
+          },
+          "de": {
+            "Tidy": "Tidy",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "Ordnet unaufgeräumte Ordner mit cleveren Rezepten, Themenclustern, eigenen Regeln und deinem Agenten — mit Ein-Klick-Rückgängig",
+            "Tidy up…": "Aufräumen…",
+            "Spring clean…": "Frühjahrsputz…",
+            "Tidy desks": "Tidy-Schreibtische",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "Um gewählte Dateien und Ordner zu prüfen und deinen Agenten auf Wunsch hineinblicken zu lassen",
+            "To check sibling folders and compare numbered copies with originals beside them": "Um Nachbarordner zu prüfen und nummerierte Kopien mit den Originalen zu vergleichen",
+            "To check and sweep the folders you add to your Tidy Desk": "Um die Ordner auf deinem Tidy-Schreibtisch zu prüfen und aufzuräumen",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "Um Live-Abzeichen auf Ordnern deines Tidy-Schreibtischs anzuzeigen",
+            "To move, rename and recycle files once you review and agree": "Um Dateien nach deiner Prüfung und Zustimmung zu verschieben, umzubenennen oder in den Papierkorb zu legen",
+            "To let your own agent suggest names and folders when you ask it to": "Damit dein eigener Agent auf Wunsch Namen und Ordner vorschlagen kann"
+          },
+          "es": {
+            "Tidy": "Tidy",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "Organiza carpetas desordenadas con recetas inteligentes, grupos por tema, reglas propias y tu agente, con Deshacer en un clic",
+            "Tidy up…": "Ordenar…",
+            "Spring clean…": "Limpieza a fondo…",
+            "Tidy desks": "Escritorios de Tidy",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "Para revisar los archivos y carpetas que ordenas y dejar que tu agente los consulte si lo pides",
+            "To check sibling folders and compare numbered copies with originals beside them": "Para comprobar carpetas vecinas y comparar copias numeradas con los originales junto a ellas",
+            "To check and sweep the folders you add to your Tidy Desk": "Para revisar y ordenar las carpetas que añades a tu escritorio de Tidy",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "Para mostrar insignias en vivo en las carpetas fijadas en tu escritorio de Tidy",
+            "To move, rename and recycle files once you review and agree": "Para mover, renombrar y enviar a la Papelera tras tu revisión y confirmación",
+            "To let your own agent suggest names and folders when you ask it to": "Para que tu propio agente sugiera nombres y carpetas cuando se lo pidas"
+          },
+          "he": {
+            "Tidy": "סידור",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "מסדר תיקיות מבולגנות עם מתכונים חכמים, אשכולות נושא, כללים מותאמים והסוכן שלך, עם ביטול בלחיצה אחת",
+            "Tidy up…": "לסדר…",
+            "Spring clean…": "ניקיון יסודי…",
+            "Tidy desks": "שולחנות סידור",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "כדי לבדוק את הקבצים והתיקיות שאתה מסדר ולאפשר לסוכן שלך להציץ כשתבקש",
+            "To check sibling folders and compare numbered copies with originals beside them": "כדי לבדוק תיקיות סמוכות ולהשוות עותקים ממוספרים למקור שלידם",
+            "To check and sweep the folders you add to your Tidy Desk": "כדי לבדוק ולסדר את התיקיות שהוספת לשולחן הסידור",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "כדי להציג תגים חיים על תיקיות שנעצת לשולחן הסידור",
+            "To move, rename and recycle files once you review and agree": "כדי להעביר, לשנות שם ולשלוח לסל המיחזור לאחר הבדיקה והאישור שלך",
+            "To let your own agent suggest names and folders when you ask it to": "כדי לאפשר לסוכן המקומי שלך להציע שמות ותיקיות כשתבקש ממנו"
+          },
+          "pl": {
+            "Tidy": "Tidy",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "Porządkuje zagracone foldery za pomocą receptur, grup tematycznych, własnych reguł i Twojego agenta — z cofaniem jednym kliknięciem",
+            "Tidy up…": "Uporządkuj…",
+            "Spring clean…": "Wielkie porządki…",
+            "Tidy desks": "Biurka Tidy",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "Aby sprawdzać porządkowane pliki i foldery oraz umożliwić agentowi podgląd na żądanie",
+            "To check sibling folders and compare numbered copies with originals beside them": "Aby sprawdzać sąsiednie foldery i porównywać numerowane kopie z oryginałami obok",
+            "To check and sweep the folders you add to your Tidy Desk": "Aby sprawdzać i porządkować foldery dodane do Twojego biurka Tidy",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "Aby wyświetlać bieżące oznaczenia na folderach przypiętych do biurka Tidy",
+            "To move, rename and recycle files once you review and agree": "Aby przenosić, zmieniać nazwy i wysyłać pliki do Kosza po Twojej akceptacji",
+            "To let your own agent suggest names and folders when you ask it to": "Aby Twój agent mógł proponować nazwy i foldery, gdy go o to poprosisz"
+          },
+          "pt-BR": {
+            "Tidy": "Tidy",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "Organiza pastas bagunçadas com receitas inteligentes, grupos por assunto, regras próprias e seu agente, com Desfazer em um clique",
+            "Tidy up…": "Organizar…",
+            "Spring clean…": "Faxina geral…",
+            "Tidy desks": "Mesas do Tidy",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "Para examinar os arquivos e pastas escolhidos e deixar seu agente inspecioná-los quando você pedir",
+            "To check sibling folders and compare numbered copies with originals beside them": "Para verificar pastas vizinhas e comparar cópias numeradas com os originais ao lado",
+            "To check and sweep the folders you add to your Tidy Desk": "Para verificar e organizar as pastas adicionadas à sua mesa do Tidy",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "Para exibir selos em tempo real nas pastas fixadas na mesa do Tidy",
+            "To move, rename and recycle files once you review and agree": "Para mover, renomear e enviar arquivos à Lixeira após sua revisão e aprovação",
+            "To let your own agent suggest names and folders when you ask it to": "Para deixar seu agente local sugerir nomes e pastas quando você pedir"
+          },
+          "ru": {
+            "Tidy": "Tidy",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "Наводит порядок в папках с помощью умных рецептов, групп по темам, своих правил и вашего агента с отменой в один клик",
+            "Tidy up…": "Навести порядок…",
+            "Spring clean…": "Генеральная уборка…",
+            "Tidy desks": "Столы Tidy",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "Чтобы просматривать выбранные файлы и папки и показывать их вашему агенту по запросу",
+            "To check sibling folders and compare numbered copies with originals beside them": "Чтобы проверять соседние папки и сверять пронумерованные копии с оригиналами рядом",
+            "To check and sweep the folders you add to your Tidy Desk": "Чтобы проверять и прибирать папки, добавленные на стол Tidy",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "Чтобы показывать живые метки порядка на папках, закреплённых на столе Tidy",
+            "To move, rename and recycle files once you review and agree": "Чтобы перемещать, переименовывать и отправлять файлы в Корзину после вашей проверки",
+            "To let your own agent suggest names and folders when you ask it to": "Чтобы ваш агент мог предлагать имена и папки, когда вы попросите его"
+          },
+          "tr": {
+            "Tidy": "Tidy",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "Dağınık klasörleri akıllı tarifler, konu kümeleri, özel kurallar ve kendi ajanınızla tek tıkla Geri Al desteğiyle düzenler",
+            "Tidy up…": "Düzenle…",
+            "Spring clean…": "Detaylı temizlik…",
+            "Tidy desks": "Tidy masaları",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "Düzenlediğiniz dosya ve klasörleri incelemek ve istediğinizde ajanınızın göz atmasını sağlamak için",
+            "To check sibling folders and compare numbered copies with originals beside them": "Komşu klasörleri kontrol etmek ve numaralı kopyaları yanlarındaki asıllarıyla karşılaştırmak için",
+            "To check and sweep the folders you add to your Tidy Desk": "Tidy Masasına eklediğiniz klasörleri kontrol edip düzenlemek için",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "Tidy Masasına sabitlenen klasörlerde canlı düzenleme rozetleri göstermek için",
+            "To move, rename and recycle files once you review and agree": "Onayladıktan sonra dosyaları taşımak, yeniden adlandırmak ve Geri Dönüşüm Kutusuna göndermek için",
+            "To let your own agent suggest names and folders when you ask it to": "İstediğinizde yerel ajanınızın ad ve klasör önermesine izin vermek için"
+          },
+          "zh-CN": {
+            "Tidy": "整理台",
+            "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo": "通过智能方案、主题聚类、自定义规则与本地智能体整理凌乱文件夹，并支持一键撤销",
+            "Tidy up…": "整理…",
+            "Spring clean…": "大扫除…",
+            "Tidy desks": "整理台目录",
+            "To inspect the files and folders you tidy, and let your agent peek when asked": "用于检查待整理的文件和文件夹，并在你请求时让智能体查看内容",
+            "To check sibling folders and compare numbered copies with originals beside them": "用于识别同级文件夹，并将带编号的副本与旁边的原文件比对",
+            "To check and sweep the folders you add to your Tidy Desk": "用于检查并一键整理你添加到整理台的文件夹",
+            "To show live tidy badges on folders pinned to your Tidy Desk": "用于在固定到整理台的文件夹上显示实时整理徽标",
+            "To move, rename and recycle files once you review and agree": "在你预览并确认后移动、重命名文件或将其移至回收站",
+            "To let your own agent suggest names and folders when you ask it to": "在你请求时让本地智能体为文件建议名称和归类文件夹"
+          }
+        }
+      },
+      "date": "2026-12-28T18:17:58.133Z",
+      "size": 108570,
+      "sha256": "5129d500c2de244243df74379e480f3936998c7f56d1f210480a90a8994ba4a0"
+    }
+  ]
+}
