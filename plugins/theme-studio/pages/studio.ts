@@ -27,7 +27,7 @@ export interface Side {
     opens?(): Promise<void>;
     /** What stands on it now. */
     blocks(): Content;
-    /** Has the look have what is called so on it, after somebody has found it by a word. */
+    /** Shows what is called so there, after somebody has found it by a word: an effect goes on the look then. */
     shows?(id: string): Promise<void>;
 }
 

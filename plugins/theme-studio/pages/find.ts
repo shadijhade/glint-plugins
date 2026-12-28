@@ -6,6 +6,7 @@ import { EFFECTS } from "../making/effects.ts";
 import { say } from "../words.ts";
 import { bare } from "./background/small.ts";
 import { BEGINNINGS } from "./beginnings.ts";
+import { OWN_ICONS } from "./own-icons.ts";
 import type { Side, Studio, Tab } from "./studio.ts";
 
 /** How many options are shown at once, and how many small windows. */
@@ -61,6 +62,12 @@ export function find(studio: Studio): Side {
             more,
             opens: () => opens(studio),
         })),
+        {
+            label: say("Your own icons"),
+            icon: "image-up",
+            more: `${say("Folders")} ${say("Files")} SVG`,
+            opens: () => studio.go("files", OWN_ICONS),
+        },
     ];
 
     const effects = EFFECTS.map(({ id, label, detail, make }): Thing => ({

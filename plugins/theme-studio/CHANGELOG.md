@@ -1,3 +1,11 @@
+## 1.7.0
+
+- Your own SVG files can be the icons of folders and files: **Your own**, in **Files**. Choose a file for one of the 27
+  icons, or drop a whole set. Each file goes by its name then, such as `folder.svg`, `folder-music.svg` or
+  `file-image.svg`, and one that ends in `-dark` or `-light` is for that side alone
+- An SVG file that can't be used says why: there can be no texts, pictures or patterns in it
+- Drawings from files that a theme would have no room for are refused at once, and not only when you save it
+
 ## 1.6.1
 
 - Settings are at the foot of the sidebar in all pictures of the window, as in Glint, and **Your agent** can draw a sign

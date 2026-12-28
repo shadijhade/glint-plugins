@@ -1,8 +1,9 @@
-// The tab "Files": the rows and the tiles that they are in, and their icons.
+// The tab "Files": the rows and the tiles that they are in, their icons, and the person's own drawings for those.
 
 import { say } from "../words.ts";
 import { filesCorner, filesNear, iconsNear } from "./background/near-files.ts";
 import { near } from "./background/views.ts";
+import { OWN_ICONS, ownIcons } from "./own-icons.ts";
 import type { Side, Studio } from "./studio.ts";
 import { type Kind, shelved } from "./ways.ts";
 
@@ -56,7 +57,11 @@ const ICONS: Kind = {
 };
 
 export const files = (studio: Studio): Side =>
-    shelved(studio, [
-        { kind: FILES, label: () => say("Rows and tiles"), sections: ["file-look"] },
-        { kind: ICONS, label: () => say("Icons"), sections: ["icons"] },
-    ]);
+    shelved(
+        studio,
+        [
+            { kind: FILES, label: () => say("Rows and tiles"), sections: ["file-look"] },
+            { kind: ICONS, label: () => say("Icons"), sections: ["icons"] },
+        ],
+        { id: OWN_ICONS, label: () => say("Your own"), side: ownIcons(studio) },
+    );

@@ -42,6 +42,9 @@ once, and every step can be taken back.
   that nobody has seen before. They can float, drift, glow or pass by.
 - **Shapes**, **Files** and **Header** show each option as a small window first: round or square, of paper or of glass. Or
   press **Point at a part**, and then any part of the window.
+- **Your own icons.** An SVG file of yours can stand for all folders, for Music alone, or for pictures, code and other
+  kinds of files. Drop a whole set, and each file goes where its name says: `folder.svg`, `folder-music.svg`,
+  `file-image.svg`.
 - **Right-click any look** to take one part of it alone: only its colors, its folders, its header.
 - In the **Garden**, your look has children, alone or with a second parent. Breed the one that you like best, and it has
   children of its own.

@@ -6,6 +6,7 @@ import { dressed } from "../../making/drawn/dressed.ts";
 import { isAlike, type Pad, padIn as padOfDrawing, svgOf } from "../../making/pixels.ts";
 import { styleOf, type Theme, withStyle } from "../../making/theme.ts";
 import { say } from "../../words.ts";
+import { FILES, FOLDERS, type Icon } from "../icons.ts";
 
 /** What is on the pad, and the name that a look has it by. It stays the same drawing whatever is changed on it. */
 export interface Drawing {
@@ -25,29 +26,8 @@ interface Sticker {
 /** What is on every folder, and what is in the title bar in place of Glint's own mark. */
 type Sign = "folderSign" | "emblem";
 
-/** The icons that a drawing can take the place of. */
-export const ICONS: readonly { name: string; label: string }[] = [
-    { name: "folder", label: "Folders" },
-    { name: "file", label: "All files" },
-    { name: "file-image", label: "Pictures" },
-    { name: "file-video", label: "Videos" },
-    { name: "file-audio", label: "Music" },
-    { name: "file-text", label: "Texts" },
-    { name: "file-sheet", label: "Tables" },
-    { name: "file-slides", label: "Slides" },
-    { name: "file-book", label: "Books" },
-    { name: "file-archive", label: "Archives" },
-    { name: "file-code", label: "Code" },
-    { name: "file-data", label: "Data" },
-    { name: "file-script", label: "Scripts" },
-    { name: "file-settings", label: "Settings" },
-    { name: "file-font", label: "Fonts" },
-    { name: "file-database", label: "Databases" },
-    { name: "file-disc", label: "Disc images" },
-    { name: "file-key", label: "Keys" },
-    { name: "file-link", label: "Shortcuts" },
-    { name: "file-app", label: "Apps" },
-];
+/** The icons that a drawing of the pad can take the place of. */
+export const ICONS: readonly Icon[] = [FOLDERS[0], ...FILES];
 
 /** What the names begin with that drawings of the pad have in a look. */
 const DRAWN = "drawn-";
@@ -213,8 +193,20 @@ export function withIcon(theme: Theme, drawing: Drawing, icon?: string): Theme {
         withDrawings(theme, ([name]) => !before.includes(name)),
         drawing,
     );
-    const { [drawing.name]: svg, ...others } = drawingsOf(bare);
-    return swept(icon ? withStyle(bare, { drawings: { ...others, [drawing.name]: svg, [icon]: svg } }) : bare);
+    return icon ? withIconOf(bare, icon, drawingsOf(bare)[drawing.name]) : swept(bare);
+}
+
+/** What a look can call its drawings for an icon: the one for both sides, and those for one alone. */
+const namesFor = (icon: string): string[] => [icon, `${icon}-light`, `${icon}-dark`];
+
+/** Whether `theme` has a drawing in the place of the icon that is called `icon`. */
+export const hasIcon = (theme: Theme, icon: string): boolean =>
+    namesFor(icon).some((name) => name in drawingsOf(theme));
+
+/** `theme` with the drawing `svg` in the place of the icon that is called `icon`, or with Glint's own there. */
+export function withIconOf(theme: Theme, icon: string, svg?: string): Theme {
+    const bare = withDrawings(theme, ([name]) => !namesFor(icon).includes(name));
+    return swept(svg ? withStyle(bare, { drawings: { ...drawingsOf(bare), [icon]: svg } }) : bare);
 }
 
 /** How plain a pattern is, which stands behind the names of the files. */

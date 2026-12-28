@@ -124,7 +124,14 @@ export function ways({ work, given }: Studio, { id, of, ways, picture, detail }:
     };
 }
 
-/** A tab within a page: the ways of one part, and under them what Glint itself has for it. */
+/** A tab within a page. */
+export interface Within {
+    readonly id: string;
+    label(): string;
+    readonly side: Side;
+}
+
+/** One with the ways of a part, and under them what Glint itself has for it. */
 export interface Shelf {
     readonly kind: Kind;
     label(): string;
@@ -133,27 +140,36 @@ export interface Shelf {
     readonly sections: readonly Parameters<typeof looks.section>[0][];
 }
 
-/** A page with a tab for each of `shelves`. */
-export function shelved(studio: Studio, shelves: readonly Shelf[]): Side {
-    const all = shelves.map((shelf) => ({ ...shelf, id: shelf.kind.id, six: ways(studio, shelf.kind) }));
+/** What the tab of a shelf shows. */
+function sideOf(studio: Studio, { kind, below, sections }: Shelf): Side {
+    const six = ways(studio, kind);
+    return {
+        opens: six.opens,
+        blocks: () => [six.blocks(), below?.(studio), sections.map((section) => looks.section(section))],
+    };
+}
+
+/** A page with a tab for each of `shelves`, and `others` after those. */
+export function shelved(studio: Studio, shelves: readonly Shelf[], ...others: readonly Within[]): Side {
+    const first = shelves.map((shelf) => ({ id: shelf.kind.id, label: shelf.label, side: sideOf(studio, shelf) }));
+    const all: readonly Within[] = [...first, ...others];
     let [open] = all;
 
     async function go(id: string): Promise<void> {
         open = all.find((one) => one.id === id) ?? open;
-        await open.six.opens();
+        await open.side.opens?.();
     }
 
     return {
-        opens: () => open.six.opens(),
+        opens: () => go(open.id),
+        shows: go,
         blocks: (): Content => [
             ui.tabs(
                 open.id,
                 all.map(({ id, label }) => ({ value: id, label: label() })),
                 go,
             ),
-            open.six.blocks(),
-            open.below?.(studio),
-            open.sections.map((section) => looks.section(section)),
+            open.side.blocks(),
         ],
     };
 }
