@@ -1,0 +1,332 @@
+{
+    "$schema": "../../sdk/plugin.schema.json",
+    "glint": "1.0",
+    "name": "Font Desk",
+    "version": "1.0.0",
+    "description": "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison",
+    "author": "Glint",
+    "license": "MIT",
+    "categories": ["pictures", "documents", "developer"],
+    "main": "main.ts",
+    "previews": [
+        {
+            "label": "Font",
+            "call": "preview",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        }
+    ],
+    "thumbnails": [
+        {
+            "call": "thumbnail",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        }
+    ],
+    "columns": [
+        {
+            "label": "Family",
+            "call": "family",
+            "kind": "text",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        },
+        {
+            "label": "Style",
+            "call": "style",
+            "kind": "text",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        },
+        {
+            "label": "Weight",
+            "call": "weight",
+            "kind": "number",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        },
+        {
+            "label": "Glyphs",
+            "call": "glyphs",
+            "kind": "number",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        },
+        {
+            "label": "License",
+            "call": "license",
+            "kind": "text",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        },
+        {
+            "label": "Variable",
+            "call": "variable",
+            "kind": "yesno",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"]
+        }
+    ],
+    "marks": [
+        {
+            "call": "badges"
+        }
+    ],
+    "commands": [
+        {
+            "label": "Compare fonts…",
+            "call": "compare",
+            "scope": "both",
+            "kinds": "any",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"],
+            "icon": "columns-2"
+        },
+        {
+            "label": "Font specimen poster…",
+            "call": "poster",
+            "kinds": "files",
+            "atMost": 1,
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"],
+            "icon": "file-image"
+        },
+        {
+            "label": "Audit & CSS sheet…",
+            "call": "audit",
+            "scope": "both",
+            "kinds": "any",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"],
+            "icon": "code"
+        },
+        {
+            "label": "Organize fonts…",
+            "call": "organize",
+            "scope": "both",
+            "kinds": "any",
+            "types": ["ttf", "otf", "ttc", "otc", "woff", "woff2"],
+            "icon": "folder-tree"
+        }
+    ],
+    "places": [
+        {
+            "label": "Font Desk",
+            "call": "desk",
+            "icon": "type"
+        }
+    ],
+    "search": [
+        {
+            "label": "Font Desk",
+            "call": "fonts",
+            "keyword": "font"
+        }
+    ],
+    "may": [
+        {
+            "read": "shown",
+            "why": "To draw vector font thumbnails, columns and badges in open folders"
+        },
+        {
+            "read": "chosen",
+            "why": "To preview, compare, audit and organize the fonts you choose"
+        },
+        {
+            "read": "beside",
+            "why": "To sort selected font files into family folders beside them"
+        },
+        {
+            "read": "picked",
+            "why": "To browse and search the font folders you add to Font Desk"
+        },
+        {
+            "write": "beside",
+            "why": "To save specimen posters and @font-face stylesheets beside your fonts"
+        },
+        {
+            "plan": true,
+            "why": "To rename or sort fonts into family folders once you agree"
+        }
+    ],
+    "words": {
+        "ar": {
+            "Font Desk": "مكتب الخطوط",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "يعاين خطوط TTF وOTF وTTC وWOFF وWOFF2 بمصغّرات متجهية حقيقية ونماذج حيّة وخرائط رموز وCSS ومقارنة",
+            "Font": "خط",
+            "Family": "العائلة",
+            "Style": "النمط",
+            "Weight": "السُمك",
+            "Glyphs": "الرموز",
+            "License": "الرخصة",
+            "Variable": "متغيّر",
+            "Compare fonts…": "مقارنة الخطوط…",
+            "Font specimen poster…": "ملصق نموذج خط…",
+            "Audit & CSS sheet…": "فحص وملف CSS…",
+            "Organize fonts…": "تنظيم الخطوط…",
+            "To draw vector font thumbnails, columns and badges in open folders": "لرسم مصغّرات الخطوط المتجهية والأعمدة والشارات في المجلدات المفتوحة",
+            "To preview, compare, audit and organize the fonts you choose": "لمعاينة الخطوط التي تختارها ومقارنتها وفحصها وتنظيمها",
+            "To sort selected font files into family folders beside them": "لفرز ملفات الخطوط المحددة داخل مجلدات العائلات بجانبها",
+            "To browse and search the font folders you add to Font Desk": "لتصفح مجلدات الخطوط التي تضيفها إلى مكتب الخطوط والبحث فيها",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "لحفظ ملصقات النماذج وملفات @font-face بجانب خطوطك",
+            "To rename or sort fonts into family folders once you agree": "لإعادة تسمية الخطوط أو فرزها في مجلدات العائلات بعد موافقتك"
+        },
+        "de": {
+            "Font Desk": "Font Desk",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "Zeigt TTF-, OTF-, TTC-, WOFF- und WOFF2-Schriften mit echten Vektor-Vorschaubildern, Live-Schriftproben, Glyphen, CSS und Vergleich",
+            "Font": "Schrift",
+            "Family": "Familie",
+            "Style": "Schnitt",
+            "Weight": "Stärke",
+            "Glyphs": "Glyphen",
+            "License": "Lizenz",
+            "Variable": "Variabel",
+            "Compare fonts…": "Schriften vergleichen…",
+            "Font specimen poster…": "Schriftmuster-Poster…",
+            "Audit & CSS sheet…": "Prüfung & CSS-Datei…",
+            "Organize fonts…": "Schriften ordnen…",
+            "To draw vector font thumbnails, columns and badges in open folders": "Um Vektor-Vorschaubilder, Spalten und Abzeichen in offenen Ordnern darzustellen",
+            "To preview, compare, audit and organize the fonts you choose": "Um gewählte Schriften anzuzeigen, zu vergleichen, zu prüfen und zu ordnen",
+            "To sort selected font files into family folders beside them": "Um gewählte Schriftdateien daneben in Familienordner zu sortieren",
+            "To browse and search the font folders you add to Font Desk": "Um die zu Font Desk hinzugefügten Schriftordner zu durchsuchen",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "Um Schriftmuster-Poster und @font-face-Dateien neben deinen Schriften zu speichern",
+            "To rename or sort fonts into family folders once you agree": "Um Schriften nach deiner Zustimmung umzubenennen oder in Familienordner zu sortieren"
+        },
+        "es": {
+            "Font Desk": "Font Desk",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "Previsualiza fuentes TTF, OTF, TTC, WOFF y WOFF2 con miniaturas vectoriales reales, muestras en vivo, glifos, CSS y comparación",
+            "Font": "Fuente",
+            "Family": "Familia",
+            "Style": "Estilo",
+            "Weight": "Peso",
+            "Glyphs": "Glifos",
+            "License": "Licencia",
+            "Variable": "Variable",
+            "Compare fonts…": "Comparar fuentes…",
+            "Font specimen poster…": "Póster de muestra…",
+            "Audit & CSS sheet…": "Auditoría y hoja CSS…",
+            "Organize fonts…": "Organizar fuentes…",
+            "To draw vector font thumbnails, columns and badges in open folders": "Para dibujar miniaturas vectoriales, columnas e insignias en carpetas abiertas",
+            "To preview, compare, audit and organize the fonts you choose": "Para previsualizar, comparar, auditar y organizar las fuentes que elijas",
+            "To sort selected font files into family folders beside them": "Para clasificar las fuentes seleccionadas en carpetas por familia junto a ellas",
+            "To browse and search the font folders you add to Font Desk": "Para explorar y buscar en las carpetas de fuentes añadidas a Font Desk",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "Para guardar pósteres de muestra y hojas @font-face junto a tus fuentes",
+            "To rename or sort fonts into family folders once you agree": "Para renombrar u ordenar fuentes en carpetas por familia tras tu confirmación"
+        },
+        "he": {
+            "Font Desk": "שולחן גופנים",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "מציג תצוגה מקדימה לגופני TTF, OTF, TTC, WOFF ו-WOFF2 עם תמונות ממוזערות וקטוריות, דוגמאות חיות, מפות גליפים, CSS והשוואה",
+            "Font": "גופן",
+            "Family": "משפחה",
+            "Style": "סגנון",
+            "Weight": "משקל",
+            "Glyphs": "גליפים",
+            "License": "רישיון",
+            "Variable": "משתנה",
+            "Compare fonts…": "השוואת גופנים…",
+            "Font specimen poster…": "כרזת דוגמת גופן…",
+            "Audit & CSS sheet…": "בדיקה וגיליון CSS…",
+            "Organize fonts…": "סידור גופנים…",
+            "To draw vector font thumbnails, columns and badges in open folders": "כדי לצייר תמונות ממוזערות וקטוריות, עמודות ותגים בתיקיות פתוחות",
+            "To preview, compare, audit and organize the fonts you choose": "כדי להציג, להשוות, לבדוק ולסדר את הגופנים שבחרת",
+            "To sort selected font files into family folders beside them": "כדי למיין קובצי גופנים שנבחרו לתיקיות משפחה לצדם",
+            "To browse and search the font folders you add to Font Desk": "כדי לעיין ולחפש בתיקיות הגופנים שהוספת לשולחן הגופנים",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "כדי לשמור כרזות דוגמה וקובצי @font-face לצד הגופנים שלך",
+            "To rename or sort fonts into family folders once you agree": "כדי לשנות שמות או למיין גופנים לתיקיות משפחה לאחר אישורך"
+        },
+        "pl": {
+            "Font Desk": "Font Desk",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "Podgląd czcionek TTF, OTF, TTC, WOFF i WOFF2 z wektorowymi miniaturami, żywymi próbkami, mapą glifów, CSS i porównaniem",
+            "Font": "Czcionka",
+            "Family": "Rodzina",
+            "Style": "Styl",
+            "Weight": "Grubość",
+            "Glyphs": "Glify",
+            "License": "Licencja",
+            "Variable": "Zmienna",
+            "Compare fonts…": "Porównaj czcionki…",
+            "Font specimen poster…": "Plakat próbki czcionki…",
+            "Audit & CSS sheet…": "Audyt i arkusz CSS…",
+            "Organize fonts…": "Uporządkuj czcionki…",
+            "To draw vector font thumbnails, columns and badges in open folders": "Aby rysować wektorowe miniatury, kolumny i oznaczenia w otwartych folderach",
+            "To preview, compare, audit and organize the fonts you choose": "Aby przeglądać, porównywać, sprawdzać i porządkować wybrane czcionki",
+            "To sort selected font files into family folders beside them": "Aby sortować wybrane pliki czcionek do folderów rodzin obok nich",
+            "To browse and search the font folders you add to Font Desk": "Aby przeglądać i przeszukiwać foldery czcionek dodane do Font Desk",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "Aby zapisywać plakaty próbek i arkusze @font-face obok czcionek",
+            "To rename or sort fonts into family folders once you agree": "Aby zmieniać nazwy lub sortować czcionki do folderów rodzin po akceptacji"
+        },
+        "pt-BR": {
+            "Font Desk": "Font Desk",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "Pré-visualiza fontes TTF, OTF, TTC, WOFF e WOFF2 com miniaturas vetoriais reais, amostras ao vivo, glifos, CSS e comparação",
+            "Font": "Fonte",
+            "Family": "Família",
+            "Style": "Estilo",
+            "Weight": "Peso",
+            "Glyphs": "Glifos",
+            "License": "Licença",
+            "Variable": "Variável",
+            "Compare fonts…": "Comparar fontes…",
+            "Font specimen poster…": "Pôster de amostra…",
+            "Audit & CSS sheet…": "Auditoria e CSS…",
+            "Organize fonts…": "Organizar fontes…",
+            "To draw vector font thumbnails, columns and badges in open folders": "Para desenhar miniaturas vetoriais, colunas e selos nas pastas abertas",
+            "To preview, compare, audit and organize the fonts you choose": "Para visualizar, comparar, auditar e organizar as fontes escolhidas",
+            "To sort selected font files into family folders beside them": "Para organizar fontes selecionadas em pastas de família ao lado delas",
+            "To browse and search the font folders you add to Font Desk": "Para navegar e pesquisar nas pastas de fontes adicionadas ao Font Desk",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "Para salvar pôsteres de amostra e folhas @font-face ao lado das fontes",
+            "To rename or sort fonts into family folders once you agree": "Para renomear ou organizar fontes em pastas de família após aprovação"
+        },
+        "ru": {
+            "Font Desk": "Font Desk",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "Просмотр шрифтов TTF, OTF, TTC, WOFF и WOFF2 с векторными миниатюрами, живыми образцами, картой глифов, CSS и сравнением",
+            "Font": "Шрифт",
+            "Family": "Семейство",
+            "Style": "Начертание",
+            "Weight": "Насыщенность",
+            "Glyphs": "Глифы",
+            "License": "Лицензия",
+            "Variable": "Вариативный",
+            "Compare fonts…": "Сравнить шрифты…",
+            "Font specimen poster…": "Постер образца шрифта…",
+            "Audit & CSS sheet…": "Аудит и файл CSS…",
+            "Organize fonts…": "Разложить шрифты…",
+            "To draw vector font thumbnails, columns and badges in open folders": "Чтобы рисовать векторные миниатюры, столбцы и метки в открытых папках",
+            "To preview, compare, audit and organize the fonts you choose": "Чтобы просматривать, сравнивать, проверять и раскладывать выбранные шрифты",
+            "To sort selected font files into family folders beside them": "Чтобы раскладывать выбранные шрифты по папкам семейств рядом с ними",
+            "To browse and search the font folders you add to Font Desk": "Чтобы просматривать и искать шрифты в папках, добавленных в Font Desk",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "Чтобы сохранять постеры образцов и файлы @font-face рядом со шрифтами",
+            "To rename or sort fonts into family folders once you agree": "Чтобы переименовывать или раскладывать шрифты по папкам семейств после подтверждения"
+        },
+        "tr": {
+            "Font Desk": "Font Desk",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "TTF, OTF, TTC, WOFF ve WOFF2 yazı tiplerini gerçek vektör küçük resimler, canlı örnekler, glif haritaları, CSS ve karşılaştırma ile gösterir",
+            "Font": "Yazı tipi",
+            "Family": "Aile",
+            "Style": "Stil",
+            "Weight": "Kalınlık",
+            "Glyphs": "Glifler",
+            "License": "Lisans",
+            "Variable": "Değişken",
+            "Compare fonts…": "Yazı tiplerini karşılaştır…",
+            "Font specimen poster…": "Yazı tipi örnek posteri…",
+            "Audit & CSS sheet…": "Denetim ve CSS dosyası…",
+            "Organize fonts…": "Yazı tiplerini düzenle…",
+            "To draw vector font thumbnails, columns and badges in open folders": "Açık klasörlerde vektör küçük resimler, sütunlar ve rozetler çizmek için",
+            "To preview, compare, audit and organize the fonts you choose": "Seçtiğiniz yazı tiplerini önizlemek, karşılaştırmak, denetlemek ve düzenlemek için",
+            "To sort selected font files into family folders beside them": "Seçili yazı tipi dosyalarını yanlarındaki aile klasörlerine ayırmak için",
+            "To browse and search the font folders you add to Font Desk": "Font Desk'e eklediğiniz yazı tipi klasörlerinde gezinmek ve aramak için",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "Örnek posterleri ve @font-face stil dosyalarını yazı tiplerinizin yanına kaydetmek için",
+            "To rename or sort fonts into family folders once you agree": "Onayladığınızda yazı tiplerini yeniden adlandırmak veya aile klasörlerine ayırmak için"
+        },
+        "zh-CN": {
+            "Font Desk": "字体台",
+            "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison": "为 TTF、OTF、TTC、WOFF 与 WOFF2 字体提供真实矢量缩略图、实时字样预览、字形表、CSS 与多字体对比",
+            "Font": "字体",
+            "Family": "字体家族",
+            "Style": "字重样式",
+            "Weight": "字重",
+            "Glyphs": "字形数",
+            "License": "许可证",
+            "Variable": "可变字体",
+            "Compare fonts…": "对比字体…",
+            "Font specimen poster…": "导出字样海报…",
+            "Audit & CSS sheet…": "检查与生成 CSS…",
+            "Organize fonts…": "整理字体…",
+            "To draw vector font thumbnails, columns and badges in open folders": "用于在打开的文件夹中绘制矢量字体缩略图、列信息与徽标",
+            "To preview, compare, audit and organize the fonts you choose": "用于预览、对比、检查和整理你选择的字体",
+            "To sort selected font files into family folders beside them": "用于将选中的字体文件按家族归入旁边的子文件夹",
+            "To browse and search the font folders you add to Font Desk": "用于浏览和搜索你添加到字体台的字体文件夹",
+            "To save specimen posters and @font-face stylesheets beside your fonts": "用于在字体文件旁保存字样海报和 @font-face 样式表",
+            "To rename or sort fonts into family folders once you agree": "在你确认后重命名字体或按家族整理到文件夹"
+        }
+    }
+}
