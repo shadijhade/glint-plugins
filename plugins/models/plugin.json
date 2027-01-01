@@ -7,7 +7,7 @@
   "author": "Glint",
   "license": "MIT",
   "categories": ["pictures", "documents"],
-  "native": { "exe": "glint-models.exe", "sig": "" },
+  "native": { "exe": "glint-models.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyemtrWHZiNUdobjFKa2xueXdTMWZjQ1g1bTdicnhQRGY5Qmd0ajFTdnFUaE95UUlRczlWaFJpU2FDUjVtL3lINmN0OU9hdzcwT0hwSjRWU0prOXZMZmdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODM3ODI5CWZpbGU6bW9kZWxzL2dsaW50LW1vZGVscy5leGVAMi4wLjAKcHBmdk5SS2RIN1ZjWnpmRTJKS3IxTU1JaWNJYTlEWjFodmJ1MVlydjMyWmxGMm5FWTJZVGFxVUJSNXVNa0xrZW1OUEhNR0ZSQVlpUGNmMGVFQzZVQ3c9PQo=" },
   "commands": [
     {
       "label": "Convert…",
