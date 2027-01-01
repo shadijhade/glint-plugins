@@ -4,7 +4,8 @@ This repository has the plugins of Glint's marketplace, and what checks them and
 Windows.
 
 - `plugins/<id>` is a plugin each. `plugin.json` says what it adds to Glint and what its code may do, and `main.ts` is the code.
-  The code of `theme-studio` is a program instead (`native` in `plugin.json`), which is made in Glint: `crates/glint-studio` there.
+  The code of `theme-studio`, `font-desk` and `models` is a program instead (`native` in `plugin.json`), which is made in Glint:
+  `crates/glint-studio` and `crates/plugins` there.
 - `sdk` is the module `glint` that plugins import, with the check. It is a copy of what is in Glint: change nothing in it.
 - `tools` looks at what is sent in, and makes the releases, the marketplace's list and the page on the web (`site`).
 - `ADVANCED.md` says how a large plugin is planned, laid out, tested and sent in.

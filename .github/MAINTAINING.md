@@ -53,17 +53,29 @@ once you have read that much. If it is too much to read, ask for a smaller first
 What to turn down is in [the guide](../GUIDE.md#what-is-turned-down). A plugin that you turn down: close its pull request and its form,
 and say why.
 
-## A new version of the Theme Studio
+## A new version of a plugin that is a program
 
-Its code is a program, `glint-theme-studio.exe`, which is made in Glint (`crates/glint-studio`). Glint runs it only while the
-signature in `plugin.json` holds, which goes for the program, the plugin's name and its version. In the folder with Glint's code:
+The code of some of Glint's own plugins is a program, which is made in Glint:
 
-1. `cargo build --release --locked -p glint-studio`, then `npm run check-imports -- target/release/glint-theme-studio.exe`.
-2. Copy the program into `plugins/theme-studio` here, and give `plugin.json` a higher `version`.
-3. `node scripts/sign-plugin.mjs <this repository>/plugins/theme-studio` writes the signature, with the key that signs Glint's
-   updates. This comes last: after any change to the program or the version it has to be done again.
-4. `deno task check theme-studio` here. It looks at all but the signature, which Glint itself checks: try it in Glint with
-   `deno task try theme-studio` before you push.
+| Plugin | Its code in Glint | Its program |
+| :--- | :--- | :--- |
+| `theme-studio` | `crates/glint-studio` | `glint-theme-studio.exe` |
+| `font-desk` | `crates/plugins/font-desk` | `glint-font-desk.exe` |
+| `models` | `crates/plugins/models` | `glint-models.exe` |
+
+Glint runs it only while the signature in `plugin.json` holds, which goes for the program, the plugin's name and its version. GitHub
+builds and signs it, as it does Glint itself, so nobody needs the key. For Font Desk, in the folder with Glint's code:
+
+1. Once the change is on Glint's `master`: `gh workflow run plugins.yml --ref master -f plugins="font-desk@2.0.1"`, with the plugin's
+   new version. It waits until CI has passed on that commit.
+2. Give `plugins/font-desk/plugin.json` here the same `version`, and then
+   `node scripts/plugin-programs.mjs take <the run's number> <this repository>`. It puts the program and its signature into the folder.
+3. When the program's crates have changed, write the texts of their licenses anew:
+   `cargo about generate -m crates/plugins/font-desk/Cargo.toml -c about.toml crates/glint-plugin/about.hbs -o <this repository>/plugins/font-desk/LICENSES.md`.
+4. `deno task check font-desk` here. It looks at all but the signature, which Glint itself checks: try it in Glint with
+   `deno task try font-desk` before you push.
+
+To try one before that, sign a copy of its folder with a throwaway key: `node scripts/sign-plugin.mjs <folder> --dev`.
 
 `glint` in `plugin.json` names the first Glint that has what the program asks for, so it is raised with what it needs.
 
