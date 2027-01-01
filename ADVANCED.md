@@ -9,8 +9,8 @@ Plugins of that size are here already. These files show how they do the hard par
 | For | Look at |
 | :--- | :--- |
 | One page that leads to another, and back | [`desk.ts`](plugins/servers/pages/desk.ts) in Servers & Buckets |
-| Many tabs, a file for each | [`studio.ts`](plugins/theme-studio/pages/studio.ts) in Theme Studio |
-| Ten languages | [`words.ts`](plugins/theme-studio/words.ts) and [`words/`](plugins/theme-studio/words) there |
+| Many tabs, a file for each | [`studio.ts`](https://github.com/shadijhade/glint-plugins/blob/theme-studio-1.7.0/plugins/theme-studio/pages/studio.ts) in Theme Studio 1.7 |
+| Ten languages | [`words.ts`](plugins/git/words.ts) and [`words/`](plugins/git/words) in Git |
 | What is left on a server after a stop | [`leftovers.ts`](plugins/servers/leftovers.ts) in Servers & Buckets |
 | Readers of binary formats, and files larger than memory | [`readers/`](plugins/data-peek/readers) in Data Peek |
 | A server and a program that are made up for tests | [`made-s3.ts`](plugins/servers/test/made-s3.ts), [`repository.ts`](plugins/git/test/repository.ts) |
@@ -418,7 +418,7 @@ test("it speaks German", async () => {
 - **Several pages in one:** keep a list of functions, each a page, and show the last. "Back" or "Cancel" takes one away and has
   `keys: "Escape"`. [`desk.ts`](plugins/servers/pages/desk.ts) does it in thirty lines.
 - **Several sides of one thing:** `ui.tabs` first on the page, and a file for each tab.
-  [`studio.ts`](plugins/theme-studio/pages/studio.ts) has ten of them.
+  [`studio.ts`](https://github.com/shadijhade/glint-plugins/blob/theme-studio-1.7.0/plugins/theme-studio/pages/studio.ts) has ten of them.
 - **Two functions can overlap:** a page that is shown while the command's own function goes on can be used already. When an answer
   arrives, look whether it is still wanted, and throw it away if not:
 
@@ -570,7 +570,7 @@ Look for these yourself. A reviewer does:
 
 - A right in `may` that nothing needs
 - A sentence without its translation, or with another spelling there: it is simply said in English. Compare each `say("…")` in the code
-  with the files in `words/`. [A test](plugins/theme-studio/test/words.test.ts) can see to it that all languages have the same ones
+  with the files in `words/`. [A test](https://github.com/shadijhade/glint-plugins/blob/theme-studio-1.7.0/plugins/theme-studio/test/words.test.ts) can see to it that all languages have the same ones
 - Code that nothing calls, and a `console.log` that was left
 - A README that says something else than the plugin does
 - How any of it looks, and how fast it is with real files

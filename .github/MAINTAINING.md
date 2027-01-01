@@ -53,6 +53,20 @@ once you have read that much. If it is too much to read, ask for a smaller first
 What to turn down is in [the guide](../GUIDE.md#what-is-turned-down). A plugin that you turn down: close its pull request and its form,
 and say why.
 
+## A new version of the Theme Studio
+
+Its code is a program, `glint-theme-studio.exe`, which is made in Glint (`crates/glint-studio`). Glint runs it only while the
+signature in `plugin.json` holds, which goes for the program, the plugin's name and its version. In the folder with Glint's code:
+
+1. `cargo build --release --locked -p glint-studio`, then `npm run check-imports -- target/release/glint-theme-studio.exe`.
+2. Copy the program into `plugins/theme-studio` here, and give `plugin.json` a higher `version`.
+3. `node scripts/sign-plugin.mjs <this repository>/plugins/theme-studio` writes the signature, with the key that signs Glint's
+   updates. This comes last: after any change to the program or the version it has to be done again.
+4. `deno task check theme-studio` here. It looks at all but the signature, which Glint itself checks: try it in Glint with
+   `deno task try theme-studio` before you push.
+
+`glint` in `plugin.json` names the first Glint that has what the program asks for, so it is raised with what it needs.
+
 ## When a plugin does harm
 
 Write it into [`revoked.json`](../revoked.json), with a line that people read:
