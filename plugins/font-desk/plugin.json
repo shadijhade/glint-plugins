@@ -1,13 +1,13 @@
 {
     "$schema": "../../sdk/plugin.schema.json",
-    "glint": "1.0",
+    "glint": "1.3",
     "name": "Font Desk",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison",
     "author": "Glint",
     "license": "MIT",
     "categories": ["pictures", "documents", "developer"],
-    "main": "main.ts",
+    "native": { "exe": "glint-font-desk.exe", "sig": "" },
     "previews": [
         {
             "label": "Font",

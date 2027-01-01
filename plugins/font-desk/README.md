@@ -32,6 +32,6 @@ Open **Font Desk** in the sidebar to pin your font folders, drop files to compar
 
 ## Good to know
 
-- Runs 100% offline inside Glint's sandbox with zero external binaries.
+- Works offline: it reaches no server and starts no other program.
 - Uncompressed fonts up to 48 MB are supported (Grid thumbnails skip files above 20 MB to keep scrolling smooth). Cloud-only files are never downloaded automatically.
 - Static variable fonts render at their default axis coordinates; color bitmap/COLR layers render their base vector outlines.
