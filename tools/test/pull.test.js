@@ -91,6 +91,13 @@ test("a version that is out can't be sent again", (t) => {
     assert.deepEqual(sent({ ...pull, author: KEEPER }), [text]);
 });
 
+test("nobody but the owner sends in a program", (t) => {
+    const native = { exe: "word-count.exe", sig: "RWQ=" };
+    const pull = pulled(t, (_, plugin) => withFiles(plugin, later({ native })));
+    assert.match(sent(pull)[0], /^Only Glint's own plugins have a program for their code/);
+    assert.deepEqual(sent({ ...pull, author: KEEPER }), []);
+});
+
 test("a plugin that would be taken for another is refused", (t) => {
     const near = { ...pulled(t, (root) => pluginIn(root, "word-counts")), author: BOB };
     assert.match(sent(near, "word-counts")[0], /^It would be taken for the plugin "word-count"/);

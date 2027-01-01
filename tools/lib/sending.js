@@ -23,6 +23,11 @@ export function sendingFaults({ id, manifest, sender, keeper, published, manifes
         return [{ text: `There is a plugin called ${id} by somebody else. ${other}` }, ...faults];
     }
     if (out === undefined) faults.push(...likenessFaults(id, manifest, [...published.keys()], manifestOf));
+    // Nobody can read one, and Glint runs none that its own makers haven't signed.
+    if (manifest?.native !== undefined) {
+        const text = "Only Glint's own plugins have a program for their code. Send its code, with `main`";
+        faults.push({ text, file: "plugin.json" });
+    }
     if (/\bglint\b/i.test(manifest?.author ?? "")) {
         const text = `Its author can't be called ${JSON.stringify(manifest.author)}`;
         faults.push({ text, file: "plugin.json" });
