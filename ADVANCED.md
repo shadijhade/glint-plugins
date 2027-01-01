@@ -12,7 +12,7 @@ Plugins of that size are here already. These files show how they do the hard par
 | Many tabs, a file for each | [`studio.ts`](https://github.com/shadijhade/glint-plugins/blob/theme-studio-1.7.0/plugins/theme-studio/pages/studio.ts) in Theme Studio 1.7 |
 | Ten languages | [`words.ts`](plugins/git/words.ts) and [`words/`](plugins/git/words) in Git |
 | What is left on a server after a stop | [`leftovers.ts`](plugins/servers/leftovers.ts) in Servers & Buckets |
-| Readers of binary formats, and files larger than memory | [`readers/`](plugins/data-peek/readers) in Data Peek |
+| Readers of binary formats, and files larger than memory | [`readers/`](https://github.com/shadijhade/glint-plugins/tree/data-peek-1.2.1/plugins/data-peek/readers) in Data Peek 1.2 |
 | A server and a program that are made up for tests | [`made-s3.ts`](plugins/servers/test/made-s3.ts), [`repository.ts`](plugins/git/test/repository.ts) |
 
 If you have an assistant write it, [the guide has the words to begin with](GUIDE.md#with-a-coding-agent).

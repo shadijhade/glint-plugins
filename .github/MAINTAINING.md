@@ -60,6 +60,7 @@ The code of some of Glint's own plugins is a program, which is made in Glint:
 | Plugin | Its code in Glint | Its program |
 | :--- | :--- | :--- |
 | `theme-studio` | `crates/glint-studio` | `glint-theme-studio.exe` |
+| `data-peek` | `crates/plugins/data-peek` | `glint-data-peek.exe` |
 | `font-desk` | `crates/plugins/font-desk` | `glint-font-desk.exe` |
 | `models` | `crates/plugins/models` | `glint-models.exe` |
 
