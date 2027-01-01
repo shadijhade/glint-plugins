@@ -24,5 +24,5 @@ Good to know:
   can change both.
 - Repair makes the smallest surface that closes a hole. A thin sheet stays open, as nobody knows how thick it should be.
 - Surfaces that cut through each other aren't found, nor are walls too thin for a printer.
-- Models with more than about ten million triangles don't fit into a plugin's memory. Up to six million can be checked.
+- Models with more than about fifteen million triangles don't fit into a plugin's memory. Up to six million can be checked.
 - Files that are packed with Draco or Meshopt can't be read.
