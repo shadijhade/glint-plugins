@@ -1,3 +1,24 @@
+## 2.0.0
+
+The studio can make all that a theme can be in Glint 1.3, which it needs.
+
+- **Living window** is a page of its own: pictures that move behind the window, what drifts through its air, a look that goes
+  with the day, and another one in each kind of folder. Take a ready one, or put it together yourself
+- **Gradients** of several colors, in **Colors**, and the colors of code and of the map of a disk
+- Frames round the parts of the window, window buttons of your own, and more ways to cut corners, draw lines, shape tabs
+  and grind glass. All of it is there ready to choose
+- **Draw it yourself**: a pad with a brush, shapes, pixels and mirrors, for the background, a folder, an icon, a frame or a
+  button
+- Icons for places, for files of one extension, and for both halves of an open folder. A whole folder of SVGs comes in at
+  once
+- Several stickers can be held, moved and lined up together. They can swing, change between pictures, and go along as you
+  scroll
+- **How well it reads** looks at every time of the day and every kind of folder too, and puts right what is hard to read there
+- **Your agent** can do all of this as well
+- A theme's colors go along to Ghostty, Kitty and WezTerm too
+- The studio speaks Vietnamese, as a first draft
+- It is a program of its own now and no longer needs Deno. The looks that you made and your steps stay
+
 ## 1.7.0
 
 - Your own SVG files can be the icons of folders and files: **Your own**, in **Files**. Choose a file for one of the 27
