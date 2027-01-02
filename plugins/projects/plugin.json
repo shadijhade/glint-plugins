@@ -7,7 +7,7 @@
   "author": "Glint",
   "license": "MIT",
   "categories": ["developer", "places"],
-  "native": { "exe": "glint-projects.exe", "sig": "" },
+  "native": { "exe": "glint-projects.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyenY1K2hJcFNRcEU3aENGTEF6K1lndGlkY3IzRDFYci92RXJRd3RPcWJ0UU52RzVNdW1YUi9jR1pNM2RDaWdZYzdtZE0vY2RNazBpUlJqbXgvb0tuUVE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODgzODkxCWZpbGU6cHJvamVjdHMvZ2xpbnQtcHJvamVjdHMuZXhlQDIuMC4wCm1IMzB4Q1YzOEtiUlhrQ0kwd1RBdUMxTnlSMHA5SllodVpOVHAwRzhMTW41TlZrek5qQ1pBNWZuUjdTVGc5cVc1OHdZemFwZUZkK0hVNnBXdXJ2bEFnPT0K" },
   "commands": [
     { "label": "Free up space…", "call": "freeUp", "kinds": "folders", "scope": "both", "icon": "recycle" }
   ],
