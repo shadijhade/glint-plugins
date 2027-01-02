@@ -1,6 +1,6 @@
 {
     "$schema": "../../sdk/plugin.schema.json",
-    "glint": "1.3",
+    "glint": "1.3.2",
     "name": "Font Desk",
     "version": "2.0.0",
     "description": "Previews TTF, OTF, TTC, WOFF and WOFF2 fonts with real vector thumbnails, live specimens, glyph maps, CSS and comparison",

@@ -3,7 +3,7 @@
 - All of it is faster: a large model opens in less than half the time, and so do thumbnails, the check for printing, Repair and
   new files
 - Models take about half as much memory as before, so larger ones fit
-- It is a program of its own now and no longer needs Deno. It needs Glint 1.3. What you have set stays
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2. What you have set stays
 
 ## 1.3.1
 

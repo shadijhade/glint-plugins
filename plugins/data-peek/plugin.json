@@ -1,6 +1,6 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.3",
+  "glint": "1.3.2",
   "name": "Data Peek",
   "version": "2.0.0",
   "description": "Shows the tables of SQLite, Parquet and Arrow files, answers questions in SQL and converts to CSV and JSON",

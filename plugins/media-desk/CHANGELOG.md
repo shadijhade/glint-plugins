@@ -6,7 +6,7 @@
 - In "Cut…", a part stays as it was when a broken video doesn't say with which pictures it could begin, and the page says
   why in plain words
 - The first page comes sooner, also for many files at once
-- It is a program of its own now and no longer needs Deno. It needs Glint 1.3
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
 
 ## 1.3.1
 

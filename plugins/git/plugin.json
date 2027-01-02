@@ -1,6 +1,6 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.3",
+  "glint": "1.3.2",
   "name": "Git",
   "version": "2.0.0",
   "description": "Shows what has changed in a repository, commits it, and finds who changed a file and when",

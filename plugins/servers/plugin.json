@@ -1,6 +1,6 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.3",
+  "glint": "1.3.2",
   "name": "Servers & Buckets",
   "version": "2.0.0",
   "description": "Opens folders on servers: SFTP, WebDAV, and S3 as Amazon, Cloudflare and others have it",

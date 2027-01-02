@@ -1,6 +1,6 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.3",
+  "glint": "1.3.2",
   "name": "Models",
   "version": "2.0.0",
   "description": "Shows 3D models, converts them, checks them for 3D printing and saves pictures of them",

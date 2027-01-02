@@ -6,7 +6,7 @@
 - The newest of your earlier questions can be chosen. It looked as if it was chosen already, and nothing happened
 - The arrow under a mistake in a long line points at the right place
 - printf with %g writes 1e+20, which was 1e+2 before
-- It is a program of its own now and no longer needs Deno. It needs Glint 1.3. Your earlier questions stay, and so does the
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2. Your earlier questions stay, and so does the
   format that you chose last
 
 ## 1.2.1

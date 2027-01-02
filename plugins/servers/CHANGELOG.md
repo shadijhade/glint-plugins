@@ -6,7 +6,7 @@
 - When an S3 service gives a broken list, or one that never ends, the page says so in plain words
 - Pressing Escape twice no longer leads to an empty page
 - The pages come in about half the time, also for folders with thousands of files
-- It is a program of its own now and no longer needs Deno. It needs Glint 1.3
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
 
 ## 1.2.1
 
