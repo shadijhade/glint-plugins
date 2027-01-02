@@ -7,7 +7,7 @@
   "author": "Glint",
   "license": "MIT",
   "categories": ["developer", "documents"],
-  "native": { "exe": "glint-data-peek.exe", "sig": "" },
+  "native": { "exe": "glint-data-peek.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyenVGeHRaUzZuYUx1VmJwZWttK1lyS2N5cFhVYlNpQjFvK0c4RDhkdytDMGlXWUU2eER0dmo3cnpsVnRKTXBuN0NSbTVjakN2dDYvTERweGFFSDFITWdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODUzODUxCWZpbGU6ZGF0YS1wZWVrL2dsaW50LWRhdGEtcGVlay5leGVAMi4wLjAKaURkdUNrUVFBM1RLS0JSRElPQWdTeW5pUHRJTkNTaitoZURVZGFRVjkvOFArckFOekFTWmRVY2tHTzFmdzFDd2dSK2p3dC9CTHdvYy9pVDZMYWNCQ0E9PQo=" },
   "commands": [
     {
       "label": "Ask with SQL…",
