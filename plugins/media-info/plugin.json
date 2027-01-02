@@ -7,7 +7,7 @@
     "author": "Glint",
     "license": "MIT",
     "categories": ["media", "order"],
-    "native": { "exe": "glint-media-info.exe", "sig": "" },
+    "native": { "exe": "glint-media-info.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyempiTnBoUkthZStYYnpjenY5RHZFVy9oWVdZNW5LaTZtU3phaHFDOW9TK0pLOUx2b0kxb2EzMExkUjd4eDBKdXdZTXo4NjNHQ0s2dDdPNzgzTEdKR3d3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODgzODkxCWZpbGU6bWVkaWEtaW5mby9nbGludC1tZWRpYS1pbmZvLmV4ZUAyLjAuMApUdXlidTRKdUNveDlpM2NkSjlWcWFlRk5weUQ2MW0yS0tsMEhzQm9FR2NvdS9vLzJ5dmIybCs1TFhvMUdrbjdvNEtqUC9Fd2xsZG5oKzA3NmNOUTJBdz09Cg==" },
     "previews": [
         {
             "label": "Media Info",
