@@ -8,12 +8,12 @@ Plugins of that size are here already. These files show how they do the hard par
 
 | For | Look at |
 | :--- | :--- |
-| One page that leads to another, and back | [`desk.ts`](plugins/servers/pages/desk.ts) in Servers & Buckets |
+| One page that leads to another, and back | [`desk.ts`](https://github.com/shadijhade/glint-plugins/blob/servers-1.2.1/plugins/servers/pages/desk.ts) in Servers & Buckets 1.2 |
 | Many tabs, a file for each | [`studio.ts`](https://github.com/shadijhade/glint-plugins/blob/theme-studio-1.7.0/plugins/theme-studio/pages/studio.ts) in Theme Studio 1.7 |
 | Ten languages | [`words.ts`](https://github.com/shadijhade/glint-plugins/blob/git-1.4.1/plugins/git/words.ts) and [`words/`](https://github.com/shadijhade/glint-plugins/tree/git-1.4.1/plugins/git/words) in Git 1.4 |
-| What is left on a server after a stop | [`leftovers.ts`](plugins/servers/leftovers.ts) in Servers & Buckets |
+| What is left on a server after a stop | [`leftovers.ts`](https://github.com/shadijhade/glint-plugins/blob/servers-1.2.1/plugins/servers/leftovers.ts) in Servers & Buckets 1.2 |
 | Readers of binary formats, and files larger than memory | [`readers/`](https://github.com/shadijhade/glint-plugins/tree/data-peek-1.2.1/plugins/data-peek/readers) in Data Peek 1.2 |
-| A server and a program that are made up for tests | [`made-s3.ts`](plugins/servers/test/made-s3.ts), [`repository.ts`](https://github.com/shadijhade/glint-plugins/blob/git-1.4.1/plugins/git/test/repository.ts) |
+| A server and a program that are made up for tests | [`made-s3.ts`](https://github.com/shadijhade/glint-plugins/blob/servers-1.2.1/plugins/servers/test/made-s3.ts), [`repository.ts`](https://github.com/shadijhade/glint-plugins/blob/git-1.4.1/plugins/git/test/repository.ts) |
 
 If you have an assistant write it, [the guide has the words to begin with](GUIDE.md#with-a-coding-agent).
 
@@ -416,7 +416,7 @@ test("it speaks German", async () => {
 - **The `menu` of a row is a short way, and never the only one.** Nobody sees it before a right click. What matters has a button too,
   or is on the page that a double click opens.
 - **Several pages in one:** keep a list of functions, each a page, and show the last. "Back" or "Cancel" takes one away and has
-  `keys: "Escape"`. [`desk.ts`](plugins/servers/pages/desk.ts) does it in thirty lines.
+  `keys: "Escape"`. [`desk.ts`](https://github.com/shadijhade/glint-plugins/blob/servers-1.2.1/plugins/servers/pages/desk.ts) does it in thirty lines.
 - **Several sides of one thing:** `ui.tabs` first on the page, and a file for each tab.
   [`studio.ts`](https://github.com/shadijhade/glint-plugins/blob/theme-studio-1.7.0/plugins/theme-studio/pages/studio.ts) has ten of them.
 - **Two functions can overlap:** a page that is shown while the command's own function goes on can be used already. When an answer

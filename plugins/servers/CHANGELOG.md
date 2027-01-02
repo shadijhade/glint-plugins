@@ -1,3 +1,13 @@
+## 2.0.0
+
+- When the connection to an SFTP server had to be opened again and you stop what is being sent, half of the file no
+  longer stays there. Before, one such as `.glint-1a2b3c4d.part` could stay. Those can be deleted
+- A picture that is empty opens like any empty file, and no longer with an error
+- When an S3 service gives a broken list, or one that never ends, the page says so in plain words
+- Pressing Escape twice no longer leads to an empty page
+- The pages come in about half the time, also for folders with thousands of files
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3
+
 ## 1.2.1
 
 - On S3, a new file doesn't go over one that somebody else has put there meanwhile, if the service can prevent that
