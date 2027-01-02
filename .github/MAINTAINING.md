@@ -72,6 +72,7 @@ The code of some of Glint's own plugins is a program, which is made in Glint:
 | `programs` | `crates/plugins/programs` | `glint-programs.exe` |
 | `projects` | `crates/plugins/projects` | `glint-projects.exe` |
 | `servers` | `crates/plugins/servers` | `glint-servers.exe` |
+| `tidy` | `crates/plugins/tidy` | `glint-tidy.exe` |
 
 Glint runs it only while the signature in `plugin.json` holds, which goes for the program, the plugin's name and its version. GitHub
 builds and signs it, as it does Glint itself, so nobody needs the key. For Font Desk, in the folder with Glint's code:

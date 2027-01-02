@@ -16,7 +16,7 @@ Right-click a folder, the empty space inside an open folder, or selected files a
     - **Unbox Wrappers** — lifts lone files out of single-file wrapper subfolders (like `report\report\report.pdf`) and recycles the empty shells.
     - **Spring Clean** — finds stale unfinished downloads (older than 1 day), old installers, empty folders, and duplicate numbered downloads (`report (1).pdf`) verified byte-for-byte with BLAKE3 against the original beside them.
   - **Custom rules:** Build reusable rules matching file kind, extensions, wildcards or `/regex/`, age, and size. Move, rename, move + rename, or recycle using templates (`{year}`, `{month}`, `{date}`, `{kind}`, `{ext}`, `{clean}`, `{kebab}`, `{parent}`), with one-click starter rules and JSON copy/import.
-  - **Agent:** Ask your own local agent (Claude Code, Gemini CLI, or OpenCode) in plain words. It inspects thumbnails of images, page 1 of PDFs, and opening text of documents through sandboxed tools, then populates the review table for you to approve or tweak before applying.
+  - **Agent:** Ask your own local agent (Claude Code, Gemini CLI, or OpenCode) in plain words. It inspects thumbnails of images, page 1 of PDFs, and opening text of documents through Tidy's own tools, then populates the review table for you to approve or tweak before applying.
 - **Spring clean…** Opens a folder straight into clutter-sweep mode.
 
 ## Tidy Desk in the sidebar
@@ -30,6 +30,6 @@ Pinned desk folders also show quiet live badges in Glint's file list (`12 to tid
 ## Good to know
 
 - **Always reversible:** Every change runs through Glint's native plan confirmation and `Ctrl+Z` Undo. Files are moved to the Recycle Bin, never permanently deleted.
-- **Zero external programs and zero network access:** Tidy runs purely inside Glint's sandbox. The optional Agent tab uses whichever local agent you already have signed in on your PC, only when you press a button.
+- **Zero external programs and zero network access:** Tidy does everything itself, on your PC. The optional Agent tab uses whichever local agent you already have signed in on your PC, only when you press a button.
 - **Safe by default:** Symbolic links, hidden files (unless switched on), active downloads modified within the last 24 hours, `.git`/tool folders, and `desktop.ini` are left alone. Cloud-only files are never downloaded when peeking or hashing duplicates.
 - **No extension hijacking:** Renames preserve each file's extension and cannot turn a document into a program, script, or agent configuration file.

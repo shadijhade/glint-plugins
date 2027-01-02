@@ -1,13 +1,13 @@
 {
     "$schema": "../../sdk/plugin.schema.json",
-    "glint": "1.0",
+    "glint": "1.3.2",
     "name": "Tidy",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Organizes messy folders with smart recipes, topic clusters, custom rules and your own agent, with one-click Undo",
     "author": "Glint",
     "license": "MIT",
     "categories": ["order"],
-    "main": "main.ts",
+    "native": { "exe": "glint-tidy.exe", "sig": "" },
     "commands": [
         {
             "label": "Tidy up…",

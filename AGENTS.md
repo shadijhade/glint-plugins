@@ -5,7 +5,7 @@ Windows.
 
 - `plugins/<id>` is a plugin each. `plugin.json` says what it adds to Glint and what its code may do, and `main.ts` is the code.
   The code of `theme-studio`, `data-peek`, `font-desk`, `git`, `mail-desk`, `media-desk`, `media-info`, `models`, `pdf-desk`,
-  `photo-facts`, `programs`, `projects` and `servers` is a program instead (`native` in `plugin.json`), which is made in Glint:
+  `photo-facts`, `programs`, `projects`, `servers` and `tidy` is a program instead (`native` in `plugin.json`), which is made in Glint:
   `crates/glint-studio` and `crates/plugins` there.
 - `sdk` is the module `glint` that plugins import, with the check. It is a copy of what is in Glint: change nothing in it.
 - `tools` looks at what is sent in, and makes the releases, the marketplace's list and the page on the web (`site`).
