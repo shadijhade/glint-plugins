@@ -1,3 +1,10 @@
+## 2.0.0
+
+- Previews and columns come up sooner, and a large mailbox is read in less than half the time
+- “Convert…” to plain text keeps what the sender wrote, also in messages that have parts within parts
+- In a table of events, the last day is right, also where the clocks change at midnight
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
+
 ## 1.2.2
 
 - A sender can no longer make a message that your server received look confirmed. Where nobody can tell, nothing is said
