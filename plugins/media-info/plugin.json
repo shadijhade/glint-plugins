@@ -1,13 +1,13 @@
 {
     "$schema": "../../sdk/plugin.schema.json",
-    "glint": "1.0",
+    "glint": "1.3.2",
     "name": "Media Info",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Shows codecs, bitrates, HDR, bit depth, tracks and chapters in the preview and columns, and compares, audits and organizes media",
     "author": "Glint",
     "license": "MIT",
     "categories": ["media", "order"],
-    "main": "main.ts",
+    "native": { "exe": "glint-media-info.exe", "sig": "" },
     "previews": [
         {
             "label": "Media Info",
