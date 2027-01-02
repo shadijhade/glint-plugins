@@ -1,7 +1,7 @@
 ## 2.0.0
 
 - The page opens sooner, also with thousands of programs
-- It is a program of its own now and no longer needs Deno. It needs Glint 1.3
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
 
 ## 1.2.1
 

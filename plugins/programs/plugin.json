@@ -1,6 +1,6 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.3",
+  "glint": "1.3.2",
   "name": "Programs",
   "version": "2.0.0",
   "description": "Updates, installs and removes what is on your PC, with winget and Scoop",
