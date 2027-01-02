@@ -7,7 +7,7 @@
   "author": "Glint",
   "license": "MIT",
   "categories": ["documents", "order"],
-  "native": { "exe": "glint-mail-desk.exe", "sig": "" },
+  "native": { "exe": "glint-mail-desk.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyemw4allPZFN2UWVMVXllWUs1bC9INGV1OGcvQk54VU9pOW1neWFRT3lDOGh1SUs5c1lFUkVsemJzdVVlcndSQUdtVVZMcG9iOVErVEdIREpkVWpxTXdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODg2NjUxCWZpbGU6bWFpbC1kZXNrL2dsaW50LW1haWwtZGVzay5leGVAMi4wLjAKMDhiOTNpMkF0VjJjcUtGaVZGRXUzQ3AvbktreHRScEJIWE43ZDM1RUcwYS9QUDVQMitaOVpHK05ncW1uVWc1elhTYTNISjFKWkYvMTNKOFFJT0NhREE9PQo=" },
   "commands": [
     {
       "label": "Look through mail…",
