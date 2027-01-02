@@ -68,6 +68,7 @@ The code of some of Glint's own plugins is a program, which is made in Glint:
 | `media-info` | `crates/plugins/media-info` | `glint-media-info.exe` |
 | `models` | `crates/plugins/models` | `glint-models.exe` |
 | `pdf-desk` | `crates/plugins/pdf-desk` | `glint-pdf-desk.exe` |
+| `photo-facts` | `crates/plugins/photo-facts` | `glint-photo-facts.exe` |
 | `programs` | `crates/plugins/programs` | `glint-programs.exe` |
 | `projects` | `crates/plugins/projects` | `glint-projects.exe` |
 | `servers` | `crates/plugins/servers` | `glint-servers.exe` |

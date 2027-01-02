@@ -1,3 +1,10 @@
+## 2.0.0
+
+- Its pages open, and photos are changed, in less than half the time, and with many photos it takes far less memory
+- For old photos, “Taken” shows what the camera wrote too. Where summer time was different then, it was an hour or more off
+- Photos that are damaged in certain ways no longer keep it busy for ever
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
+
 ## 1.1.3
 
 - “Take out facts…” no longer damages photos that some other programs have written or changed
