@@ -63,6 +63,7 @@ The code of some of Glint's own plugins is a program, which is made in Glint:
 | `data-peek` | `crates/plugins/data-peek` | `glint-data-peek.exe` |
 | `font-desk` | `crates/plugins/font-desk` | `glint-font-desk.exe` |
 | `git` | `crates/plugins/git` | `glint-git.exe` |
+| `media-desk` | `crates/plugins/media-desk` | `glint-media-desk.exe` |
 | `models` | `crates/plugins/models` | `glint-models.exe` |
 
 Glint runs it only while the signature in `plugin.json` holds, which goes for the program, the plugin's name and its version. GitHub

@@ -1,3 +1,13 @@
+## 2.0.0
+
+- After a stop, nothing half made is left beside your files. Before, each stop left a file such as `~glint-1234-1.mp4`
+  there. Those can be deleted
+- "What is in it…" and "Sound…" know the names of many more languages
+- In "Cut…", a part stays as it was when a broken video doesn't say with which pictures it could begin, and the page says
+  why in plain words
+- The first page comes sooner, also for many files at once
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3
+
 ## 1.3.1
 
 - When one of several files can't be made or comes out too short, the page says so, and no longer that all are made
