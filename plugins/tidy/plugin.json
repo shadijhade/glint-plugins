@@ -7,7 +7,7 @@
     "author": "Glint",
     "license": "MIT",
     "categories": ["order"],
-    "native": { "exe": "glint-tidy.exe", "sig": "" },
+    "native": { "exe": "glint-tidy.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyenB2TUcwUE5Zam12TURhVWRBNU9EZFlielF2MGtEWFBYbkhYN1NBU1F5TEZ3RzZvMnppUXFNZytvUzNxdzc3U3E0clE2UlRRMDY1SGhlQlVsS0laZndVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4OTA4Njg3CWZpbGU6dGlkeS9nbGludC10aWR5LmV4ZUAyLjAuMApSeEM2TEhvMjZjc2tuTks5c3Z6QzJrbS9BSFUxdmtQUFdsRU0xN2p3aTBvVnJLOXF0aXF0OU1QVGZucTJiZGR6a0lYdmVJYVptSkhpa2ZwaFV3eFNDUT09Cg==" },
     "commands": [
         {
             "label": "Tidy up…",
