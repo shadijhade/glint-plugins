@@ -7,7 +7,7 @@
   "author": "Glint",
   "license": "MIT",
   "categories": ["documents"],
-  "native": { "exe": "glint-pdf-desk.exe", "sig": "" },
+  "native": { "exe": "glint-pdf-desk.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyemkvei9IdTRKV2J3Qi91dTVoTi9vUE1iVlJrYlVuR0wyUUUyTzBHUmZtS052YTBldDZIK3BFMFVZaFVFaFFCWmhNZ3RDREdCNjI2cUxjOFo2cllnekFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODk0NzcyCWZpbGU6cGRmLWRlc2svZ2xpbnQtcGRmLWRlc2suZXhlQDIuMC4wCjIxM3RNM0Q2L2xPVXRqRW1ZSEZVL0ZzT1hNWWt0UWZBTlJIc2ZGRXR2QnVCbnA5M3oza0NNL05KTjBCVmlpWGZEdllaY2ptdVNNNGwvd200OE5hdERRPT0K" },
   "commands": [
     { "label": "Arrange pages…", "call": "arrange", "kinds": "files", "types": ["pdf"], "icon": "layout-grid" },
     { "label": "Split…", "call": "split", "kinds": "files", "types": ["pdf"], "icon": "scissors" },
