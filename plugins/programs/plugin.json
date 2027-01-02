@@ -7,7 +7,7 @@
   "author": "Glint",
   "license": "MIT",
   "categories": ["places"],
-  "native": { "exe": "glint-programs.exe", "sig": "" },
+  "native": { "exe": "glint-programs.exe", "sig": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBvZiBhIHBsdWdpbidzIHByb2dyYW0KUlVUSFlZR2lVQjgyenZsVDFFTXpCVnNVT0lsTWducXhROTBySHFKbkU1NW54ZWFkVkhLWFpXSzZDdFNPbEc0V3ZqVFl6SUI3N3lrRzZraCtMUklJbjM2WTcrU01UczBzTmdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODc3NDk1CWZpbGU6cHJvZ3JhbXMvZ2xpbnQtcHJvZ3JhbXMuZXhlQDIuMC4wCjRndSt2M1ptaFZ3WC9hemo3Sy9xWXVhQzBYQVlpVDJtSlo5K2JONFNLUW41MG5jN2F5eUNnRHpyTDRkWFc5YXp0amNwdXMzdVFqYjJRRWVlTTRuOUFBPT0K" },
   "places": [{ "label": "Programs", "call": "programs", "icon": "package" }],
   "may": [
     { "run": ["winget", "scoop"], "why": "To look for programs, and to update, install and remove those you choose" },
