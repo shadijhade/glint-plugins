@@ -1,3 +1,9 @@
+## 2.0.0
+
+- Large PDFs open, join, split and save in less than half the time, and take far less memory
+- The new files are a little smaller, as they are packed more tightly
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
+
 ## 1.2.1
 
 - A PDF that was signed in a group of fields is known as signed too, and is only changed in a copy

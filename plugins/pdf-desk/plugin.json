@@ -1,13 +1,13 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.0",
+  "glint": "1.3.2",
   "name": "PDF Desk",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "Joins, sorts, turns and splits PDFs, makes them smaller, makes them of pictures, and changes title and author",
   "author": "Glint",
   "license": "MIT",
   "categories": ["documents"],
-  "main": "main.ts",
+  "native": { "exe": "glint-pdf-desk.exe", "sig": "" },
   "commands": [
     { "label": "Arrange pages…", "call": "arrange", "kinds": "files", "types": ["pdf"], "icon": "layout-grid" },
     { "label": "Split…", "call": "split", "kinds": "files", "types": ["pdf"], "icon": "scissors" },
