@@ -1,13 +1,13 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.0",
+  "glint": "1.3",
   "name": "Programs",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "Updates, installs and removes what is on your PC, with winget and Scoop",
   "author": "Glint",
   "license": "MIT",
   "categories": ["places"],
-  "main": "main.ts",
+  "native": { "exe": "glint-programs.exe", "sig": "" },
   "places": [{ "label": "Programs", "call": "programs", "icon": "package" }],
   "may": [
     { "run": ["winget", "scoop"], "why": "To look for programs, and to update, install and remove those you choose" },
