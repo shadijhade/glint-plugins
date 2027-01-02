@@ -1,13 +1,13 @@
 {
   "$schema": "../../sdk/plugin.schema.json",
-  "glint": "1.0",
+  "glint": "1.3.2",
   "name": "Projects",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "Lists your code with what isn't committed or pushed yet, and frees the space that builds and packages take",
   "author": "Glint",
   "license": "MIT",
   "categories": ["developer", "places"],
-  "main": "main.ts",
+  "native": { "exe": "glint-projects.exe", "sig": "" },
   "commands": [
     { "label": "Free up space…", "call": "freeUp", "kinds": "folders", "scope": "both", "icon": "recycle" }
   ],

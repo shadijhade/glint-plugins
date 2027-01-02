@@ -1,3 +1,10 @@
+## 2.0.0
+
+- With many files, your projects are there sooner
+- You can take a folder off the list while it is still being looked through. Before, the page stopped with an error
+- When Git can't read a repository, nothing in it is offered to be freed, also when the repository itself is damaged
+- It is a program of its own now and no longer needs Deno. It needs Glint 1.3.2
+
 ## 1.2.1
 
 - When Git can't read a submodule, its project says so. Before, it looked as if everything in it were on a server
